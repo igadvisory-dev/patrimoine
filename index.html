@@ -101,8 +101,8 @@ header.top{display:flex;align-items:center;justify-content:space-between;padding
 header.top h1{display:flex;align-items:center;gap:10px;font:400 21px var(--serif);margin:0;color:var(--ink);letter-spacing:.01em}
 header.top h1 svg{width:26px;height:26px;flex:none}
 header.top h1{white-space:nowrap;min-width:0}
-header.top .iconbtn{width:42px}
-@media(max-width:380px){header.top .iconbtn{width:38px}header.top h1{font-size:20px;gap:8px}}
+header.top .iconbtn{width:44px;height:44px}
+@media(max-width:380px){header.top .iconbtn{width:42px}header.top h1{font-size:19px;gap:8px}header.top{padding-left:16px;padding-right:12px}}
 .lm-bg{fill:light-dark(#0f2a44,#fff)}.lm-fg{fill:light-dark(#fff,#0f2a44)}.lm-ring{stroke:light-dark(rgba(255,255,255,.35),rgba(15,42,68,.35))}
 .iconbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
 .iconbtn svg{width:21px;height:21px}
@@ -129,9 +129,10 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 /* Barre d'onglets façon verre dépoli, en bas de l'écran */
 #tabbar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:max(10px, calc(env(safe-area-inset-bottom) - 4px));z-index:15;display:flex;padding:5px;border-radius:999px;background:color-mix(in srgb,var(--panel) 30%,transparent);-webkit-backdrop-filter:blur(2.5px) saturate(1.4);backdrop-filter:blur(2.5px) saturate(1.4);border:1px solid color-mix(in srgb,var(--line) 90%,transparent);box-shadow:0 10px 30px rgba(0,0,0,.18);-webkit-transform:translateZ(0);transition:opacity .45s ease}
 #tabbar .tabs{position:relative;display:flex}
-#tabbar .tab{position:relative;z-index:1;width:104px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:999px;color:var(--mute);font-size:11.5px;font-weight:600;transition:color .25s ease}
+#tabbar .tab{position:relative;z-index:1;width:104px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:999px;color:var(--mute);font-size:12px;font-weight:600;transition:color .25s ease}
 #tabbar .tab svg{width:23px;height:23px;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
 #tabbar .tab.on{color:var(--ink)}
+#tabbar .tab:not(.on){color:color-mix(in srgb,var(--mute) 80%,var(--ink))}
 #tabbar .tab:active svg{transform:scale(.88)}
 #tabbar .tind{position:absolute;top:0;bottom:0;left:0;width:104px;border-radius:999px;background:color-mix(in srgb,var(--ink) 9%,transparent);transition:transform .4s cubic-bezier(.3,1.25,.4,1)}
 #app.hidden~#tabbar{display:none}
@@ -153,7 +154,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .sctip b{font-size:14px;font-weight:700}
 .ranges{position:relative;display:flex;gap:4px;margin-top:12px;background:var(--panel2);border-radius:12px;padding:3px}
 .rind{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:9px;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .38s cubic-bezier(.3,1.25,.4,1),width .38s cubic-bezier(.3,1.25,.4,1);pointer-events:none}
-.ranges button{position:relative;z-index:1;flex:1;padding:7px 0;border-radius:9px;font-size:13px;color:var(--mute);min-height:34px;transition:color .25s}
+.ranges button{position:relative;z-index:1;flex:1;padding:7px 0;border-radius:9px;font-size:13px;color:var(--mute);min-height:40px;transition:color .25s}
 .ranges button.on{color:var(--ink);font-weight:600}
 @media(prefers-reduced-motion:reduce){.rind{transition:none}}
 
@@ -187,7 +188,8 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .results img,.chosen img{width:24px;height:24px;border-radius:50%;vertical-align:middle;flex:none}
 .row .nm{flex:1;overflow:hidden}
 .row .nm div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
-.row small{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.row small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+@media(max-width:380px){.drill-in{margin-left:17px;padding-left:12px}.drill2-in{padding-left:10px}.row{gap:10px}}
 .row .val{text-align:right;font-weight:600;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);font-size:14px;min-height:40px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -201,7 +203,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .catrow .chev{color:var(--mute);display:grid;place-items:center;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .cat.open>.catrow .chev{transform:rotate(90deg);color:var(--ink)}
 .cat+.cat{border-top:1px solid var(--line)}
-.cat .catrow:active{opacity:.7}
+.cat .catrow:active{background:color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:0 0 0 8px color-mix(in srgb,var(--ink) 5%,transparent);border-radius:8px}
 .drill{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.2,.8,.2,1)}
 .cat.open .drill{grid-template-rows:1fr}
 .drill-in{overflow:hidden;min-height:0;padding-bottom:6px;margin-left:19px;padding-left:20px;border-left:2px solid color-mix(in srgb,var(--c) 45%,transparent);opacity:0;transition:opacity .3s}
@@ -214,12 +216,12 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .group h3.mh>span:last-child{margin-left:0;color:var(--mute);font-weight:500}
 @media(max-width:390px){.card{padding:16px 14px}.vseg button{padding:6px 7px;font-size:12px}.group h3.mh{gap:6px}}
 .vseg{display:flex;gap:2px;background:var(--panel2);border-radius:10px;padding:3px;margin-left:auto;flex:none}
-.vseg button{padding:6px 10px;border-radius:8px;font-size:12.5px;letter-spacing:0;color:var(--mute);min-height:32px;white-space:nowrap;transition:background .2s,color .2s}
+.vseg button{padding:6px 10px;border-radius:8px;font-size:13px;letter-spacing:0;color:var(--mute);min-height:32px;white-space:nowrap;transition:background .2s,color .2s}
 .vseg button.on{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.15)}
 .instb+.instb{border-top:1px solid var(--line)}
 .instrow .chev{color:var(--mute);display:grid;place-items:center;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .instb.open>.instrow .chev{transform:rotate(90deg);color:var(--ink)}
-.instrow:active{opacity:.7}
+.instrow:active{background:color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:0 0 0 8px color-mix(in srgb,var(--ink) 5%,transparent);border-radius:8px}
 .drill2{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s cubic-bezier(.2,.8,.2,1)}
 .instb.open>.drill2{grid-template-rows:1fr}
 .drill2-in{overflow:hidden;min-height:0;padding-left:16px;opacity:0;transition:opacity .25s}
@@ -253,7 +255,7 @@ a.btn{text-align:center;text-decoration:none;box-sizing:border-box}
 @media(prefers-reduced-motion:reduce){.sheet,.sheet>div{transition:none}}
 .fsheet{padding-top:8px!important}
 .fsheet header h2{font-size:22px}
-.fsheet label{margin:10px 0 5px;font-size:12.5px}
+.fsheet label{margin:10px 0 5px;font-size:13px}
 .fsheet input,.fsheet select{min-height:44px;padding:10px 12px}
 .picker{position:relative}
 .pickbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 12px 6px 8px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);text-align:left;font-size:16px}
@@ -325,7 +327,7 @@ a.btn{text-align:center;text-decoration:none;box-sizing:border-box}
 .tdot{position:absolute;left:0;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--panel);border:2px solid var(--mute)}
 .tdot.now{background:var(--gold);border-color:var(--gold)}
 .tmain{flex:1;display:flex;flex-direction:column}
-.tmain b{font-weight:600}.tmain small{color:var(--mute);font-size:12.5px}
+.tmain b{font-weight:600}.tmain small{color:var(--mute);font-size:13px}
 .tchg{font-size:13px;font-weight:600}.tchg.up{color:var(--up)}.tchg.down{color:var(--down)}
 #infoSheet .btn{margin-top:16px}
  #app{position:relative;z-index:0}
@@ -336,6 +338,15 @@ a.btn{text-align:center;text-decoration:none;box-sizing:border-box}
 .lseg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .sbtn{flex:none;width:96px;min-height:40px;padding:0 8px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:600;text-align:center}
 .sbtn:active{opacity:.7}
+/* Un seul langage de pression : les boutons s'enfoncent légèrement, les lignes se teintent. */
+.btn,.iconbtn,.sbtn,.ranges button,.seg4 button,.lseg button,.vseg button,.pickbtn,.picklist button{transition:transform .14s cubic-bezier(.3,1.4,.5,1),opacity .14s,background-color .2s,color .25s}
+.btn:active:not(:disabled),.sbtn:active,.pickbtn:active{transform:scale(.97)}
+.iconbtn:active{transform:scale(.9)}
+.ranges button:active,.seg4 button:active,.lseg button:active,.vseg button:active{transform:scale(.95)}
+.row[data-id]{transition:background-color .2s}
+.row[data-id]:active{background:color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:0 0 0 8px color-mix(in srgb,var(--ink) 5%,transparent);border-radius:8px}
+.picklist button:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+@media(prefers-reduced-motion:reduce){.btn:active,.sbtn:active,.pickbtn:active,.iconbtn:active,.ranges button:active,.seg4 button:active,.lseg button:active{transform:none}}
 .sbtn.danger{color:var(--down);border-color:color-mix(in srgb,var(--down) 35%,transparent);background:none}
 select.sctl{flex:none;width:96px;min-height:40px;padding:0 26px 0 12px;border-radius:12px;font-size:14px;font-weight:600;background-color:var(--panel2);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%}
 #setSheet .setrow{min-height:64px;padding:10px 0}
@@ -382,7 +393,7 @@ html.masked .ui input.amt:not(:focus)::placeholder,html.masked #fQty:not(:focus)
 html.isdark .fabtheme .sun{opacity:0;transform:rotate(90deg) scale(.5)}
 html.isdark .fabtheme .moon{opacity:1;transform:none}
 html.theming *:not(.fabtheme *),html.theming *::before{transition:background-color .4s ease,color .4s ease,border-color .4s ease,fill .4s ease!important}
-.minih{display:flex;align-items:center;gap:0;padding:12px 0 4px;font-size:12.5px;color:var(--mute);font-weight:500;letter-spacing:.02em;border-top:1px solid var(--line)}
+.minih{display:flex;align-items:center;gap:0;padding:12px 0 4px;font-size:13px;color:var(--mute);font-weight:500;letter-spacing:.02em;border-top:1px solid var(--line)}
 .minih span{flex:1}.minih b{color:var(--ink);font-weight:600}
 .drill2-in>.minih+.row.sub{border-top:0}
 .drill2-in>.instb.lvl3{border-top:1px solid var(--line)}
@@ -400,7 +411,7 @@ html.theming *:not(.fabtheme *),html.theming *::before{transition:background-col
 .card.ov{padding:4px 18px}
 .ovb+.ovb{border-top:1px solid var(--line)}
 .ovrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;text-align:left}
-.ovrow:active{opacity:.7}
+.ovrow:active{opacity:.75}
 .ovt{font-size:15px;font-weight:400;flex:none}
 .spark{flex:1;height:24px;min-width:40px}
 .ovd{font-size:14px;font-weight:600;flex:none}
@@ -448,7 +459,7 @@ html,body{height:100%;overflow:hidden}
 .btn{display:block;width:100%;padding:15px;border-radius:16px;background:var(--gold);color:light-dark(#fff,#07131f);font-weight:600;margin-top:20px;min-height:52px;letter-spacing:.01em}
 .btn.sec{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
 .btn.danger{background:none;color:var(--down)}
-.hint{font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.5}
+.hint{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.5}
 .results{margin-top:6px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .results button{display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%;padding:12px 14px;text-align:left;min-height:48px}
 .results button+button{border-top:1px solid var(--line)}
@@ -478,7 +489,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 1.1 · 29 Nov 2026</div>
+  <div class="ver">Version 1.2 · 30 Nov 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -746,7 +757,7 @@ const EN = {
 };
 const PL = {compte:['account','accounts'], wallet:['wallet','wallets'], bien:['property','properties'], 'société':['company','companies'], actif:['asset','assets'], crypto:['crypto','cryptos'], devise:['currency','currencies'], banque:['bank','banks']};
 const EN_RX = [
-  [/^(\d+) (compte|wallet|bien|société|actif|crypto|devise|banque)s?$/, (m, n, w) => n + ' ' + PL[w][+n > 1 ? 1 : 0]],
+  [/^(\d+)[ \u00a0](compte|wallet|bien|société|actif|crypto|devise|banque)s?$/, (m, n, w) => n + '\u00a0' + PL[w][+n > 1 ? 1 : 0]],
   [/^(.+) % détenus$/, (m, x) => x + '% owned'],
   [/^Valeur (.+)$/, (m, x) => 'Value ' + x], [/^Crédit (.+)$/, (m, x) => 'Loan ' + x],
   [/^Avant le (.+)$/, (m, d) => 'Before ' + d], [/^Depuis le (.+)$/, (m, d) => 'Since ' + d], [/^Le (\d.+)$/, (m, d) => d],
@@ -1103,7 +1114,7 @@ function icon(a){
   if (a.cat === 'immo') return `<span class="ico badge">${HOUSE_BADGE}</span>`;
   const logo = a.cat === 'crypto' && (S.logos[a.coinId] || a.logo);
   const letter = a.cat === 'crypto' && a.symbol ? esc(a.symbol.slice(0, 1).toUpperCase()) : CATS[a.cat].ini;
-  const st = `background:color-mix(in srgb,${CATS[a.cat].hex} 16%,transparent);color:${CATS[a.cat].hex}`;
+  const st = `background:color-mix(in srgb,${CATS[a.cat].hex} 16%,transparent);color:color-mix(in srgb,${CATS[a.cat].hex} 62%,var(--ink))`;
   return logo && /^https:\/\//.test(logo)
     ? `<span class="ico logo" style="${st}" data-l="${letter}"><img src="${esc(logo)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('logo');this.parentNode.textContent=this.parentNode.dataset.l"></span>`
     : `<span class="ico" style="${st}">${letter}</span>`;
@@ -1151,7 +1162,7 @@ function assetRow(a){
   return `<button class="row" data-id="${a.id}">${icon(a)}<div class="nm"><div>${esc(a.name)}</div>${sub ? `<small>${sub}</small>` : ''}</div><div class="val num">${v == null ? '—' : money(v)}</div></button>`;
 }
 const sumOf = items => items.reduce((s, a) => s + (value(a) || 0), 0);
-const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+const plural = (n, w) => n + '\u00a0' + w + (n > 1 ? 's' : ''); // espace insécable : les sous-titres ne passent à la ligne qu'entre deux « · »
 const HOUSE_BADGE = '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9A27F"/><stop offset="1" stop-color="#8A543C"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#hg)"/><path d="M32 15.5 48 29.2c.7.6.3 1.8-.7 1.8H45v14.5c0 1-.8 1.8-1.8 1.8H36.5V37.5h-9v9.8h-6.7c-1 0-1.8-.8-1.8-1.8V31h-2.3c-1 0-1.4-1.2-.7-1.8Z" fill="#fff"/><rect x="38.5" y="17.5" width="4" height="7" rx="1" fill="#fff"/><circle cx="32" cy="29" r="2.4" fill="#A86B4F"/></svg>';
 const CAT_BADGE = {
   immo: HOUSE_BADGE,
