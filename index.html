@@ -158,6 +158,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .zdrill{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1)}
 .zdrill>div{overflow:hidden;min-height:0}
 .zcatw.open .zdrill{grid-template-rows:1fr}
+.zcatw.anim .zdin>*{animation:fadeUp .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 35ms + 60ms)}
 .zdin{margin:0 0 8px 3px;padding-left:16px;border-left:2px solid color-mix(in srgb,var(--c) 45%,transparent)}
 .zdin>.row.sub,.zdin>.instb{border-top:1px solid var(--line)}
 .zdin>.row.sub{min-height:58px}
@@ -556,7 +557,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 3.5 · 1 Dec 2026</div>
+  <div class="ver">Version 3.6 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1678,6 +1679,10 @@ document.querySelectorAll('.ovrow').forEach(b => b.addEventListener('click', () 
   if (S){ S.ui = Object.assign({}, S.ui, {[b.dataset.ov]: open}); save().catch(() => {}); }
   if (open && b.dataset.ov === 'evo') requestAnimationFrame(() => { drawChart(); moveRind(true); });
   if (open && b.dataset.ov === 'zevo') requestAnimationFrame(() => renderZakat());
+  if (!open && b.dataset.ov === 'zcat'){
+    zOpen.clear(); zCloseNested(box, null);
+    setTimeout(() => { if (!box.classList.contains('open')) box.querySelectorAll('.zcatw.open').forEach(w => { w.classList.remove('open'); w.querySelector('[data-zo]')?.setAttribute('aria-expanded', false); }); }, 420);
+  }
 }));
 function applyUi(){
   for (const k of ['evo', 'rep', 'zevo', 'zcat', 'zcalc']){ const open = !!(S && S.ui && S.ui[k]); const box = document.querySelector(`.ovrow[data-ov="${k}"]`).closest('.ovb'); box.classList.toggle('open', open); box.querySelector('.ovrow').setAttribute('aria-expanded', open); }
@@ -2489,10 +2494,17 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('click', e => {
   const o = e.target.closest('[data-zo]'); if (!o || !S) return;
-  const c = o.dataset.zo, w = o.closest('.zcatw');
-  zOpen.has(c) ? zOpen.delete(c) : zOpen.add(c);
-  w.classList.toggle('open', zOpen.has(c)); o.setAttribute('aria-expanded', zOpen.has(c));
+  const c = o.dataset.zo, w = o.closest('.zcatw'), open = !zOpen.has(c);
+  open ? zOpen.add(c) : zOpen.delete(c);
+  w.classList.toggle('anim', open); w.classList.toggle('open', open); o.setAttribute('aria-expanded', open);
+  if (open) setTimeout(() => w.classList.remove('anim'), 700);
+  else zCloseNested(w, c); // comme sur la page Patrimoine : fermer un niveau referme ceux du dessous
 });
+const zPre = {crypto:'c:', compte:'m:'};
+function zCloseNested(box, c){
+  for (const k of [...zOpen2]) if (!c || (zPre[c] && k.startsWith(zPre[c]))) zOpen2.delete(k);
+  setTimeout(() => box.querySelectorAll('.instb.open').forEach(x => { if (!zOpen2.has(x.dataset.zk)){ x.classList.remove('open'); x.querySelector('.instrow')?.setAttribute('aria-expanded', false); } }), 420);
+}
 document.addEventListener('change', async e => {
   const c = e.target.closest('[data-zc]'); if (!c || !S) return;
   zCfg().cats[c.dataset.zc] = c.checked; await save(); renderZakat();
