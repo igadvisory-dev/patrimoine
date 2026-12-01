@@ -163,7 +163,15 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .zarow .zan{flex:1;min-width:0}
 .zarow .zan>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .zarow .zan small{display:block;color:var(--mute);font-size:12.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zat{margin-left:auto;font-weight:400;letter-spacing:0}
+.zat{font-size:13px;color:var(--mute);padding:0 0 10px}
+#zCats{padding-bottom:6px}
+#zCalc{padding-bottom:14px}
+#zCalc .kv:first-child{border-top:0}
+.zcs{color:var(--ink)!important;margin-left:auto}
+#zCalc .kv b{flex:none;white-space:nowrap}
+#zCalc .kv>span{min-width:0}
+.zhint{margin:14px 4px 0}
+.zlast{margin-bottom:2px}
 .zcat .zl{flex:1;min-width:0}
 .zcat .mute{color:var(--mute);font-size:14px}
 .zcat input{position:absolute;opacity:0;pointer-events:none}
@@ -541,7 +549,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 2.4 · 1 Dec 2026</div>
+  <div class="ver">Version 2.5 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -598,9 +606,16 @@ html,body{height:100%;overflow:hidden}
           <div class="fig"><svg id="zChart" aria-label="Évolution du patrimoine retenu"></svg></div>
         </div></div>
       </div>
+      <div class="ovb" id="zCatBox">
+        <button class="ovrow" data-ov="zcat" aria-expanded="false"><span class="ovt">Actifs pris en compte</span><span class="stack" id="zStack"></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span></button>
+        <div class="drill"><div class="ovin" id="zCats"></div></div>
+      </div>
+      <div class="ovb" id="zCalcBox">
+        <button class="ovrow" data-ov="zcalc" aria-expanded="false"><span class="ovt">Calcul</span><span class="ovd num zcs" id="zCalcSum"></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span></button>
+        <div class="drill"><div class="ovin" id="zCalc"></div></div>
+      </div>
     </section>
-    <section class="card fcard" id="zCalc"></section>
-    <section class="card fcard" id="zCats"></section>
+    <p class="hint zhint">Estimation indicative, selon la méthode du patrimoine le plus bas sur l'année. L'immobilier d'habitation n'est en général pas soumis à la zakat. Pour un cas particulier, demande conseil à une personne compétente.</p>
    </div>
   </main>
 </div>
@@ -831,6 +846,7 @@ const EN_RX = [
   [/^Supprimer « (.+) » \?$/, (m, x) => `Delete “${x}”?`],
   [/^Remplacer tes données actuelles par cette sauvegarde \((\d+) actifs\) \?$/, (m, n) => `Replace your current data with this backup (${n} assets)?`],
   [/^ajout$/, () => 'added'],
+  [/^Valeurs au (.+), jour du patrimoine le plus bas$/, (m, d) => `Values on ${d}, the day of the lowest net worth`],
   [/^([\d.,]+) % de (.+)$/, (m, x, v) => `${x}% of ${v}`],
   [/^au (\d.+)$/, (m, d) => 'on ' + d],
   [/^Plus bas · (.+)$/, (m, d) => 'Lowest · ' + d],
@@ -1654,7 +1670,7 @@ document.querySelectorAll('.ovrow').forEach(b => b.addEventListener('click', () 
   if (open && b.dataset.ov === 'zevo') requestAnimationFrame(() => renderZakat());
 }));
 function applyUi(){
-  for (const k of ['evo', 'rep', 'zevo']){ const open = !!(S && S.ui && S.ui[k]); const box = document.querySelector(`.ovrow[data-ov="${k}"]`).closest('.ovb'); box.classList.toggle('open', open); box.querySelector('.ovrow').setAttribute('aria-expanded', open); }
+  for (const k of ['evo', 'rep', 'zevo', 'zcat', 'zcalc']){ const open = !!(S && S.ui && S.ui[k]); const box = document.querySelector(`.ovrow[data-ov="${k}"]`).closest('.ovb'); box.classList.toggle('open', open); box.querySelector('.ovrow').setAttribute('aria-expanded', open); }
 }
 $('ranges').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -2415,25 +2431,27 @@ function renderZakat(){
   zMin = min; drawZChart(pts);
   // Détail du calcul
   const okN = nisab == null ? '' : base >= nisab ? '<span class="zok">atteint</span>' : '<span class="zko">non atteint</span>';
-  $('zCalc').innerHTML = `<div class="fhead"><span>Calcul</span></div>
+  $('zCalcSum').innerHTML = money(due);
+  $('zCalc').innerHTML = `
     <div class="kv"><span>Patrimoine le plus bas<small>${dLong(min.d)}</small>${zFrom.short ? `<small>Historique disponible depuis le ${dLong(zFrom.from)}</small>` : ''}</span><b class="num">${money(base)}</b></div>
     <div class="kv"><span>Nisab (85 g d'or)<small>${gg ? (gg.src === 'manual' ? 'cours saisi' : 'cours actuel') + ' : ' + money(gg.g, S.base, 2) + ' / g' : 'cours de l’or indisponible'}</small></span><b class="num">${nisab != null ? money(nisab) : '—'} ${okN}</b></div>
     <div class="kv"><span>Taux</span><b class="num">2,5 %</b></div>
     <div class="kv"><span>Zakat calculée</span><b class="num">${money(due)}</b></div>
-    <div class="kv tot"><span>Zakat à verser<small>arrondi de sécurité au 500 supérieur</small></span><b class="num">${money(pay)}</b></div>`;
+    <div class="kv tot"><span>Zakat à verser<small>arrondi de sécurité au 500 supérieur</small></span><b class="num">${money(pay)}</b></div>
+    <div class="frow zrow"><label>Période</label><div class="seg4 gseg" id="zDays"><button type="button" data-d="354" class="${z.days === 354 ? 'on' : ''}">Année hégirienne</button><button type="button" data-d="365" class="${z.days === 365 ? 'on' : ''}">12 mois</button></div></div>
+    <div class="frow zrow zlast"><label for="zGold">Or / g</label><span class="ui"><input id="zGold" class="zg" inputmode="decimal" placeholder="${goldCache && goldCache.cur === S.base ? fmtAmount(goldCache.g.toFixed(2).replace('.', ',')) : 'Auto'}" value="${num(z.gold) > 0 ? fmtAmount(String(z.gold).replace('.', ',')) : ''}" autocomplete="off"><em>${S.base}</em></span></div>`;
   // Réglages : catégories, période, cours de l'or
   const det = zDetail(min), dShort = new Date(min.d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short', year:'numeric'});
   const chev = '<svg class="zchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
-  $('zCats').innerHTML = `<div class="fhead"><span>Actifs pris en compte</span><span class="zat">au ${dShort}</span></div>` + Object.keys(CATS).map(c => {
+  const incTot = Object.keys(CATS).reduce((s, c) => s + (z.cats[c] ? Math.max(0, det.by[c] || 0) : 0), 0);
+  $('zStack').innerHTML = incTot ? Object.keys(CATS).filter(c => z.cats[c] && det.by[c] > 0).sort((a, b) => det.by[b] - det.by[a]).map(c => `<i style="width:${(det.by[c] / incTot * 100).toFixed(2)}%;background:${CATS[c].hex}"></i>`).join('') : '';
+  $('zCats').innerHTML = `<div class="zat">Valeurs au ${dShort}, jour du patrimoine le plus bas</div>` + Object.keys(CATS).map(c => {
     const list = det.rows[c], open = zOpen.has(c) && list.length;
     return `<div class="zcatw${open ? ' open' : ''}${z.cats[c] ? '' : ' off'}"><div class="zcat">
       <button type="button" class="zhit" data-zo="${c}" ${list.length ? '' : 'disabled'} aria-expanded="${open ? 'true' : 'false'}"><span class="sw" style="background:${CATS[c].hex}"></span><span class="zl">${CATS[c].label}</span><span class="num zv">${money(det.by[c] || 0)}</span>${list.length ? chev : '<span class="zchev"></span>'}</button>
       <label class="zsw" aria-label="${CATS[c].label}"><input type="checkbox" data-zc="${c}" ${z.cats[c] ? 'checked' : ''}><i class="tg" aria-hidden="true"></i></label></div>
       <div class="zdrill"><div>${list.map(r => { const L = zLine(r); return `<div class="zarow">${uniqSvg(L.ico)}<div class="zan"><div>${esc(L.name)}</div>${L.sub ? `<small class="num">${L.sub}</small>` : ''}</div><span class="num">${money(r.v)}</span></div>`; }).join('')}</div></div></div>`;
-  }).join('') +
-    `<div class="frow zrow"><label>Période</label><div class="seg4 gseg" id="zDays"><button type="button" data-d="354" class="${z.days === 354 ? 'on' : ''}">Année hégirienne</button><button type="button" data-d="365" class="${z.days === 365 ? 'on' : ''}">12 mois</button></div></div>
-    <div class="frow zrow"><label for="zGold">Or / g</label><span class="ui"><input id="zGold" class="zg" inputmode="decimal" placeholder="${goldCache && goldCache.cur === S.base ? fmtAmount(goldCache.g.toFixed(2).replace('.', ',')) : 'Auto'}" value="${num(z.gold) > 0 ? fmtAmount(String(z.gold).replace('.', ',')) : ''}" autocomplete="off"><em>${S.base}</em></span></div>
-    <p class="hint" style="margin:12px 0 0">Estimation indicative, selon la méthode du patrimoine le plus bas sur l'année. L'immobilier d'habitation n'est en général pas soumis à la zakat. Pour un cas particulier, demande conseil à une personne compétente.</p>`;
+  }).join('');
   fetchGold();
 }
 document.addEventListener('click', e => {
