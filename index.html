@@ -549,7 +549,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 2.5 · 1 Dec 2026</div>
+  <div class="ver">Version 2.6 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -607,7 +607,7 @@ html,body{height:100%;overflow:hidden}
         </div></div>
       </div>
       <div class="ovb" id="zCatBox">
-        <button class="ovrow" data-ov="zcat" aria-expanded="false"><span class="ovt">Actifs pris en compte</span><span class="stack" id="zStack"></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span></button>
+        <button class="ovrow" data-ov="zcat" aria-expanded="false"><span class="ovt">Actifs pris en compte</span><span class="ovd num zcs" id="zCatSum"></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span></button>
         <div class="drill"><div class="ovin" id="zCats"></div></div>
       </div>
       <div class="ovb" id="zCalcBox">
@@ -2443,8 +2443,7 @@ function renderZakat(){
   // Réglages : catégories, période, cours de l'or
   const det = zDetail(min), dShort = new Date(min.d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short', year:'numeric'});
   const chev = '<svg class="zchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
-  const incTot = Object.keys(CATS).reduce((s, c) => s + (z.cats[c] ? Math.max(0, det.by[c] || 0) : 0), 0);
-  $('zStack').innerHTML = incTot ? Object.keys(CATS).filter(c => z.cats[c] && det.by[c] > 0).sort((a, b) => det.by[b] - det.by[a]).map(c => `<i style="width:${(det.by[c] / incTot * 100).toFixed(2)}%;background:${CATS[c].hex}"></i>`).join('') : '';
+  $('zCatSum').innerHTML = money(base); // total des catégories retenues au jour le plus bas
   $('zCats').innerHTML = `<div class="zat">Valeurs au ${dShort}, jour du patrimoine le plus bas</div>` + Object.keys(CATS).map(c => {
     const list = det.rows[c], open = zOpen.has(c) && list.length;
     return `<div class="zcatw${open ? ' open' : ''}${z.cats[c] ? '' : ' off'}"><div class="zcat">
