@@ -126,56 +126,33 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .finsoon p{margin:0;color:var(--mute);font-size:14px;line-height:1.5;max-width:260px}
 .fsico{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--goldsoft);color:var(--gold);margin-bottom:6px}
 .fsico svg{width:26px;height:26px}
-/* ---------- Finance ---------- */
-.fmonth{display:flex;align-items:center;justify-content:space-between;margin:-6px -8px 14px}
-.fmonth b{font-weight:600;font-size:16px}
+/* ---------- Zakat ---------- */
 .fsub{color:var(--mute);font-size:14px;margin-top:6px}
 .fsub b{color:var(--ink);font-weight:600}
-.neg,.fsub b.neg{color:var(--down)!important}
-.pos{color:var(--up)}
-.fmem{margin-top:16px}
+.zchart{margin-top:16px;height:64px}
+.zchart svg{width:100%;height:100%;display:block;overflow:visible}
 .fcard{padding-top:14px}
-.fhead{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);font-weight:500;letter-spacing:.03em;margin:0 0 6px;min-height:32px}
-.fhead>span:first-child:not(.dot),.fhead>.dot+span{flex:1}
-.fhead .vseg{margin-left:auto}
-.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--line)}
-.dot.g{background:var(--up)}.dot.r{background:var(--down)}.dot.b{background:#5b8def}
-.fsrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
-.fsrow .fsl{flex:1}
-.fsrow b{font-weight:600}
-.fsrow.tot{font-weight:600}
-.mute{color:var(--mute);font-weight:400}
-.fgrp+.fgrp{margin-top:14px;padding-top:6px;border-top:1px solid var(--line)}
-.addc{margin-left:auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--gold);background:var(--goldsoft);transition:transform .14s}
-.addc:active{transform:scale(.9)}
-.frow2{display:block;width:100%;text-align:left;padding:9px 0;transition:background-color .2s}
-.frow2:active{background:color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:0 0 0 8px color-mix(in srgb,var(--ink) 5%,transparent);border-radius:8px}
-.frow2 .fl{display:flex;align-items:baseline;gap:10px}
-.frow2 .fn{flex:1;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.frow2 .fv{font-size:14px;font-weight:600;white-space:nowrap}
-.fbar{height:5px;border-radius:9px;background:var(--panel2);margin-top:7px;overflow:hidden}
-.fbar i{display:block;height:100%;border-radius:9px;background:var(--gold);transition:width .5s cubic-bezier(.2,.8,.2,1)}
-.fbar.g i{background:var(--up)}.fbar.b i{background:#5b8def}.fbar.over i{background:var(--down)}
-.fempty{padding:10px 0}
-.txrow .tico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--panel2);color:var(--mute);font-size:12px;font-weight:600;letter-spacing:.02em}
-.txrow .tico.in{background:color-mix(in srgb,var(--up) 14%,transparent);color:var(--up)}
-.txrow small .todo{color:var(--gold);font-weight:600}
-.morebtn{display:block;width:100%;margin-top:6px;padding:12px;border-radius:12px;color:var(--gold);font-weight:600;font-size:14px;min-height:44px}
-.morebtn:active{background:var(--goldsoft)}
-.ftf button{min-height:32px}
+.fhead{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);font-weight:500;letter-spacing:.03em;margin:0 0 4px;min-height:28px}
+#zCalc .kv{align-items:center}
+#zCalc .kv span small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+#zCalc .kv.tot{font-weight:600}
+#zCalc .kv.tot b{font-size:17px}
+.zok,.zko{display:inline-block;margin-left:6px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;vertical-align:1px}
+.zok{color:var(--up);background:color-mix(in srgb,var(--up) 14%,transparent)}
+.zko{color:var(--down);background:color-mix(in srgb,var(--down) 14%,transparent)}
+.zcat{display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid var(--line);font-size:15px;position:relative}
+.zcat .zl{flex:1}
+.zcat .mute{color:var(--mute);font-size:14px}
+.zcat input{position:absolute;opacity:0;pointer-events:none}
+.zcat .tg{width:44px;height:26px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);position:relative;flex:none;transition:background-color .25s}
+.zcat .tg::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
+.zcat input:checked+.tg{background:var(--gold);border-color:transparent}
+.zcat input:checked+.tg::after{transform:translateX(18px)}
+.zcat input:focus-visible+.tg{outline:2px solid var(--gold);outline-offset:2px}
+.zrow{margin-top:14px}
+.zrow .ui{flex:1}
+.zrow .ui input{width:100%}
 .seg4.gseg{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
-#vFin.nofin .tlabel,#vFin.nofin .trow,#vFin.nofin .fsub{display:none}
-.fsec{font-size:13px;color:var(--mute);margin:18px 0 2px;font-weight:500}
-#catSheet .two label,#txSheet .two label{display:block;margin:10px 0 5px;font-size:13px;color:var(--mute)}
-#catSheet .ui input,#txSheet .ui input{width:100%}
-#cSave,#tSave,#acctOk{flex:1}
-.chk{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--ink)}
-.chk input{width:20px;height:20px;accent-color:var(--gold)}
-.pkhead{font-size:12px;color:var(--mute);padding:8px 8px 2px;letter-spacing:.03em}
-#tCatBtn{gap:10px;padding-left:14px}
-.acrow{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
-#fSetup label{display:block;margin:0 0 5px;font-size:13px;color:var(--mute)}
-#fSetup .two input{width:100%}
 .gseg button{font-size:13px}
 .gseg button.on{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 /* Barre d'onglets façon verre dépoli, en bas de l'écran */
@@ -541,7 +518,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 1.3 · 1 Dec 2026</div>
+  <div class="ver">Version 1.4 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -586,22 +563,15 @@ html,body{height:100%;overflow:hidden}
 
     <section class="card" id="list"></section>
    </div>
-   <div class="view hidden" id="vFin">
+   <div class="view hidden" id="vZak">
     <section class="hero">
-      <div class="fmonth"><button type="button" class="iconbtn" id="fPrev" aria-label="Mois précédent"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><b id="fMonth"></b><button type="button" class="iconbtn" id="fNext" aria-label="Mois suivant"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button></div>
-      <div class="tlabel">Reste à épargner</div>
-      <div class="trow"><div class="total num" id="fLeft">—</div><div class="hacts" id="fActs">
-        <button class="hbtn" type="button" id="btnImportTx" aria-label="Importer un relevé"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg></button>
-        <button class="hbtn pri" type="button" id="btnAddTx" aria-label="Ajouter une opération"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-      </div></div>
-      <div class="fsub num" id="fLeftReal"></div>
-      <div class="ranges fmem" id="fMem"><span class="rind" aria-hidden="true"></span></div>
+      <div class="tlabel">Zakat estimée</div>
+      <div class="total num" id="zDue">—</div>
+      <div class="fsub" id="zSub"></div>
+      <div class="zchart" id="zChart"></div>
     </section>
-    <section class="card" id="fSetup"></section>
-    <section class="card fcard" id="fSum"></section>
-    <section class="card fcard" id="fBud"></section>
-    <section class="card fcard" id="fTx"></section>
-    <input type="file" id="txFile" accept=".csv,.qif,.ofx,.json,text/csv,text/plain,application/json" class="hidden">
+    <section class="card fcard" id="zCalc"></section>
+    <section class="card fcard" id="zCats"></section>
    </div>
   </main>
 </div>
@@ -610,7 +580,7 @@ html,body{height:100%;overflow:hidden}
 <nav id="tabbar" aria-label="Navigation"><div class="tabs">
     <i class="tind" aria-hidden="true"></i>
     <button type="button" class="tab on" data-v="vPat" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg><span>Patrimoine</span></button>
-    <button type="button" class="tab" data-v="vFin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/></svg><span>Finance</span></button>
+    <button type="button" class="tab" data-v="vZak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="7" rx="6" ry="2.6"/><path d="M3 7v4c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6V7"/><path d="M3 11v4c0 1.4 2.7 2.6 6 2.6 1 0 1.9-.1 2.7-.3"/><circle cx="17" cy="16" r="4.2"/><path d="M15.6 17.4l2.8-2.8"/></svg><span>Zakat</span></button>
   </div></nav>
 
 <div class="sheet hidden" id="assetSheet"><div class="fsheet">
@@ -715,43 +685,6 @@ html,body{height:100%;overflow:hidden}
   <div class="ufoot"><button class="btn" type="button" id="updSave">Aucune modification</button></div>
 </div></div>
 
-<!-- Finance : catégorie de budget -->
-<div class="sheet hidden" id="catSheet"><div class="fsheet">
-  <header><div><h2 id="catTitle">Catégorie</h2><div class="hint" id="catMeta" style="margin-top:2px"></div></div><button class="iconbtn" data-close aria-label="Fermer">✕</button></header>
-  <div class="frow"><label for="cName">Nom</label><input id="cName" placeholder="Ex. Courses" autocomplete="off"></div>
-  <div class="frow"><label>Type</label><div class="seg4 gseg" id="cGroup"><button type="button" data-g="rev">Revenu</button><button type="button" data-g="dep">Dépense</button><button type="button" data-g="epa">Épargne</button></div></div>
-  <div class="fsec">Budget prévu</div>
-  <div class="two" id="cBud"></div>
-  <div class="frow"><label>Appliquer</label><div class="seg4 gseg" id="cScope"><button type="button" data-s="all">Tous les mois</button><button type="button" data-s="month">Ce mois-ci</button></div></div>
-  <div class="fsec">Ajustement du réel <span class="hint">(hors opérations importées)</span></div>
-  <div class="two" id="cMan"></div>
-  <div id="cTx"></div>
-  <div class="actions"><button class="btn danger" type="button" id="cDel">Supprimer</button><button class="btn" type="button" id="cSave">Enregistrer</button></div>
-</div></div>
-
-<!-- Finance : opération -->
-<div class="sheet hidden" id="txSheet"><div class="fsheet">
-  <header><div><h2 id="txTitle">Opération</h2><div class="hint" id="txMeta" style="margin-top:2px"></div></div><button class="iconbtn" data-close aria-label="Fermer">✕</button></header>
-  <div class="frow"><label for="tLabel">Libellé</label><input id="tLabel" placeholder="Ex. Boulangerie" autocomplete="off"></div>
-  <div class="frow"><label>Sens</label><div class="seg4 gseg" id="tSign"><button type="button" data-s="-1">Sortie</button><button type="button" data-s="1">Entrée</button></div></div>
-  <div class="two">
-    <div><label for="tAmt">Montant</label><span class="ui"><input id="tAmt" class="amt" inputmode="decimal" placeholder="0" autocomplete="off"><em>€</em></span></div>
-    <div><label for="tDate">Date</label><input id="tDate" type="date"></div>
-  </div>
-  <div class="frow"><label>Catégorie</label><div class="picker" id="tCatPk"><button type="button" class="pickbtn" id="tCatBtn" aria-haspopup="listbox"></button><div class="picklist hidden" id="tCatList" role="listbox"></div></div></div>
-  <div class="frow"><label>Pour</label><div class="seg4 gseg" id="tOwner"></div></div>
-  <label class="chk hidden" id="tRuleWrap"><input type="checkbox" id="tRule" checked><span id="tRuleTxt">Classer aussi les opérations similaires</span></label>
-  <div class="frow"><label for="tNote">Note</label><input id="tNote" placeholder="Facultatif" autocomplete="off"></div>
-  <div class="actions"><button class="btn danger" type="button" id="tDel">Supprimer</button><button class="btn" type="button" id="tSave">Enregistrer</button></div>
-</div></div>
-
-<!-- Finance : comptes découverts à l'import -->
-<div class="sheet hidden" id="acctSheet"><div class="fsheet">
-  <header><div><h2>Comptes</h2><div class="hint" style="margin-top:2px">À qui appartient chaque compte ?</div></div></header>
-  <div id="acctBody"></div>
-  <div class="actions"><button class="btn" type="button" id="acctOk">Continuer</button></div>
-</div></div>
-
 <!-- Dialogue de confirmation -->
 <div class="sheet hidden" id="dlg"><div>
   <p id="dlgMsg" style="font-size:17px;margin:6px 0 0"></p>
@@ -840,25 +773,13 @@ const EN = {
   'Hors ligne : derniers prix connus conservés':'Offline: keeping the last known prices', 'Prix à jour':'Prices updated',
   'Impossible de joindre les services de prix':'Couldn’t reach the price services', 'Prix crypto indisponibles pour le moment':'Crypto prices unavailable right now',
   'Taux de change indisponibles pour le moment':'Exchange rates unavailable right now',
-  // Finance
-  'Gestion des revenus':'Income management', 'Bientôt disponible':'Coming soon',
-  'Ici, tu pourras suivre tes revenus et tes dépenses, mois après mois.':'Here you’ll be able to track your income and spending, month by month.',
-  // Finance
-  'Reste à épargner':'Left to save', 'Mois précédent':'Previous month', 'Mois suivant':'Next month', 'Importer un relevé':'Import a statement', 'Ajouter une opération':'Add a transaction',
-  'Réel à date :':'Actual to date:', 'Synthèse':'Summary', 'réel / prévu':'actual / planned', 'Revenus':'Income', 'Dépenses':'Expenses', 'Épargne':'Savings', 'Reste':'Left',
-  'Aucune catégorie':'No categories', 'Ajouter une catégorie':'Add a category', 'Opérations':'Transactions', 'Toutes':'All', 'À classer':'To sort', 'Commun':'Joint',
-  'Virement interne':'Internal transfer', 'Virement interne (ignoré)':'Internal transfer (ignored)', 'Tout est classé.':'Everything is sorted.', 'Réduire':'Show less', 'Autre':'Other',
-  'Aucune opération ce mois-ci. Importe un relevé BoursoBank (CSV) avec le bouton ci-dessus.':'No transactions this month. Import a BoursoBank statement (CSV) with the button above.',
-  'Créer votre budget':'Create your budget', 'Le budget se répartit entre deux personnes. Indique vos prénoms : tu pourras tout renommer ensuite.':'The budget is shared between two people. Enter your first names: you can rename everything later.',
-  'Personne 1':'Person 1', 'Personne 2':'Person 2', 'Prénom':'First name', 'Créer le budget':'Create the budget', 'Importer un budget':'Import a budget', 'Budget créé : ajoute tes montants':'Budget created: add your amounts',
-  'Catégorie':'Category', 'Nouvelle catégorie':'New category', 'Ex. Courses':'E.g. Groceries', 'Revenu':'Income', 'Dépense':'Expense', 'Budget prévu':'Planned budget', 'Appliquer':'Apply to',
-  'Tous les mois':'Every month', 'Ce mois-ci':'This month only', 'Ajustement du réel':'Actual adjustment', '(hors opérations importées)':'(on top of imported transactions)', 'Opérations du mois':'This month’s transactions',
-  'Opération':'Transaction', 'Nouvelle opération':'New transaction', 'Libellé':'Label', 'Ex. Boulangerie':'E.g. Bakery', 'Sens':'Direction', 'Sortie':'Out', 'Entrée':'In', 'Montant':'Amount', 'Date':'Date', 'Pour':'For',
-  'Classer aussi les opérations similaires':'Also sort similar transactions', 'Facultatif':'Optional', 'Comptes':'Accounts', 'À qui appartient chaque compte ?':'Who owns each account?', 'Continuer':'Continue',
-  'Relevé importé':'Imported statement',
-  'Salaires':'Salary', 'Autres revenus':'Other income', 'Logement':'Housing', 'Énergie':'Energy', 'Téléphone':'Phone', 'Assurances':'Insurance', 'Transports':'Transport', 'Péages':'Tolls', 'Voiture':'Car', 'Courses':'Groceries', 'Garde d’enfants':'Childcare', 'Santé':'Health', 'Loisirs':'Leisure', 'Sport':'Sport', 'Famille':'Family', 'Dons':'Donations', 'Divers':'Misc', 'Placements':'Investments', 'Internet':'Internet', 'Indique un libellé':'Enter a label', 'Indique une date':'Enter a date', 'Supprimer cette opération ?':'Delete this transaction?', 'Budget importé':'Budget imported',
-  'Aucune nouvelle opération':'No new transactions', 'Crée d’abord ton budget':'Create your budget first', 'Aucune opération trouvée dans ce fichier':'No transactions found in this file',
-  'Fichier non reconnu : exporte un CSV depuis BoursoBank':'File not recognised: export a CSV from BoursoBank',
+  // Zakat
+  'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
+  'Taux':'Rate', 'atteint':'reached', 'non atteint':'not reached', 'cours saisi':'manual price', 'cours actuel':'current price', 'cours de l’or indisponible':'gold price unavailable',
+  'Actifs pris en compte':'Assets included', 'Période':'Period', 'Année hégirienne':'Hijri year', '12 mois':'12 months', 'Or / g':'Gold / g',
+  'Nisab non atteint : pas de zakat due sur cette période':'Nisab not reached: no zakat due for this period', '2,5 % de':'2.5% of', '2,5 %':'2.5%',
+  'Estimation indicative, selon la méthode du patrimoine le plus bas sur l\'année. L\'immobilier d\'habitation n\'est en général pas soumis à la zakat. Pour un cas particulier, demande conseil à une personne compétente.':
+    'An indicative estimate, based on the lowest net worth over the year. Your home is generally not subject to zakat. For a specific case, ask someone qualified.',
   // Devises
   'Euro':'Euro', 'Dollar américain':'US dollar', 'Livre sterling':'Pound sterling', 'Franc suisse':'Swiss franc', 'Dirham des Émirats':'UAE dirham',
   'Dollar canadien':'Canadian dollar', 'Dollar australien':'Australian dollar', 'Dollar néo-zélandais':'New Zealand dollar', 'Yen japonais':'Japanese yen', 'Yuan chinois':'Chinese yuan',
@@ -881,6 +802,7 @@ const EN_RX = [
   [/^Supprimer « (.+) » \?$/, (m, x) => `Delete “${x}”?`],
   [/^Remplacer tes données actuelles par cette sauvegarde \((\d+) actifs\) \?$/, (m, n) => `Replace your current data with this backup (${n} assets)?`],
   [/^ajout$/, () => 'added'],
+  [/^Historique disponible depuis le (.+)$/, (m, d) => 'History available since ' + d],
   [/^À classer \((\d+)\)$/, (m, n) => `To sort (${n})`], [/^Voir les (\d+) opérations$/, (m, n) => `See all ${n} transactions`],
   [/^(\d+) catégories?$/, (m, n) => `${n} categor${+n > 1 ? 'ies' : 'y'}`], [/^(\d+) opérations? importées?$/, (m, n) => `${n} transaction${+n > 1 ? 's' : ''} imported`],
   [/^(\d+) déjà présentes?$/, (m, n) => `${n} already imported`], [/^(\d+) à classer$/, (m, n) => `${n} to sort`],
@@ -1211,7 +1133,7 @@ function syncCatColors(){
 function render(){
   if (!S) return;
   syncCatColors();
-  if (curView === 'vFin') renderFin();
+  if (curView === 'vZak') renderZakat();
   const t = totals();
   $('total').innerHTML = money(t.total); fitTotal();
   const hist = series(0);
@@ -2307,432 +2229,94 @@ $('updSave').addEventListener('click', async () => {
   toast(n + ' actif' + (n > 1 ? 's' : '') + ' mis à jour');
 });
 $('btnUpd').addEventListener('click', () => openUpdate());
-/* ================= Finance : budget mensuel, réel et opérations bancaires =================
-   Données (dans le coffre chiffré, S.fin) :
-   - members : les deux prénoms ; cats : catégories {id, name, g:'rev'|'dep'|'epa'}
-   - tmpl[catId] = [m0, m1] budget par défaut chaque mois ; months[ym][catId] = [m0, m1] budget propre à un mois
-   - manual[ym][catId] = [m0, m1] ajustement du réel saisi à la main
-   - accounts : comptes vus à l'import {id, num, label, owner: 0|1|'c'} ; tx : opérations ; rules : {k, cat}
-   Réel d'une catégorie = opérations du mois classées dedans (une opération « commune » compte pour moitié
-   dans la vue de chaque personne) + ajustement manuel. */
-const FG = {rev:{label:'Revenus', cls:'g'}, dep:{label:'Dépenses', cls:'r'}, epa:{label:'Épargne', cls:'b'}};
-const INT = '_int'; // virement interne : ignoré dans le budget
-const DEFAULT_CATS = [
-  ['rev','Salaires'], ['rev','Autres revenus'],
-  ['dep','Logement'], ['dep','Énergie'], ['dep','Internet'], ['dep','Téléphone'], ['dep','Assurances'], ['dep','Transports'], ['dep','Péages'],
-  ['dep','Voiture'], ['dep','Courses'], ['dep','Garde d’enfants'], ['dep','Santé'], ['dep','Loisirs'], ['dep','Sport'], ['dep','Famille'], ['dep','Dons'], ['dep','Divers'],
-  ['epa','Épargne'], ['epa','Placements']
-];
-let fYm = null, fMem = 't', fTxFilter = 'all', fTxMore = false, catEdit = null, txEdit = null;
-const ymOf = d => String(d).slice(0, 7);
-const curYm = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
-const ymAdd = (ym, n) => { const [y, m] = ym.split('-').map(Number), d = new Date(y, m - 1 + n, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
-const ymLabel = ym => { const s = new Date(ym + '-15T12:00:00').toLocaleDateString(LOC, {month:'long', year:'numeric'}); return s.charAt(0).toUpperCase() + s.slice(1); };
-const fCur = () => S.fin?.cur || 'EUR';
-const fMoney = v => money(v, fCur());
-const normTxt = t => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
-
-function finFresh(names){
-  return {cur:'EUR', members:names, cats:DEFAULT_CATS.map(([g, name]) => ({id:uid(), g, name})), tmpl:{}, months:{}, manual:{}, accounts:[], tx:[], rules:[]};
+/* ================= Zakat : estimation simple =================
+   Base de calcul : le patrimoine zakatable le plus bas sur la dernière année (hawl), parmi les
+   catégories choisies. Si ce minimum atteint le nisab (85 g d'or), la zakat estimée en vaut 2,5 %.
+   Le cours de l'or vient de PAX Gold (1 jeton = 1 once d'or), sinon d'un montant saisi à la main. */
+const NISAB_G = 85, OZ_G = 31.1034768, ZRATE = .025;
+const zCfg = () => (S.zakat ||= {cats:{crypto:true, societe:true, compte:true, immo:false}, days:354, gold:null});
+let goldCache = null, zFrom = {from:null, short:false};
+try { goldCache = JSON.parse(localStorage.getItem('patrimony.gold') || 'null'); } catch(e){}
+async function fetchGold(force){
+  const cur = S.base, fresh = goldCache && goldCache.cur === cur && Date.now() - goldCache.t < 6 * 36e5;
+  if ((fresh && !force) || !navigator.onLine) return;
+  let oz = null;
+  try { const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=pax-gold&vs_currencies=${cur.toLowerCase()}`); if (r.ok) oz = (await r.json())['pax-gold']?.[cur.toLowerCase()]; } catch(e){}
+  if (!oz) try { const r = await fetch(`https://min-api.cryptocompare.com/data/price?fsym=PAXG&tsyms=${cur}`); if (r.ok) oz = (await r.json())[cur]; } catch(e){}
+  if (oz > 0){ goldCache = {cur, g:oz / OZ_G, t:Date.now()}; try { localStorage.setItem('patrimony.gold', JSON.stringify(goldCache)); } catch(e){} if (curView === 'vZak') renderZakat(); }
 }
-const fin = () => S.fin;
-const catById = id => fin().cats.find(c => c.id === id);
-const pair = (o, k) => (o && o[k]) || null;
-function budgetPair(cid, ym){ return pair(fin().months[ym], cid) || pair(fin().tmpl, cid) || [0, 0]; }
-const pick = (p, m) => m === 't' ? (num(p[0]) || 0) + (num(p[1]) || 0) : (num(p[m]) || 0);
-function txShare(t, m){ if (m === 't') return 1; if (t.owner === 'c') return .5; return t.owner === m ? 1 : 0; }
-function realOf(cid, ym, m){
-  const c = catById(cid), sign = c && c.g === 'rev' ? 1 : -1;
-  let s = 0;
-  for (const t of fin().tx) if (t.cat === cid && ymOf(t.d) === ym) s += sign * t.amt * txShare(t, m);
-  return s + pick(pair(fin().manual[ym], cid) || [0, 0], m);
-}
-function groupTotals(ym, m){
-  const out = {rev:[0, 0], dep:[0, 0], epa:[0, 0]};
-  for (const c of fin().cats){ out[c.g][0] += pick(budgetPair(c.id, ym), m); out[c.g][1] += realOf(c.id, ym, m); }
-  return out;
-}
-
-/* ---------- Affichage ---------- */
-function renderFin(){
-  if (!S) return;
-  fYm = fYm || curYm();
-  const has = !!S.fin;
-  $('fSetup').classList.toggle('hidden', has); $('vFin').classList.toggle('nofin', !has);
-  ['fSum', 'fBud', 'fTx', 'fMem', 'fActs'].forEach(id => $(id).classList.toggle('hidden', !has));
-  $('fMonth').textContent = ymLabel(fYm);
-  if (!has){ drawSetup(); $('fLeft').textContent = '—'; $('fLeftReal').textContent = ''; return; }
-  const F = fin(), names = F.members;
-  // Sélecteur Total / personne
-  const mem = $('fMem'), opts = [['t', 'Total'], [0, names[0]], [1, names[1]]];
-  if (mem.dataset.sig !== names.join('|')){
-    mem.innerHTML = '<span class="rind" aria-hidden="true"></span>' + opts.map(([v, l]) => `<button type="button" data-m="${v}">${esc(l)}</button>`).join('');
-    mem.dataset.sig = names.join('|');
+const goldGram = () => { const z = zCfg(); if (num(z.gold) > 0) return {g:num(z.gold), src:'manual'}; if (goldCache && goldCache.cur === S.base) return {g:goldCache.g, src:'live'}; return null; };
+// Patrimoine zakatable jour par jour : reconstruction avant le premier relevé, relevés quotidiens ensuite, valeur actuelle aujourd'hui.
+function zSeries(){
+  const z = zCfg(), inc = c => !!z.cats[c], d0 = today();
+  const first = S.history.filter(h => h.base === S.base)[0]?.d || d0;
+  // La période commence au plus tôt quand l'historique commence (premier actif daté ou premier relevé).
+  const earliest = [first, ...S.assets.filter(a => inc(a.cat)).map(a => a.added).filter(Boolean)].sort()[0];
+  const nominal = new Date(Date.now() - z.days * 864e5).toLocaleDateString('sv-SE'), from = earliest > nominal ? earliest : nominal;
+  zFrom = {from, short: from > nominal};
+  const hist = S.history.filter(h => h.base === S.base && h.d >= from && h.d < d0);
+  const pts = [];
+  if (from < first){
+    const start = new Date(from + 'T12:00:00'), end = new Date(first + 'T12:00:00'), span = Math.round((end - start) / 864e5), step = Math.max(1, Math.ceil(span / 180));
+    for (let i = 0; i < span; i += step){
+      const d = new Date(start.getTime() + i * 864e5).toLocaleDateString('sv-SE');
+      pts.push({d, v:S.assets.reduce((s, a) => s + (inc(a.cat) && (a.added || first) <= d ? valueAt(a, d) : 0), 0)});
+    }
   }
-  mem.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(fMem) === b.dataset.m));
-  requestAnimationFrame(() => moveInd(mem, true));
-  const G = groupTotals(fYm, fMem);
-  const left = G.rev[0] - G.dep[0] - G.epa[0], leftR = G.rev[1] - G.dep[1] - G.epa[1];
-  $('fLeft').innerHTML = fMoney(left); fitEl($('fLeft'));
-  $('fLeftReal').innerHTML = `Réel à date : <b class="${leftR < 0 ? 'neg' : ''}">${fMoney(leftR)}</b>`;
-  // Synthèse
-  $('fSum').innerHTML = `<div class="fhead"><span>Synthèse</span><span class="hint">réel / prévu</span></div>` + Object.entries(FG).map(([g, m]) =>
-    `<div class="fsrow"><span class="dot ${m.cls}"></span><span class="fsl">${m.label}</span><span class="num"><b>${fMoney(G[g][1])}</b><span class="mute"> / ${fMoney(G[g][0])}</span></span></div>`).join('') +
-    `<div class="fsrow tot"><span class="dot"></span><span class="fsl">Reste</span><span class="num"><b>${fMoney(leftR)}</b><span class="mute"> / ${fMoney(left)}</span></span></div>`;
-  // Budget par groupe
-  $('fBud').innerHTML = Object.entries(FG).map(([g, m]) => {
-    const cats = F.cats.filter(c => c.g === g);
-    const rows = cats.map(c => {
-      const b = pick(budgetPair(c.id, fYm), fMem), r = realOf(c.id, fYm, fMem);
-      if (!b && !r && fMem !== 't' && !pick(budgetPair(c.id, fYm), 't')) return '';
-      const p = b > 0 ? Math.min(1, Math.max(0, r / b)) : (r > 0 ? 1 : 0), over = g === 'dep' && r > b + .5;
-      return `<button class="frow2" type="button" data-cat="${c.id}"><div class="fl"><span class="fn">${esc(c.name)}</span><span class="num fv${over ? ' neg' : ''}">${fMoney(r)}<span class="mute"> / ${fMoney(b)}</span></span></div><div class="fbar ${m.cls}${over ? ' over' : ''}"><i style="width:${(p * 100).toFixed(1)}%"></i></div></button>`;
-    }).join('');
-    return `<div class="fgrp"><div class="fhead"><span class="dot ${m.cls}"></span><span>${m.label}</span><button class="addc" type="button" data-addg="${g}" aria-label="Ajouter une catégorie"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>${rows || '<div class="hint fempty">Aucune catégorie</div>'}</div>`;
-  }).join('');
-  drawTx();
+  const t = totals(), nowInc = Object.entries(t.by).reduce((s, [c, v]) => s + (inc(c) ? v : 0), 0), ratio = t.total ? nowInc / t.total : 1;
+  // Anciens relevés sans détail par catégorie : on applique la part actuelle des catégories retenues.
+  const bySum = by => by ? Object.values(by).reduce((s, v) => s + (+v || 0), 0) : 0;
+  for (const h of hist) pts.push({d:h.d, v:bySum(h.by) > 0 ? Object.entries(h.by).reduce((s, [c, v]) => s + (inc(c) ? v : 0), 0) : h.total * ratio});
+  pts.push({d:d0, v:nowInc});
+  return pts.sort((a, b) => a.d < b.d ? -1 : 1);
 }
-function drawTx(){
-  const F = fin();
-  let list = F.tx.filter(t => ymOf(t.d) === fYm && txShare(t, fMem) > 0).sort((a, b) => b.d.localeCompare(a.d) || (b.n || 0) - (a.n || 0));
-  const todo = list.filter(t => !t.cat).length;
-  if (fTxFilter === 'todo') list = list.filter(t => !t.cat);
-  const shown = fTxMore ? list : list.slice(0, 8);
-  const dfmt = d => new Date(d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short'});
-  const own = t => t.owner === 'c' ? 'Commun' : F.members[t.owner] || '';
-  const catName = t => t.cat === INT ? 'Virement interne' : t.cat ? (catById(t.cat)?.name || 'À classer') : 'À classer';
-  $('fTx').innerHTML = `<div class="fhead"><span>Opérations</span><div class="vseg ftf">
-      <button type="button" data-tf="all" class="${fTxFilter === 'all' ? 'on' : ''}">Toutes</button>
-      <button type="button" data-tf="todo" class="${fTxFilter === 'todo' ? 'on' : ''}">À classer${todo ? ' (' + todo + ')' : ''}</button></div></div>` +
-    (shown.length ? shown.map(t => {
-      const acc = F.accounts.find(a => a.id === t.acct);
-      return `<button class="row txrow" type="button" data-tx="${t.id}"><span class="tico ${t.amt >= 0 ? 'in' : ''}">${esc((acc?.short || (t.src === 'manual' ? '✎' : '•')))}</span><div class="nm"><div>${esc(t.label)}</div><small>${dfmt(t.d)} · <span class="${t.cat ? '' : 'todo'}">${esc(catName(t))}</span> · ${esc(own(t))}</small></div><div class="val num ${t.amt >= 0 ? 'pos' : ''}">${t.amt >= 0 ? '+' : '−'}${fMoney(Math.abs(t.amt))}</div></button>`;
-    }).join('') : `<div class="hint fempty">${fTxFilter === 'todo' ? 'Tout est classé.' : 'Aucune opération ce mois-ci. Importe un relevé BoursoBank (CSV) avec le bouton ci-dessus.'}</div>`) +
-    (list.length > 8 ? `<button class="morebtn" type="button" id="txMore">${fTxMore ? 'Réduire' : 'Voir les ' + list.length + ' opérations'}</button>` : '');
+function renderZakat(){
+  if (!S) return;
+  const z = zCfg(), pts = zSeries(), min = pts.reduce((m, p) => p.v < m.v ? p : m, pts[0]);
+  const gg = goldGram(), nisab = gg ? gg.g * NISAB_G : null;
+  const base = Math.max(0, min.v), due = nisab == null || base >= nisab ? base * ZRATE : 0;
+  const dLong = d => new Date(d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'long', year:'numeric'});
+  $('zDue').innerHTML = money(due); fitEl($('zDue'));
+  $('zSub').innerHTML = nisab != null && base < nisab ? 'Nisab non atteint : pas de zakat due sur cette période' : `2,5 % de <b class="num">${money(base)}</b>`;
+  // Courbe de l'année avec le point le plus bas
+  const W = 300, H = 64, ys = pts.map(p => p.v), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const ts = pts.map(p => new Date(p.d + 'T12:00:00').getTime()), t0 = ts[0], t1 = ts[ts.length - 1] || t0 + 1;
+  const X = t => ((t - t0) / ((t1 - t0) || 1) * (W - 8) + 4), Y = v => (H - 6 - (v - y0) / ((y1 - y0) || 1) * (H - 14));
+  const path = pts.length > 1 ? pts.map((p, i) => (i ? 'L' : 'M') + X(ts[i]).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join('') : '';
+  const mi = pts.indexOf(min);
+  $('zChart').innerHTML = path ? `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="var(--gold)" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${X(ts[mi]).toFixed(1)}" cy="${Y(min.v).toFixed(1)}" r="4" fill="var(--panel)" stroke="var(--gold)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` : '';
+  // Détail du calcul
+  const okN = nisab == null ? '' : base >= nisab ? '<span class="zok">atteint</span>' : '<span class="zko">non atteint</span>';
+  $('zCalc').innerHTML = `<div class="fhead"><span>Calcul</span></div>
+    <div class="kv"><span>Patrimoine le plus bas<small>${dLong(min.d)}</small>${zFrom.short ? `<small>Historique disponible depuis le ${dLong(zFrom.from)}</small>` : ''}</span><b class="num">${money(base)}</b></div>
+    <div class="kv"><span>Nisab (85 g d'or)<small>${gg ? (gg.src === 'manual' ? 'cours saisi' : 'cours actuel') + ' : ' + money(gg.g, S.base, 2) + ' / g' : 'cours de l’or indisponible'}</small></span><b class="num">${nisab != null ? money(nisab) : '—'} ${okN}</b></div>
+    <div class="kv"><span>Taux</span><b class="num">2,5 %</b></div>
+    <div class="kv tot"><span>Zakat estimée</span><b class="num">${money(due)}</b></div>`;
+  // Réglages : catégories, période, cours de l'or
+  const t = totals();
+  $('zCats').innerHTML = `<div class="fhead"><span>Actifs pris en compte</span></div>` + Object.keys(CATS).map(c =>
+    `<label class="zcat"><span class="sw" style="background:${CATS[c].hex}"></span><span class="zl">${CATS[c].label}</span><span class="num mute">${money(t.by[c] || 0)}</span><input type="checkbox" data-zc="${c}" ${z.cats[c] ? 'checked' : ''}><i class="tg" aria-hidden="true"></i></label>`).join('') +
+    `<div class="frow zrow"><label>Période</label><div class="seg4 gseg" id="zDays"><button type="button" data-d="354" class="${z.days === 354 ? 'on' : ''}">Année hégirienne</button><button type="button" data-d="365" class="${z.days === 365 ? 'on' : ''}">12 mois</button></div></div>
+    <div class="frow zrow"><label for="zGold">Or / g</label><span class="ui"><input id="zGold" class="zg" inputmode="decimal" placeholder="${goldCache && goldCache.cur === S.base ? fmtAmount(goldCache.g.toFixed(2).replace('.', ',')) : 'Auto'}" value="${num(z.gold) > 0 ? fmtAmount(String(z.gold).replace('.', ',')) : ''}" autocomplete="off"><em>${S.base}</em></span></div>
+    <p class="hint" style="margin:12px 0 0">Estimation indicative, selon la méthode du patrimoine le plus bas sur l'année. L'immobilier d'habitation n'est en général pas soumis à la zakat. Pour un cas particulier, demande conseil à une personne compétente.</p>`;
+  fetchGold();
 }
-function drawSetup(){
-  $('fSetup').innerHTML = `<div class="fhead"><span>Créer votre budget</span></div>
-    <p class="hint" style="margin:0 0 12px">Le budget se répartit entre deux personnes. Indique vos prénoms : tu pourras tout renommer ensuite.</p>
-    <div class="two"><div><label for="sN0">Personne 1</label><input id="sN0" placeholder="Prénom" autocomplete="off"></div><div><label for="sN1">Personne 2</label><input id="sN1" placeholder="Prénom" autocomplete="off"></div></div>
-    <button class="btn" type="button" id="sGo">Créer le budget</button>
-    <button class="btn sec" type="button" id="sImp" style="margin-top:10px">Importer un budget</button>`;
-}
-function moveInd(box, instant){
-  const on = box.querySelector('button.on'), r = box.querySelector('.rind'); if (!on || !r || !on.offsetWidth) return;
-  if (instant && !r.style.width) r.style.transition = 'none';
-  r.style.width = on.offsetWidth + 'px'; r.style.transform = `translateX(${on.offsetLeft - 3}px)`;
-  if (r.style.transition === 'none'){ void r.offsetWidth; r.style.transition = ''; }
-}
+document.addEventListener('change', async e => {
+  const c = e.target.closest('[data-zc]'); if (!c || !S) return;
+  zCfg().cats[c.dataset.zc] = c.checked; await save(); renderZakat();
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('#zDays button[data-d]'); if (!b || !S) return;
+  zCfg().days = +b.dataset.d; await save(); renderZakat();
+});
+document.addEventListener('focusout', async e => {
+  if (e.target.id !== 'zGold' || !S) return;
+  const v = num(e.target.value); zCfg().gold = v > 0 ? v : null; await save(); renderZakat();
+});
+document.addEventListener('input', e => { if (e.target.id === 'zGold') amountInput(e); });
 function fitEl(el){ el.style.fontSize = ''; const max = parseFloat(getComputedStyle(el).fontSize); let f = max; while (el.scrollWidth > el.clientWidth + 1 && f > 26){ f -= 2; el.style.fontSize = f + 'px'; } }
 
-/* ---------- Interactions de la page ---------- */
-$('fPrev').addEventListener('click', () => { fYm = ymAdd(fYm, -1); fTxMore = false; renderFin(); });
-$('fNext').addEventListener('click', () => { fYm = ymAdd(fYm, 1); fTxMore = false; renderFin(); });
-$('fMem').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (!b) return; fMem = b.dataset.m === 't' ? 't' : +b.dataset.m; renderFin(); });
-$('fSetup').addEventListener('click', async e => {
-  if (e.target.id === 'sImp'){ $('txFile').click(); return; }
-  if (e.target.id !== 'sGo') return;
-  const n0 = $('sN0').value.trim() || 'Personne 1', n1 = $('sN1').value.trim() || 'Personne 2';
-  S.fin = finFresh([n0, n1]); await save(); renderFin(); toast('Budget créé : ajoute tes montants');
-});
-$('fBud').addEventListener('click', e => {
-  const a = e.target.closest('[data-addg]'); if (a){ openCat(null, a.dataset.addg); return; }
-  const r = e.target.closest('[data-cat]'); if (r) openCat(r.dataset.cat);
-});
-$('fTx').addEventListener('click', e => {
-  const f = e.target.closest('[data-tf]'); if (f){ fTxFilter = f.dataset.tf; fTxMore = false; drawTx(); return; }
-  if (e.target.closest('#txMore')){ fTxMore = !fTxMore; drawTx(); return; }
-  const r = e.target.closest('[data-tx]'); if (r) openTx(r.dataset.tx);
-});
-$('btnAddTx').addEventListener('click', () => openTx(null));
-$('btnImportTx').addEventListener('click', () => $('txFile').click());
-
-/* ---------- Feuille catégorie ---------- */
-const segSet = (box, attr, v) => box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset[attr] === String(v)));
-const segGet = (box, attr) => box.querySelector('button.on')?.dataset[attr];
-const amtField = (id, lbl, val) => `<div><label for="${id}">${esc(lbl)}</label><span class="ui"><input id="${id}" class="amt" inputmode="decimal" placeholder="0" autocomplete="off" value="${val ? fmtAmount(String(val).replace('.', ',')) : ''}"><em>€</em></span></div>`;
-function openCat(id, g){
-  const F = fin(); catEdit = id;
-  const c = id ? catById(id) : {name:'', g:g || 'dep'};
-  $('catTitle').textContent = id ? c.name : 'Nouvelle catégorie';
-  $('catMeta').textContent = ymLabel(fYm);
-  $('cName').value = c.name; segSet($('cGroup'), 'g', c.g);
-  const own = id && pair(F.months[fYm], id), bp = id ? budgetPair(id, fYm) : [0, 0], mp = (id && pair(F.manual[fYm], id)) || [0, 0];
-  $('cBud').innerHTML = amtField('cB0', F.members[0], bp[0]) + amtField('cB1', F.members[1], bp[1]);
-  $('cMan').innerHTML = amtField('cM0', F.members[0], mp[0]) + amtField('cM1', F.members[1], mp[1]);
-  segSet($('cScope'), 's', own ? 'month' : 'all');
-  ['cB0', 'cB1', 'cM0', 'cM1'].forEach(k => $(k).addEventListener('input', amountInput));
-  const txs = id ? F.tx.filter(t => t.cat === id && ymOf(t.d) === fYm).sort((a, b) => b.d.localeCompare(a.d)) : [];
-  $('cTx').innerHTML = txs.length ? `<div class="fsec">Opérations du mois</div>` + txs.map(t => `<div class="kv"><span>${esc(t.label)}</span><b class="num">${t.amt >= 0 ? '+' : '−'}${fMoney(Math.abs(t.amt))}</b></div>`).join('') : '';
-  $('cDel').classList.toggle('hidden', !id);
-  show('catSheet');
-}
-$('cGroup').addEventListener('click', e => { const b = e.target.closest('button'); if (b) segSet($('cGroup'), 'g', b.dataset.g); });
-$('cScope').addEventListener('click', e => { const b = e.target.closest('button'); if (b) segSet($('cScope'), 's', b.dataset.s); });
-$('cSave').addEventListener('click', async () => {
-  const F = fin(), name = $('cName').value.trim();
-  if (!name){ toast('Indique un nom'); return; }
-  let c = catEdit && catById(catEdit);
-  if (!c){ c = {id:uid()}; F.cats.push(c); }
-  c.name = name; c.g = segGet($('cGroup'), 'g') || 'dep';
-  const bp = [num($('cB0').value) || 0, num($('cB1').value) || 0], mp = [num($('cM0').value) || 0, num($('cM1').value) || 0];
-  if (segGet($('cScope'), 's') === 'month'){ (F.months[fYm] ||= {})[c.id] = bp; }
-  else { F.tmpl[c.id] = bp; if (F.months[fYm]) delete F.months[fYm][c.id]; }
-  if (mp[0] || mp[1]) (F.manual[fYm] ||= {})[c.id] = mp; else if (F.manual[fYm]) delete F.manual[fYm][c.id];
-  await save(); hideSheet('catSheet'); renderFin();
-});
-$('cDel').addEventListener('click', async () => {
-  const F = fin(), c = catById(catEdit); if (!c) return;
-  if (!await ask(`Supprimer « ${c.name} » ?`)) return;
-  F.cats = F.cats.filter(x => x.id !== c.id); delete F.tmpl[c.id];
-  for (const k in F.months) delete F.months[k][c.id];
-  for (const k in F.manual) delete F.manual[k][c.id];
-  F.tx.forEach(t => { if (t.cat === c.id) t.cat = null; }); F.rules = F.rules.filter(r => r.cat !== c.id);
-  await save(); hideSheet('catSheet'); renderFin();
-});
-
-/* ---------- Feuille opération ---------- */
-let txCat = null;
-function catPickDraw(){
-  const c = txCat === INT ? {name:'Virement interne'} : txCat ? catById(txCat) : null;
-  const g = c && c.g ? FG[c.g].cls : '';
-  $('tCatBtn').innerHTML = `<span class="dot ${g}"></span><span class="pv" style="flex:1">${esc(c ? c.name : 'À classer')}</span><svg class="dd" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg>`;
-}
-$('tCatBtn').addEventListener('click', () => {
-  const list = $('tCatList');
-  if (list.classList.toggle('hidden')) return;
-  const F = fin();
-  list.innerHTML = Object.entries(FG).map(([g, m]) => `<div class="pkhead">${m.label}</div>` + F.cats.filter(c => c.g === g).map(c => `<button type="button" data-v="${c.id}" class="${c.id === txCat ? 'on' : ''}"><span class="dot ${m.cls}"></span>${esc(c.name)}</button>`).join('')).join('') +
-    `<div class="pkhead">Autre</div><button type="button" data-v="${INT}" class="${txCat === INT ? 'on' : ''}"><span class="dot"></span>Virement interne (ignoré)</button><button type="button" data-v="" class="${!txCat ? 'on' : ''}"><span class="dot"></span>À classer</button>`;
-});
-$('tCatList').addEventListener('click', e => {
-  const b = e.target.closest('button[data-v]'); if (!b) return;
-  txCat = b.dataset.v || null; $('tCatList').classList.add('hidden'); catPickDraw();
-  const t = txEdit && fin().tx.find(x => x.id === txEdit);
-  $('tRuleWrap').classList.toggle('hidden', !(t && t.raw && txCat && txCat !== t.cat));
-});
-document.addEventListener('click', e => { if (!e.target.closest('#tCatPk')) $('tCatList').classList.add('hidden'); });
-$('tSign').addEventListener('click', e => { const b = e.target.closest('button'); if (b) segSet($('tSign'), 's', b.dataset.s); });
-$('tOwner').addEventListener('click', e => { const b = e.target.closest('button'); if (b) segSet($('tOwner'), 'o', b.dataset.o); });
-$('tAmt').addEventListener('input', amountInput);
-function openTx(id){
-  const F = fin(); if (!F) return;
-  txEdit = id; const t = id ? F.tx.find(x => x.id === id) : null;
-  $('txTitle').textContent = t ? 'Opération' : 'Nouvelle opération';
-  const acc = t && F.accounts.find(a => a.id === t.acct);
-  $('txMeta').textContent = t ? (acc ? acc.label + ' · ' : '') + (t.raw && t.raw !== t.label ? t.raw : '') : '';
-  $('tLabel').value = t ? t.label : '';
-  $('tAmt').value = t ? fmtAmount(String(Math.abs(t.amt)).replace('.', ',')) : '';
-  $('tDate').value = t ? t.d : (fYm === curYm() ? new Date().toISOString().slice(0, 10) : fYm + '-01');
-  segSet($('tSign'), 's', t && t.amt > 0 ? 1 : -1);
-  $('tOwner').innerHTML = `<button type="button" data-o="0">${esc(F.members[0])}</button><button type="button" data-o="1">${esc(F.members[1])}</button><button type="button" data-o="c">Commun</button>`;
-  segSet($('tOwner'), 'o', t ? t.owner : (fMem === 't' ? 'c' : fMem));
-  $('tNote').value = t?.note || '';
-  txCat = t ? t.cat : null; catPickDraw();
-  $('tRuleWrap').classList.add('hidden'); $('tRule').checked = true;
-  $('tDel').classList.toggle('hidden', !t);
-  show('txSheet');
-}
-$('tSave').addEventListener('click', async () => {
-  const F = fin(), amt = num($('tAmt').value), label = $('tLabel').value.trim(), d = $('tDate').value;
-  if (!label){ toast('Indique un libellé'); return; }
-  if (!amt){ toast('Indique un montant'); return; }
-  if (!d){ toast('Indique une date'); return; }
-  let t = txEdit && F.tx.find(x => x.id === txEdit);
-  if (!t){ t = {id:uid(), src:'manual', acct:null}; F.tx.push(t); }
-  const catChanged = t.cat !== txCat;
-  Object.assign(t, {label, d, amt:Math.abs(amt) * (+segGet($('tSign'), 's') || -1), cat:txCat, note:$('tNote').value.trim()});
-  const o = segGet($('tOwner'), 'o'); t.owner = o === 'c' ? 'c' : +o;
-  let n = 0;
-  if (catChanged && t.raw && txCat && !$('tRuleWrap').classList.contains('hidden') && $('tRule').checked){
-    const k = ruleKey(t.raw);
-    if (k){ F.rules = F.rules.filter(r => r.k !== k); F.rules.push({k, cat:txCat}); F.tx.forEach(x => { if (x !== t && x.raw && ruleKey(x.raw) === k && x.cat !== txCat){ x.cat = txCat; n++; } }); }
-  }
-  await save(); hideSheet('txSheet'); renderFin();
-  if (n) toast(`${n} autre${n > 1 ? 's' : ''} opération${n > 1 ? 's' : ''} classée${n > 1 ? 's' : ''}`);
-});
-$('tDel').addEventListener('click', async () => {
-  const F = fin(); if (!await ask('Supprimer cette opération ?')) return;
-  F.tx = F.tx.filter(x => x.id !== txEdit); await save(); hideSheet('txSheet'); renderFin();
-});
-
-/* ---------- Import : CSV BoursoBank (et CSV génériques), QIF, OFX, budget JSON ---------- */
-function splitCsvLine(line, sep){
-  const out = []; let cur = '', q = false;
-  for (let i = 0; i < line.length; i++){
-    const ch = line[i];
-    if (q){ if (ch === '"'){ if (line[i + 1] === '"'){ cur += '"'; i++; } else q = false; } else cur += ch; }
-    else if (ch === '"') q = true; else if (ch === sep){ out.push(cur); cur = ''; } else cur += ch;
-  }
-  out.push(cur); return out.map(s => s.trim());
-}
-function csvRows(text){
-  // Découpe en lignes en respectant les guillemets (un libellé peut contenir un retour à la ligne).
-  const lines = []; let cur = '', q = false;
-  for (const ch of text.replace(/\r\n?/g, '\n')){ if (ch === '"') q = !q; if (ch === '\n' && !q){ lines.push(cur); cur = ''; } else cur += ch; }
-  if (cur.trim()) lines.push(cur);
-  return lines.filter(l => l.trim());
-}
-function parseAmount(s){
-  let x = String(s ?? '').replace(/[\s  €"]/g, '').replace(/EUR/i, '');
-  if (!x) return null;
-  if (x.includes(',') && x.includes('.')) x = x.lastIndexOf(',') > x.lastIndexOf('.') ? x.replace(/\./g, '').replace(',', '.') : x.replace(/,/g, '');
-  else x = x.replace(',', '.');
-  const n = parseFloat(x); return isFinite(n) ? Math.round(n * 100) / 100 : null;
-}
-function parseDate(s){
-  s = String(s || '').trim().replace(/"/g, '');
-  let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/); if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
-  m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/);
-  if (m){ const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
-  m = s.match(/^(\d{4})(\d{2})(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
-  return null;
-}
-function parseCsv(text){
-  const lines = csvRows(text.replace(/^﻿/, '')); if (lines.length < 2) return [];
-  const head = lines[0], sep = [';', ',', '\t'].sort((a, b) => head.split(b).length - head.split(a).length)[0];
-  const H = splitCsvLine(head, sep).map(h => normTxt(h).replace(/[^A-Z]/g, ''));
-  const col = (...names) => H.findIndex(h => names.some(n => h === n || h.startsWith(n)));
-  const iD = col('DATEOP', 'DATEOPERATION', 'DATE'), iL = col('LABEL', 'LIBELLE', 'DESCRIPTION', 'INTITULE'), iA = col('AMOUNT', 'MONTANT');
-  const iDeb = col('DEBIT'), iCre = col('CREDIT'), iN = col('ACCOUNTNUM', 'NUMEROCOMPTE', 'COMPTE'), iAL = col('ACCOUNTLABEL', 'LIBELLECOMPTE');
-  const iC = col('CATEGORYPARENT'), iC2 = H.findIndex(h => h === 'CATEGORY' || h === 'CATEGORIE');
-  if (iD < 0 || iL < 0 || (iA < 0 && iDeb < 0 && iCre < 0)) throw new Error('format');
-  const out = [];
-  for (const line of lines.slice(1)){
-    const c = splitCsvLine(line, sep), d = parseDate(c[iD]);
-    let amt = iA >= 0 ? parseAmount(c[iA]) : (parseAmount(c[iCre]) || 0) - Math.abs(parseAmount(c[iDeb]) || 0);
-    if (!d || amt == null || !c[iL]) continue;
-    out.push({d, raw:c[iL].replace(/\s+/g, ' ').trim(), amt, num:iN >= 0 ? c[iN] : '', acctLabel:iAL >= 0 ? c[iAL] : '', bankCat:[iC2 >= 0 ? c[iC2] : '', iC >= 0 ? c[iC] : ''].join(' ')});
-  }
-  return out;
-}
-function parseQif(text){
-  const out = []; let t = {};
-  for (const l of text.split(/\r?\n/)){
-    const k = l[0], v = l.slice(1).trim();
-    if (k === 'D') t.d = parseDate(v); else if (k === 'T' || k === 'U') t.amt = parseAmount(v); else if (k === 'P') t.raw = v; else if (k === 'M' && !t.raw) t.raw = v;
-    else if (k === '^'){ if (t.d && t.amt != null && t.raw) out.push({d:t.d, raw:t.raw, amt:t.amt, num:'', acctLabel:'', bankCat:''}); t = {}; }
-  }
-  return out;
-}
-function parseOfx(text){
-  const acct = (text.match(/<ACCTID>([^<\r\n]+)/) || [])[1] || '';
-  return [...text.matchAll(/<STMTTRN>([\s\S]*?)(<\/STMTTRN>|(?=<STMTTRN>))/g)].map(m => {
-    const g = tag => (m[1].match(new RegExp('<' + tag + '>([^<\\r\\n]+)')) || [])[1]?.trim() || '';
-    return {d:parseDate(g('DTPOSTED')), raw:(g('NAME') + ' ' + g('MEMO')).trim(), amt:parseAmount(g('TRNAMT')), num:acct, acctLabel:'', bankCat:''};
-  }).filter(t => t.d && t.amt != null && t.raw);
-}
-// Libellé lisible : « CARTE 26/11/26 CARREFOUR CB*1234 » → « Carrefour »
-function cleanLabel(raw){
-  let s = raw.replace(/CB\s?\*\s?\d{4}|\*\d{4}\b/gi, ' ').replace(/\b(CARTE|CB|PAIEMENT PAR CARTE|PRLV SEPA|PRLV|VIR(EMENT)? (SEPA |INST(ANTANE)? )?(RECU|EMIS)?|VIR|AVOIR)\b/gi, ' ')
-    .replace(/\b\d{2}\/\d{2}(\/\d{2,4})?\b/g, ' ').replace(/CB\*?\d{4}/gi, ' ').replace(/\bX{2,}\d+\b/gi, ' ').replace(/\s+/g, ' ').trim();
-  if (!s) s = raw.trim();
-  return s.length > 3 && s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s\-'’/.])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : s;
-}
-// Clé de règle : les mots significatifs du libellé, sans dates ni numéros
-function ruleKey(raw){
-  return normTxt(cleanLabel(raw)).replace(/[^A-Z ]/g, ' ').split(/\s+/).filter(w => w.length > 1 && !/^(SEPA|FR|REF|ECH|MDT|DE|DU|LA|LE|LES|ET)$/.test(w)).slice(0, 3).join(' ');
-}
-const AUTO = [
-  [/PEAGE|APRR|SANEF|VINCI AUTOROUTE|AUTOROUTE|ASF |COFIROUTE|ULYS|BIP&GO/, ['peage']],
-  [/AMERICAN EXPRESS|AMEX/, ['amex', 'carte de credit']],
-  [/SALAIRE|PAIE |REMUNERATION/, ['salaire']],
-  [/EDF|ENGIE|TOTALENERGIES|ENI GAS|EKWATEUR|GAZ DE BORDEAUX|PLANETE OUI/, ['elec', 'energie', 'gaz']],
-  [/FREE MOBILE|SFR|BOUYGUES|SOSH|ORANGE|RED BY SFR|PRIXTEL/, ['mobile', 'telephone']],
-  [/FREEBOX|LIVEBOX|BBOX|FIBRE/, ['internet']],
-  [/CARREFOUR|LECLERC|AUCHAN|INTERMARCHE|MONOPRIX|FRANPRIX|LIDL|ALDI|CASINO|PICARD|NATURALIA|BIOCOOP|SUPER U|HYPER U|GRAND FRAIS/, ['courses']],
-  [/SNCF|RATP|NAVIGO|UBER|BOLT|TRAINLINE|BLABLACAR|TOTAL ACCESS|ESSO|SHELL|BP |AVIA/, ['transport', 'voiture']],
-  [/AXA|MAIF|MACIF|MAAF|ALLIANZ|GROUPAMA|MATMUT|GMF|ASSURANCE/, ['assurance']],
-  [/PHARMACIE|DOCTOLIB|MUTUELLE|CPAM|AMELI/, ['sante']],
-  [/BASIC FIT|FITNESS|ON AIR|NEONESS|DECATHLON/, ['sport']],
-  [/NETFLIX|SPOTIFY|DISNEY|CANAL|DEEZER|CINEMA|FNAC/, ['loisir']],
-  [/LOYER|CREDIT IMMO|ECHEANCE PRET|SYNDIC/, ['maison', 'logement', 'loyer']]
-];
-const BANKCAT = [[/ALIMENTATION|SUPERMARCHE/, ['courses']], [/CARBURANT|PEAGE/, ['peage', 'transport', 'voiture']], [/SALAIRE/, ['salaire']], [/ASSURANCE/, ['assurance']], [/SANTE|PHARMACIE/, ['sante']], [/TELEPHON|INTERNET/, ['mobile', 'telephone', 'internet']], [/LOISIR|SORTIE|RESTAURANT/, ['loisir']], [/EPARGNE/, ['epargne']]];
-function findCat(keys, amt){
-  const cats = fin().cats.filter(c => amt > 0 ? c.g === 'rev' : c.g !== 'rev');
-  for (const k of keys){ const c = cats.find(c => normTxt(c.name).toLowerCase().replace(/[^a-z ]/g, '').includes(k)); if (c) return c.id; }
-  return null;
-}
-function autoCat(t){
-  const F = fin(), k = ruleKey(t.raw), L = normTxt(t.raw), B = normTxt(t.bankCat);
-  const r = F.rules.find(r => r.k === k) || F.rules.find(r => r.k && L.includes(r.k)); if (r) return r.cat;
-  if (/VIREMENTS? INTERNES?|MOUVEMENTS? INTERNES?/.test(B)) return INT;
-  for (const [rx, keys] of AUTO) if (rx.test(L)){ const c = findCat(keys, t.amt); if (c) return c; }
-  for (const [rx, keys] of BANKCAT) if (rx.test(B)){ const c = findCat(keys, t.amt); if (c) return c; }
-  return null;
-}
-async function readText(file){
-  const buf = await file.arrayBuffer();
-  let t = new TextDecoder('utf-8').decode(buf);
-  if (t.includes('�')) t = new TextDecoder('windows-1252').decode(buf);
-  return t;
-}
-function importBudget(j){
-  const F = S.fin || (S.fin = finFresh(j.members || ['Personne 1', 'Personne 2']));
-  if (j.members) F.members = j.members.slice(0, 2);
-  if (j.replaceCats){ F.cats = []; F.tmpl = {}; }
-  let n = 0;
-  for (const c of j.cats || []){
-    let x = F.cats.find(k => normTxt(k.name) === normTxt(c.name) && k.g === c.g);
-    if (!x){ x = {id:uid(), name:c.name, g:c.g}; F.cats.push(x); }
-    if (c.tmpl) F.tmpl[x.id] = c.tmpl.map(v => +v || 0);
-    for (const ym in c.months || {}) (F.months[ym] ||= {})[x.id] = c.months[ym].map(v => +v || 0);
-    n++;
-  }
-  return n;
-}
-function askOwners(accts){
-  return new Promise(res => {
-    const F = fin();
-    $('acctBody').innerHTML = accts.map(a => `<div class="acrow"><div><b>${esc(a.label || 'Compte')}</b><div class="hint">${esc(a.num ? '•••• ' + a.num.slice(-4) : '')}</div></div><div class="seg4 gseg" data-acct="${a.id}"><button type="button" data-o="0">${esc(F.members[0])}</button><button type="button" data-o="1">${esc(F.members[1])}</button><button type="button" data-o="c" class="on">Commun</button></div></div>`).join('');
-    $('acctBody').onclick = e => { const b = e.target.closest('button[data-o]'); if (b) b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
-    $('acctOk').onclick = () => { accts.forEach(a => { const o = $('acctBody').querySelector(`[data-acct="${a.id}"] .on`)?.dataset.o || 'c'; a.owner = o === 'c' ? 'c' : +o; }); hideSheet('acctSheet'); res(); };
-    show('acctSheet');
-  });
-}
-$('txFile').addEventListener('change', async e => {
-  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
-  try {
-    const text = await readText(file), name = file.name.toLowerCase();
-    if (name.endsWith('.json') || /^\s*\{/.test(text)){
-      const j = JSON.parse(text);
-      if (j.type !== 'patrimony-budget') throw new Error('format');
-      const n = importBudget(j); await save(); renderFin(); toast(`Budget importé · ${n} catégories`); return;
-    }
-    if (!S.fin){ toast('Crée d’abord ton budget'); return; }
-    const rows = /<OFX>|<STMTTRN>/i.test(text) ? parseOfx(text) : /^!Type:/m.test(text) ? parseQif(text) : parseCsv(text);
-    if (!rows.length){ toast('Aucune opération trouvée dans ce fichier'); return; }
-    const F = fin(), fresh = [];
-    for (const r of rows){
-      const num = (r.num || '').replace(/\s/g, ''), key = num || ('file:' + (r.acctLabel || 'Relevé'));
-      let a = F.accounts.find(x => x.key === key);
-      if (!a){ a = {id:uid(), key, num, label:r.acctLabel || (num ? 'Compte ' + num.slice(-4) : 'Relevé importé'), owner:'c'}; F.accounts.push(a); fresh.push(a); }
-      a.short = (a.label || 'C').replace(/[^A-Za-zÀ-ÿ]/g, '').slice(0, 2).toUpperCase() || 'C';
-      r.acct = a.id;
-    }
-    if (fresh.length) await askOwners(fresh);
-    // Doublons : même compte, date, montant et libellé (la n-ième occurrence identique compte à part)
-    const seen = new Map(), occ = new Map();
-    for (const t of F.tx) if (t.k) seen.set(t.k, true);
-    let added = 0, dup = 0, todo = 0, n = F.tx.length;
-    for (const r of rows){
-      const base = [r.acct, r.d, r.amt, normTxt(r.raw)].join('|'), i = (occ.get(base) || 0) + 1; occ.set(base, i);
-      const k = base + '#' + i;
-      if (seen.has(k)){ dup++; continue; }
-      const acc = F.accounts.find(a => a.id === r.acct);
-      const t = {id:uid(), k, n:++n, src:'import', acct:r.acct, d:r.d, raw:r.raw, label:cleanLabel(r.raw), amt:r.amt, bankCat:r.bankCat.trim(), owner:acc ? acc.owner : 'c', note:''};
-      t.cat = autoCat(t); if (!t.cat) todo++;
-      F.tx.push(t); added++;
-    }
-    await save();
-    const last = rows.map(r => r.d).sort().pop(); if (added && last) fYm = ymOf(last);
-    fTxFilter = todo ? 'todo' : 'all'; fTxMore = false; renderFin();
-    toast([added ? `${added} opération${added > 1 ? 's' : ''} importée${added > 1 ? 's' : ''}` : 'Aucune nouvelle opération', dup ? `${dup} déjà présente${dup > 1 ? 's' : ''}` : '', todo ? `${todo} à classer` : ''].filter(Boolean).join(' · '));
-  } catch(err){ console.error(err); toast('Fichier non reconnu : exporte un CSV depuis BoursoBank'); }
-});
-
-/* Onglets Patrimoine / Finance */
+/* Onglets Patrimoine / Zakat */
 function showView(v, anim = true){
   if (v === curView) return;
   const tabs = [...document.querySelectorAll('#tabbar .tab')], idx = tabs.findIndex(t => t.dataset.v === v), old = $(curView), nw = $(v);
@@ -2740,7 +2324,7 @@ function showView(v, anim = true){
   tabs.forEach(t => { t.classList.toggle('on', t.dataset.v === v); t.toggleAttribute('aria-current', t.dataset.v === v); if (t.dataset.v === v) t.setAttribute('aria-current', 'page'); });
   document.querySelector('#tabbar .tind').style.transform = `translateX(${idx * 104}px)`;
   curView = v; try { localStorage.setItem('patrimony.tab', v); } catch(e){}
-  const swap = () => { old.classList.add('hidden'); old.classList.remove('vout'); nw.classList.remove('hidden'); nw.style.setProperty('--vx', 16 * dir + 'px'); nw.classList.remove('vin'); void nw.offsetWidth; nw.classList.add('vin'); $('app').scrollTo(0, 0); if (v === 'vPat') fitTotal(); else renderFin(); };
+  const swap = () => { old.classList.add('hidden'); old.classList.remove('vout'); nw.classList.remove('hidden'); nw.style.setProperty('--vx', 16 * dir + 'px'); nw.classList.remove('vin'); void nw.offsetWidth; nw.classList.add('vin'); $('app').scrollTo(0, 0); if (v === 'vPat') fitTotal(); else renderZakat(); };
   if (!anim){ swap(); return; }
   old.style.setProperty('--vx', 16 * dir + 'px'); old.classList.add('vout'); setTimeout(swap, 150);
 }
@@ -2748,7 +2332,7 @@ function showView(v, anim = true){
 document.addEventListener('focusout', () => setTimeout(() => { if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0); }, 60));
 visualViewport?.addEventListener('resize', () => { if (visualViewport.height >= innerHeight - 1 && window.scrollY) window.scrollTo(0, 0); });
 $('tabbar').addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) showView(t.dataset.v); });
-try { if (localStorage.getItem('patrimony.tab') === 'vFin') showView('vFin', false); } catch(e){}
+try { if (['vFin', 'vZak'].includes(localStorage.getItem('patrimony.tab'))) showView('vZak', false); } catch(e){}
 let toastT = 0;
 function toast(m){ const t = $('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 2800); }
 
