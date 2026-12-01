@@ -555,7 +555,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 3.2 · 1 Dec 2026</div>
+  <div class="ver">Version 3.3 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -826,7 +826,7 @@ const EN = {
   'Impossible de joindre les services de prix':'Couldn’t reach the price services', 'Prix crypto indisponibles pour le moment':'Crypto prices unavailable right now',
   'Taux de change indisponibles pour le moment':'Exchange rates unavailable right now',
   // Zakat
-  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
+  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'Zakat arrondie':'Rounded zakat', 'Nisab':'Nisab', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
   'Taux':'Rate', 'atteint':'reached', 'non atteint':'not reached', 'cours saisi':'manual price', 'cours actuel':'current price', 'cours de l’or indisponible':'gold price unavailable',
   'Actifs pris en compte':'Assets included', 'Période':'Period', 'Année hégirienne':'Hijri year', '12 mois':'12 months', 'Or / g':'Gold / g',
   'Nisab non atteint : pas de zakat due sur cette période':'Nisab not reached: no zakat due for this period', '2,5 % de':'2.5% of', '2,5 %':'2.5%',
@@ -854,6 +854,7 @@ const EN_RX = [
   [/^Supprimer « (.+) » \?$/, (m, x) => `Delete “${x}”?`],
   [/^Remplacer tes données actuelles par cette sauvegarde \((\d+) actifs\) \?$/, (m, n) => `Replace your current data with this backup (${n} assets)?`],
   [/^ajout$/, () => 'added'],
+  [/^Patrimoine · (\d.+)$/, (m, d) => 'Net worth · ' + d], [/^85 g d'or × (.+)$/, (m, v) => '85 g of gold × ' + v],
   [/^Jour le plus bas considéré : (.+)$/, (m, d) => `Lowest day considered: ${d}`],
   [/^([\d.,]+) % de (.+)$/, (m, x, v) => `${x}% of ${v}`],
   [/^au (\d.+)$/, (m, d) => 'on ' + d],
@@ -2354,7 +2355,7 @@ async function fetchGold(force){
   if (!oz) try { const r = await fetch(`https://min-api.cryptocompare.com/data/price?fsym=PAXG&tsyms=${cur}`); if (r.ok) oz = (await r.json())[cur]; } catch(e){}
   if (oz > 0){ goldCache = {cur, g:oz / OZ_G, t:Date.now()}; try { localStorage.setItem('patrimony.gold', JSON.stringify(goldCache)); } catch(e){} if (curView === 'vZak') renderZakat(); }
 }
-const goldGram = () => { const z = zCfg(); if (num(z.gold) > 0) return {g:num(z.gold), src:'manual'}; if (goldCache && goldCache.cur === S.base) return {g:goldCache.g, src:'live'}; return null; };
+const goldGram = () => goldCache && goldCache.cur === S.base ? {g:goldCache.g, src:'live'} : null; // cours de l'or récupéré en ligne
 // Patrimoine zakatable jour par jour : reconstruction avant le premier relevé, relevés quotidiens ensuite, valeur actuelle aujourd'hui.
 /* Éléments d'un actif à une date : quantité et cours (crypto), solde et taux (cash), valeur/crédit/part (autres).
    Avant la date d'ajout, on retient la première quantité ou valeur connue : l'actif est supposé détenu
@@ -2456,14 +2457,13 @@ function renderZakat(){
   // Détail du calcul
   const okN = nisab == null ? '' : base >= nisab ? '<span class="zok">atteint</span>' : '<span class="zko">non atteint</span>';
   $('zCalcSum').innerHTML = money(due);
+  const dTag0 = (() => { const x = new Date(min.d + 'T12:00:00'), m = x.toLocaleDateString(LOC, {month:'short'}).replace('.', ''); return `${x.getDate()} ${m.charAt(0).toUpperCase() + m.slice(1)} ${x.getFullYear()}`; })();
   $('zCalc').innerHTML = `
-    <div class="kv"><span>Patrimoine le plus bas<small>${dLong(min.d)}</small>${zFrom.short ? `<small>Historique disponible depuis le ${dLong(zFrom.from)}</small>` : ''}</span><b class="num">${money(base)}</b></div>
-    <div class="kv"><span>Nisab (85 g d'or)<small>${gg ? (gg.src === 'manual' ? 'cours saisi' : 'cours actuel') + ' : ' + money(gg.g, S.base, 2) + ' / g' : 'cours de l’or indisponible'}</small></span><b class="num">${nisab != null ? money(nisab) : '—'} ${okN}</b></div>
+    <div class="kv"><span>Patrimoine · ${dTag0}</span><b class="num">${money(base)}</b></div>
+    <div class="kv"><span>Nisab<small>${gg ? `85 g d'or × ${money(gg.g, S.base, 2)}` : 'cours de l’or indisponible'}</small></span><b class="num">${nisab != null ? money(nisab) : '—'} ${okN}</b></div>
     <div class="kv"><span>Taux</span><b class="num">2,5 %</b></div>
-    <div class="kv"><span>Zakat calculée</span><b class="num">${money(due)}</b></div>
-    <div class="kv tot"><span>Zakat à verser<small>arrondi de sécurité au 500 supérieur</small></span><b class="num">${money(pay)}</b></div>
-    <div class="frow zrow"><label>Période</label><div class="seg4 gseg" id="zDays"><button type="button" data-d="354" class="${z.days === 354 ? 'on' : ''}">Année hégirienne</button><button type="button" data-d="365" class="${z.days === 365 ? 'on' : ''}">12 mois</button></div></div>
-    <div class="frow zrow zlast"><label for="zGold">Or / g</label><span class="ui"><input id="zGold" class="zg" inputmode="decimal" placeholder="${goldCache && goldCache.cur === S.base ? fmtAmount(goldCache.g.toFixed(2).replace('.', ',')) : 'Auto'}" value="${num(z.gold) > 0 ? fmtAmount(String(z.gold).replace('.', ',')) : ''}" autocomplete="off"><em>${S.base}</em></span></div>`;
+    <div class="kv"><span>Zakat</span><b class="num">${money(due)}</b></div>
+    <div class="kv tot"><span>Zakat arrondie</span><b class="num">${money(pay)}</b></div>`;
   // Réglages : catégories, période, cours de l'or
   const det = zDetail(min), dShort = new Date(min.d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short', year:'numeric'});
   const chev = '<svg class="zchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
