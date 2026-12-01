@@ -181,7 +181,21 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .zhint{margin:14px 4px 0}
 #zHist .fhead{margin-bottom:2px}
 .zsave{width:auto;min-height:34px;padding:0 14px;font-size:13px;margin-left:auto}
-.zsw2{position:relative;overflow:hidden;border-top:1px solid var(--line)}
+.zsitem{border-top:1px solid var(--line)}
+.zsw2{position:relative;overflow:hidden}
+.zsitem.xopen>.zsw2 .zsfront .chev{transform:rotate(90deg);color:var(--ink)}
+.zsfront .chev{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.zsdrill{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.2,.8,.2,1)}
+.zsdrill>div{overflow:hidden;min-height:0;opacity:0;transition:opacity .3s}
+.zsitem.xopen>.zsdrill{grid-template-rows:1fr}
+.zsitem.xopen>.zsdrill>div{opacity:1}
+.zsdet{margin:0 0 10px 3px;padding-left:16px;border-left:2px solid var(--line)}
+.zsh{font-size:13px;color:var(--mute);font-weight:500;letter-spacing:.03em;padding:10px 0 4px}
+.zsdet .kv span small{display:block;color:var(--mute);font-size:12.5px;margin-top:1px}
+.zsdet .kv.tot{font-weight:600;color:var(--ink)}
+.zsdet .kv b{flex:none;white-space:nowrap}
+.zdot{width:9px;height:9px;border-radius:50%;flex:none;margin:0 6px 0 2px}
+.zsdel2{display:block;width:100%;text-align:left;color:var(--down);font-weight:600;font-size:14px;padding:12px 0 4px;border-top:1px solid var(--line)}
 .zsdel{position:absolute;top:0;right:0;bottom:0;width:96px;background:var(--down);color:#fff;font-weight:600;font-size:14px}
 .zsfront{position:relative;z-index:1;background:var(--panel);transition:transform .3s cubic-bezier(.2,.8,.2,1);touch-action:pan-y}
 .zsfront .chev{color:var(--mute);display:grid;place-items:center}
@@ -570,7 +584,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 3.7 · 1 Dec 2026</div>
+  <div class="ver">Version 3.8 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -880,6 +894,7 @@ const EN_RX = [
   [/^Supprimer « (.+) » \?$/, (m, x) => `Delete “${x}”?`],
   [/^Remplacer tes données actuelles par cette sauvegarde \((\d+) actifs\) \?$/, (m, n) => `Replace your current data with this backup (${n} assets)?`],
   [/^ajout$/, () => 'added'],
+  [/^Actifs pris en compte · Plus bas (.+)$/, (m, d) => 'Assets included · Lowest ' + d],
   [/^Base (.+)$/, (m, v) => 'Base ' + v], [/^nisab (.+)$/, (m, v) => 'nisab ' + v], [/^Supprimer le relevé du (.+) \?$/, (m, d) => `Delete the record of ${d}?`],
   [/^Patrimoine · (\d.+)$/, (m, d) => 'Net worth · ' + d], [/^85 g d'or × (.+)$/, (m, v) => '85 g of gold × ' + v],
   [/^Jour le plus bas considéré : (.+)$/, (m, d) => `Lowest day considered: ${d}`],
@@ -2450,7 +2465,7 @@ const uniqSvg = h => { const k = 'z' + (++zUid) + '_'; return h.replace(/id="([^
 // Lignes du détail, avec les mêmes styles que la page Patrimoine : crypto → wallets, devise → comptes.
 const zOpen2 = new Set();
 const ZCHEV = '<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span>';
-function zRowHtml(r, i){
+function zRowHtml(r, i, openSet = zOpen2, pre = ''){
   const L = zLine(r);
   const head = `${uniqSvg(L.ico)}<div class="nm"><div>${esc(L.name)}</div>${L.sub ? `<small class="num">${L.sub}</small>` : ''}</div><div class="val num">${money(r.v)}</div>`;
   if (!r.items) return `<div class="row sub" style="--i:${i}">${head}</div>`;
@@ -2460,8 +2475,8 @@ function zRowHtml(r, i){
     const sm = r.cat === 'crypto' ? `${qtyH(x.q)}${sym}` : `${esc(a.name)}${x.cur !== S.base ? ' · ' + money(x.gross, x.cur) : ''}`;
     return `<div class="row sub" style="--i:${j}">${uniqSvg(instIcon(a.inst || '', r.cat))}<div class="nm"><div>${esc(r.cat === 'crypto' ? where : a.name)}</div><small class="num">${r.cat === 'crypto' ? sm : esc(where) + (x.cur !== S.base ? ' · ' + money(x.gross, x.cur) : '')}</small></div><div class="val num">${money(x.v)}</div></div>`;
   }).join('');
-  const open = zOpen2.has(r.key);
-  return `<div class="instb${open ? ' open' : ''}" data-zk="${esc(r.key)}" style="--i:${i}"><button type="button" class="row instrow" aria-expanded="${open}">${head}${ZCHEV}</button><div class="drill2"><div class="drill2-in">${subs}</div></div></div>`;
+  const open = openSet.has(pre + r.key);
+  return `<div class="instb${open ? ' open' : ''}" data-zk="${esc(pre + r.key)}" style="--i:${i}"><button type="button" class="row instrow" aria-expanded="${open}">${head}${ZCHEV}</button><div class="drill2"><div class="drill2-in">${subs}</div></div></div>`;
 }
 function zLine(r){
   const m2 = v => money(v, S.base, v && Math.abs(v) < 10 ? 2 : 0);
@@ -2481,14 +2496,47 @@ const zSnaps = () => (S.zakatSnaps ||= []);
 const zDate = d => { const x = new Date(d + 'T12:00:00'), m = x.toLocaleDateString(LOC, {month:'short'}).replace('.', ''); return `${x.getDate()} ${m.charAt(0).toUpperCase() + m.slice(1)} ${x.getFullYear()}`; };
 function zSnapshot(){
   const L = zLast, z = zCfg(); if (!L || !L.det) return null;
+  const r2 = v => Math.round((+v || 0) * 100) / 100;
+  const stub = a => ({id:a.id, cat:a.cat, name:a.name, coinName:a.coinName, symbol:a.symbol, coinId:a.coinId, cur:a.cur, inst:a.inst, logo:a.logo});
+  const ser = r => ({cat:r.cat, key:r.key, a:stub(r.a), name:r.name, sym:r.sym, q:r.q, p:r.p, cur:r.cur, amt:r.amt, r:r.r, n:r.n, v:r2(r.v),
+    x:r.x ? {gross:r.x.gross, debt:r.x.debt, share:r.x.share, cur:r.x.cur, r:r.x.r} : undefined,
+    items:r.items ? r.items.map(({a, x}) => ({a:stub(a), x:{q:x.q, cur:x.cur, gross:x.gross, v:r2(x.v)}})) : undefined});
   const cats = {};
-  for (const c of Object.keys(CATS)) cats[c] = {inc:!!z.cats[c], v:Math.round((L.det.by[c] || 0) * 100) / 100, rows:L.det.rows[c].map(r => { const l = zLine(r); return {name:l.name, sub:(l.sub || '').replace(/<[^>]+>/g, ''), v:Math.round(r.v * 100) / 100}; })};
-  return {id:uid(), t:today(), d:L.min.d, cur:S.base, base:L.base, nisab:L.nisab, gold:L.gg ? L.gg.g : null, due:L.due, pay:L.pay, days:z.days, cats};
+  for (const c of Object.keys(CATS)) cats[c] = {inc:!!z.cats[c], v:r2(L.det.by[c]), rows:L.det.rows[c].map(ser)};
+  return {id:uid(), v:2, t:today(), d:L.min.d, cur:S.base, base:L.base, nisab:L.nisab, gold:L.gg ? L.gg.g : null, due:L.due, pay:L.pay, days:z.days, cats};
+}
+const zHOpen = new Set(); // relevés, catégories et groupes ouverts dans l'historique
+// Rejoue un relevé avec les mêmes lignes que « Actifs pris en compte » (logos de l'actif s'il existe encore).
+function zSnapRows(sn, c){
+  const live = id => S.assets.find(a => a.id === id);
+  return (sn.cats[c].rows || []).map((r, i) => {
+    if (!r.a){ return `<div class="row sub" style="--i:${i}"><span class="ico" style="background:color-mix(in srgb,${CATS[c].hex} 16%,transparent)">${esc((r.name || '?').slice(0, 1))}</span><div class="nm"><div>${esc(r.name)}</div>${r.sub ? `<small class="num">${esc(r.sub)}</small>` : ''}</div><div class="val num">${money(r.v, sn.cur)}</div></div>`; }
+    const rr = Object.assign({}, r, {a:live(r.a.id) || r.a, items:r.items ? r.items.map(it => ({a:live(it.a.id) || it.a, x:it.x})) : undefined});
+    if (rr.items) rr.items.forEach(it => { it.x.v = it.x.v; });
+    return zRowHtml(rr, i, zHOpen, sn.id + '|');
+  }).join('');
+}
+function zSnapDetail(sn){
+  const m = v => money(v, sn.cur);
+  const cats = Object.keys(CATS).filter(c => sn.cats[c] && sn.cats[c].inc && sn.cats[c].v).map(c => {
+    const k = sn.id + '|cat:' + c, open = zHOpen.has(k), has = (sn.cats[c].rows || []).length;
+    return `<div class="zcatw${open ? ' open' : ''}"><div class="zcat"><span class="zdot" style="background:${CATS[c].hex}"></span><button type="button" class="zhit" data-hk="${esc(k)}" ${has ? '' : 'disabled'} aria-expanded="${open}"><span class="zl">${CATS[c].label}</span><span class="num zv">${m(sn.cats[c].v)}</span>${has ? '<svg class="zchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>' : '<span class="zchev"></span>'}</button></div>
+      <div class="zdrill"><div class="zdin" style="--c:${CATS[c].hex}">${zSnapRows(sn, c)}</div></div></div>`;
+  }).join('');
+  return `<div class="zsdet"><div class="zsh">Actifs pris en compte · Plus bas ${zDate(sn.d)}</div>${cats}
+    <div class="zsh">Calcul</div>
+    <div class="kv"><span>Patrimoine · ${zDate(sn.d)}</span><b class="num">${m(sn.base)}</b></div>
+    <div class="kv"><span>Nisab${sn.gold ? `<small>85 g d'or × ${money(sn.gold, sn.cur, 2)}</small>` : ''}</span><b class="num">${sn.nisab != null ? m(sn.nisab) : '—'}</b></div>
+    <div class="kv"><span>Taux</span><b class="num">2,5 %</b></div>
+    <div class="kv"><span>Zakat</span><b class="num">${m(sn.due)}</b></div>
+    <div class="kv tot"><span>Zakat arrondie</span><b class="num">${m(sn.pay)}</b></div>
+    <button type="button" class="zsdel2" data-zdel="${sn.id}">Supprimer ce relevé</button></div>`;
 }
 function drawZHist(){
   const list = zSnaps().slice().sort((a, b) => b.t.localeCompare(a.t) || b.id.localeCompare(a.id));
-  $('zHistList').innerHTML = list.length ? list.map(sn => `<div class="zsw2" data-zs="${sn.id}"><button type="button" class="zsdel" aria-label="Supprimer">Supprimer</button>
-      <button type="button" class="row zsfront"><div class="nm"><div>${zDate(sn.t)}</div><small class="num">Base ${money(sn.base, sn.cur)}${sn.nisab != null ? ' · nisab ' + money(sn.nisab, sn.cur) : ''}</small></div><div class="val num">${money(sn.pay, sn.cur)}</div>${ZCHEV}</button></div>`).join('')
+  $('zHistList').innerHTML = list.length ? list.map(sn => `<div class="zsitem${zHOpen.has(sn.id) ? ' xopen' : ''}" data-zs="${sn.id}"><div class="zsw2"><button type="button" class="zsdel" aria-label="Supprimer">Supprimer</button>
+      <button type="button" class="row zsfront" aria-expanded="${zHOpen.has(sn.id)}"><div class="nm"><div>${zDate(sn.t)}</div><small class="num">Base ${money(sn.base, sn.cur)}${sn.nisab != null ? ' · nisab ' + money(sn.nisab, sn.cur) : ''}</small></div><div class="val num">${money(sn.pay, sn.cur)}</div>${ZCHEV}</button></div>
+      <div class="zsdrill"><div>${sn.cats && Object.values(sn.cats)[0] && 'rows' in Object.values(sn.cats)[0] ? zSnapDetail(sn) : ''}</div></div></div>`).join('')
     : '<div class="hint zsempty">Enregistre le calcul pour en garder une trace datée.</div>';
 }
 async function zDelete(id){
@@ -2519,7 +2567,16 @@ $('zSave').addEventListener('click', async () => {
   if (same && !await ask('Un relevé existe déjà aujourd’hui. Le remplacer ?')) return;
   S.zakatSnaps = zSnaps().filter(x => x.t !== sn.t).concat(sn); await save(); drawZHist(); toast('Calcul enregistré');
 });
-// Glisser une ligne vers la gauche fait apparaître « Supprimer » ; toucher la ligne ouvre le détail.
+// Fermer un niveau referme ceux du dessous (comme sur la page Patrimoine).
+function zHClose(box, pre, cat){
+  const pfx = {crypto:'c:', compte:'m:'}[cat];
+  for (const k of [...zHOpen]) if (k.startsWith(pre) && (!cat || (pfx && k.startsWith(pre + pfx)))) zHOpen.delete(k);
+  setTimeout(() => {
+    box.querySelectorAll('.instb.open').forEach(x => { if (!zHOpen.has(x.dataset.zk)){ x.classList.remove('open'); x.querySelector('.instrow')?.setAttribute('aria-expanded', false); } });
+    if (!cat) box.querySelectorAll('.zcatw.open').forEach(x => { const h = x.querySelector('[data-hk]'); if (h && !zHOpen.has(h.dataset.hk)){ x.classList.remove('open'); h.setAttribute('aria-expanded', false); } });
+  }, 420);
+}
+// Glisser une ligne vers la gauche fait apparaître « Supprimer » ; toucher la ligne déplie le relevé.
 {
   const box = $('zHistList'); let st = null;
   const closeAll = except => box.querySelectorAll('.zsw2.open').forEach(w => { if (w !== except){ w.classList.remove('open'); w.querySelector('.zsfront').style.transform = ''; } });
@@ -2535,10 +2592,21 @@ $('zSave').addEventListener('click', async () => {
   };
   box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
   box.addEventListener('click', async e => {
-    const del = e.target.closest('.zsdel'); if (del){ await zDelete(del.parentNode.dataset.zs); return; }
+    const del = e.target.closest('.zsdel'); if (del){ await zDelete(del.closest('.zsitem').dataset.zs); return; }
+    const d2 = e.target.closest('[data-zdel]'); if (d2){ await zDelete(d2.dataset.zdel); return; }
+    const hk = e.target.closest('[data-hk]');
+    if (hk){ const w = hk.closest('.zcatw'), k = hk.dataset.hk, open = !zHOpen.has(k); open ? zHOpen.add(k) : zHOpen.delete(k);
+      w.classList.toggle('anim', open); w.classList.toggle('open', open); hk.setAttribute('aria-expanded', open);
+      if (open) setTimeout(() => w.classList.remove('anim'), 700); else zHClose(w, k.split('|cat:')[0] + '|', k.split('|cat:')[1]); return; }
+    const ir = e.target.closest('.instrow');
+    if (ir){ const b = ir.closest('.instb'), k = b.dataset.zk, open = !zHOpen.has(k); open ? zHOpen.add(k) : zHOpen.delete(k);
+      b.classList.toggle('anim2', open); b.classList.toggle('open', open); ir.setAttribute('aria-expanded', open); if (open) setTimeout(() => b.classList.remove('anim2'), 600); return; }
     const f = e.target.closest('.zsfront'); if (!f || f.dataset.dragged) return;
     const w = f.parentNode; if (w.classList.contains('open')){ w.classList.remove('open'); f.style.transform = ''; return; }
-    closeAll(); openZSnap(w.dataset.zs);
+    closeAll();
+    const it = w.closest('.zsitem'), id = it.dataset.zs, open = !zHOpen.has(id);
+    open ? zHOpen.add(id) : zHOpen.delete(id); it.classList.toggle('xopen', open); f.setAttribute('aria-expanded', open);
+    if (!open) zHClose(it, id + '|', null);
   });
 }
 function renderZakat(){
