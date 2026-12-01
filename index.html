@@ -184,11 +184,13 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 #zCalc .kv b{flex:none;white-space:nowrap}
 #zCalc .kv>span{min-width:0}
 #zHist .fhead{margin-bottom:0;padding-bottom:12px}
-.zsave{width:auto;min-height:34px;padding:0 14px;font-size:13px;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;overflow:hidden;transition:color .3s,background-color .3s,border-color .3s}
+.sbtn.zsave{width:auto;min-width:96px;min-height:40px;padding:0 14px;font-size:14px;margin-left:auto;display:inline-grid;align-items:center;justify-items:center;white-space:nowrap;transition:color .3s,background-color .3s,border-color .3s}
+.zsave>span{grid-area:1/1;display:inline-flex;align-items:center;gap:6px;transition:opacity .28s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.zsave .zs-b{opacity:0;transform:translateY(6px)}
+.zsave.done .zs-a{opacity:0;transform:translateY(-6px)}
+.zsave.done .zs-b{opacity:1;transform:none}
 .zsave.done{color:var(--up);border-color:color-mix(in srgb,var(--up) 40%,transparent);background:color-mix(in srgb,var(--up) 12%,transparent)}
 .zsave.done svg{animation:pop .45s cubic-bezier(.2,.8,.2,1) both}
-.zsave.done span{animation:zfadeIn .3s .05s ease-out both}
-@keyframes zfadeIn{from{opacity:0;transform:translateX(-4px)}}
 .zsfront.zflash{animation:zflash 1.6s ease-out}
 @keyframes zflash{0%,25%{background:color-mix(in srgb,var(--gold) 14%,var(--panel))}100%{background:var(--panel)}}
 .zsitem{border-top:1px solid var(--line)}
@@ -604,7 +606,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 4.4 · 2 Dec 2026</div>
+  <div class="ver">Version 4.5 · 2 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -673,7 +675,7 @@ html,body{height:100%;overflow:hidden}
       </div>
     </section>
     <section class="card fcard" id="zHist">
-      <div class="fhead"><span>Historique</span><button class="sbtn zsave" type="button" id="zSave">Enregistrer</button></div>
+      <div class="fhead"><span>Historique</span><button class="sbtn zsave" type="button" id="zSave"><span class="zs-a">Enregistrer</span><span class="zs-b" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Enregistré</span></span></button></div>
       <div id="zHistList"></div>
     </section>
    </div>
@@ -2643,15 +2645,9 @@ function zCollapse(el){
 // Le bouton confirme l'enregistrement (coche + « Enregistré ») puis revient en douceur.
 let zSavedT = 0;
 function zSavedBtn(){
-  const b = $('zSave'), w0 = b.offsetWidth;
-  b.classList.add('done'); b.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Enregistré</span>';
-  const w1 = b.offsetWidth; b.animate([{width:w0 + 'px'}, {width:w1 + 'px'}], {duration:320, easing:ZEASE});
-  clearTimeout(zSavedT);
-  zSavedT = setTimeout(() => {
-    const a = b.offsetWidth; b.classList.remove('done'); b.textContent = 'Enregistrer';
-    const z = b.offsetWidth; b.animate([{width:a + 'px'}, {width:z + 'px'}], {duration:320, easing:ZEASE});
-    b.animate([{opacity:.4}, {opacity:1}], {duration:320, easing:'ease-out'});
-  }, 1700);
+  // Les deux libellés occupent la même cellule : le bouton garde la largeur du plus long, rien n'est coupé.
+  const b = $('zSave'); b.classList.remove('done'); void b.offsetWidth; b.classList.add('done');
+  clearTimeout(zSavedT); zSavedT = setTimeout(() => b.classList.remove('done'), 1700);
 }
 // Fermer un niveau referme ceux du dessous (comme sur la page Patrimoine).
 function zHClose(box, pre, cat){
