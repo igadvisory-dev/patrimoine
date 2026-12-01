@@ -826,6 +826,7 @@ const EN_RX = [
   [/^Supprimer « (.+) » \?$/, (m, x) => `Delete “${x}”?`],
   [/^Remplacer tes données actuelles par cette sauvegarde \((\d+) actifs\) \?$/, (m, n) => `Replace your current data with this backup (${n} assets)?`],
   [/^ajout$/, () => 'added'],
+  [/^([\d.,]+) % de (.+)$/, (m, x, v) => `${x}% of ${v}`],
   [/^au (\d.+)$/, (m, d) => 'on ' + d],
   [/^Plus bas · (.+)$/, (m, d) => 'Lowest · ' + d],
   [/^Historique disponible depuis le (.+)$/, (m, d) => 'History available since ' + d],
