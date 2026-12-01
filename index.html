@@ -144,8 +144,25 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .zok,.zko{display:inline-block;margin-left:6px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;vertical-align:1px}
 .zok{color:var(--up);background:color-mix(in srgb,var(--up) 14%,transparent)}
 .zko{color:var(--down);background:color-mix(in srgb,var(--down) 14%,transparent)}
-.zcat{display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid var(--line);font-size:15px;position:relative}
-.zcat .zl{flex:1}
+.zcatw{border-top:1px solid var(--line)}
+.zcat{display:flex;align-items:center;gap:12px;min-height:52px;font-size:15px;position:relative}
+.zhit{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;text-align:left;color:var(--ink);font-size:15px;border-radius:8px;transition:background-color .2s}
+.zhit:active:not(:disabled){background:color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--ink) 5%,transparent)}
+.zhit .zv{color:var(--ink);font-weight:600;font-size:15px}
+.zcatw.off .zhit .zv,.zcatw.off .zl{color:var(--mute)}
+.zcatw.off .zv{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 60%,transparent)}
+.zchev{width:14px;flex:none;color:var(--mute);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.zcatw.open .zchev{transform:rotate(90deg)}
+.zsw{display:flex;align-items:center;min-height:44px;cursor:pointer}
+.zdrill{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1)}
+.zdrill>div{overflow:hidden}
+.zcatw.open .zdrill{grid-template-rows:1fr}
+.zarow{display:flex;align-items:center;gap:10px;padding:8px 0 8px 19px;font-size:14px}
+.zarow:last-child{padding-bottom:12px}
+.zarow .ico{width:30px;height:30px;font-size:12px}
+.zarow .zan{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zat{margin-left:auto;font-weight:400;letter-spacing:0}
+.zcat .zl{flex:1;min-width:0}
 .zcat .mute{color:var(--mute);font-size:14px}
 .zcat input{position:absolute;opacity:0;pointer-events:none}
 .zcat .tg{width:44px;height:26px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);position:relative;flex:none;transition:background-color .25s}
@@ -522,7 +539,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 1.8 · 1 Dec 2026</div>
+  <div class="ver">Version 1.9 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -807,6 +824,7 @@ const EN_RX = [
   [/^Supprimer « (.+) » \?$/, (m, x) => `Delete “${x}”?`],
   [/^Remplacer tes données actuelles par cette sauvegarde \((\d+) actifs\) \?$/, (m, n) => `Replace your current data with this backup (${n} assets)?`],
   [/^ajout$/, () => 'added'],
+  [/^au (\d.+)$/, (m, d) => 'on ' + d],
   [/^Plus bas · (.+)$/, (m, d) => 'Lowest · ' + d],
   [/^Historique disponible depuis le (.+)$/, (m, d) => 'History available since ' + d],
   [/^À classer \((\d+)\)$/, (m, n) => `To sort (${n})`], [/^Voir les (\d+) opérations$/, (m, n) => `See all ${n} transactions`],
@@ -2340,8 +2358,25 @@ function zSeries(){
   const t = totals(), nowInc = Object.entries(t.by).reduce((s, [c, v]) => s + (inc(c) ? v : 0), 0), ratio = t.total ? nowInc / t.total : 1;
   const bySum = by => by ? Object.values(by).reduce((s, v) => s + (+v || 0), 0) : 0;
   // Anciens relevés sans détail par catégorie : on applique la part actuelle des catégories retenues.
-  return fullSeries().filter(p => p.d >= from).map(p => ({d:p.d, v:bySum(p.by) > 0 ? Object.entries(p.by).reduce((s, [c, v]) => s + (inc(c) ? v : 0), 0) : p.total * ratio}));
+  return fullSeries().filter(p => p.d >= from).map(p => bySum(p.by) > 0 ? {d:p.d, v:Object.entries(p.by).reduce((s, [c, v]) => s + (inc(c) ? v : 0), 0), by:p.by} : {d:p.d, v:p.total * ratio, by:null});
 }
+// Détail au jour le plus bas : valeur de chaque actif reconstituée à cette date, puis ajustée pour que
+// chaque catégorie corresponde exactement au relevé de ce jour (les sommes restent cohérentes).
+function zDetail(min){
+  const z = zCfg(), d = min.d, first = S.history.find(h => h.base === S.base)?.d || today(), isToday = d === today();
+  const rows = {crypto:[], societe:[], immo:[], compte:[]}, rec = {crypto:0, societe:0, immo:0, compte:0};
+  for (const a of S.assets){
+    if ((a.added || first) > d) continue;
+    const v = isToday ? (value(a) ?? 0) : valueAt(a, d);
+    rows[a.cat].push({a, v}); rec[a.cat] += v;
+  }
+  const by = {};
+  if (min.by) for (const c in rows){ const target = +min.by[c] || 0, f = rec[c] ? target / rec[c] : 0; rows[c].forEach(r => r.v *= f); by[c] = target; }
+  else { const incRec = Object.keys(rec).reduce((s, c) => s + (z.cats[c] ? rec[c] : 0), 0), f = incRec ? min.v / incRec : 1; for (const c in rows){ rows[c].forEach(r => r.v *= f); by[c] = rec[c] * f; } }
+  for (const c in rows) rows[c].sort((x, y) => y.v - x.v);
+  return {by, rows};
+}
+const zOpen = new Set();
 function renderZakat(){
   if (!S) return;
   const z = zCfg(), pts = zSeries(), min = pts.reduce((m, p) => p.v < m.v ? p : m, pts[0]);
@@ -2363,14 +2398,26 @@ function renderZakat(){
     <div class="kv"><span>Zakat calculée</span><b class="num">${money(due)}</b></div>
     <div class="kv tot"><span>Zakat à verser<small>arrondi de sécurité au 500 supérieur</small></span><b class="num">${money(pay)}</b></div>`;
   // Réglages : catégories, période, cours de l'or
-  const t = totals();
-  $('zCats').innerHTML = `<div class="fhead"><span>Actifs pris en compte</span></div>` + Object.keys(CATS).map(c =>
-    `<label class="zcat"><span class="sw" style="background:${CATS[c].hex}"></span><span class="zl">${CATS[c].label}</span><span class="num mute">${money(t.by[c] || 0)}</span><input type="checkbox" data-zc="${c}" ${z.cats[c] ? 'checked' : ''}><i class="tg" aria-hidden="true"></i></label>`).join('') +
+  const det = zDetail(min), dShort = new Date(min.d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short', year:'numeric'});
+  const chev = '<svg class="zchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+  $('zCats').innerHTML = `<div class="fhead"><span>Actifs pris en compte</span><span class="zat">au ${dShort}</span></div>` + Object.keys(CATS).map(c => {
+    const list = det.rows[c], open = zOpen.has(c) && list.length;
+    return `<div class="zcatw${open ? ' open' : ''}${z.cats[c] ? '' : ' off'}"><div class="zcat">
+      <button type="button" class="zhit" data-zo="${c}" ${list.length ? '' : 'disabled'} aria-expanded="${open ? 'true' : 'false'}"><span class="sw" style="background:${CATS[c].hex}"></span><span class="zl">${CATS[c].label}</span><span class="num zv">${money(det.by[c] || 0)}</span>${list.length ? chev : '<span class="zchev"></span>'}</button>
+      <label class="zsw" aria-label="${CATS[c].label}"><input type="checkbox" data-zc="${c}" ${z.cats[c] ? 'checked' : ''}><i class="tg" aria-hidden="true"></i></label></div>
+      <div class="zdrill"><div>${list.map(r => `<div class="zarow">${icon(r.a)}<span class="zan">${esc(r.a.name)}</span><span class="num">${money(r.v)}</span></div>`).join('')}</div></div></div>`;
+  }).join('') +
     `<div class="frow zrow"><label>Période</label><div class="seg4 gseg" id="zDays"><button type="button" data-d="354" class="${z.days === 354 ? 'on' : ''}">Année hégirienne</button><button type="button" data-d="365" class="${z.days === 365 ? 'on' : ''}">12 mois</button></div></div>
     <div class="frow zrow"><label for="zGold">Or / g</label><span class="ui"><input id="zGold" class="zg" inputmode="decimal" placeholder="${goldCache && goldCache.cur === S.base ? fmtAmount(goldCache.g.toFixed(2).replace('.', ',')) : 'Auto'}" value="${num(z.gold) > 0 ? fmtAmount(String(z.gold).replace('.', ',')) : ''}" autocomplete="off"><em>${S.base}</em></span></div>
     <p class="hint" style="margin:12px 0 0">Estimation indicative, selon la méthode du patrimoine le plus bas sur l'année. L'immobilier d'habitation n'est en général pas soumis à la zakat. Pour un cas particulier, demande conseil à une personne compétente.</p>`;
   fetchGold();
 }
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-zo]'); if (!o || !S) return;
+  const c = o.dataset.zo, w = o.closest('.zcatw');
+  zOpen.has(c) ? zOpen.delete(c) : zOpen.add(c);
+  w.classList.toggle('open', zOpen.has(c)); o.setAttribute('aria-expanded', zOpen.has(c));
+});
 document.addEventListener('change', async e => {
   const c = e.target.closest('[data-zc]'); if (!c || !S) return;
   zCfg().cats[c.dataset.zc] = c.checked; await save(); renderZakat();
