@@ -541,7 +541,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 2.2 · 1 Dec 2026</div>
+  <div class="ver">Version 2.3 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -590,8 +590,15 @@ html,body{height:100%;overflow:hidden}
     <section class="hero">
       <div class="tlabel">Zakat à verser</div>
       <div class="total num" id="zDue">—</div>
-      <div class="zfig" id="zFig"><div class="zchart" id="zChart"></div></div>
-      <div class="ranges zrng" id="zRng"><span class="rind" aria-hidden="true"></span><button type="button" data-zr="30">30 j</button><button type="button" data-zr="182">6 M</button><button type="button" data-zr="0">Période</button></div>
+    </section>
+    <section class="card ov">
+      <div class="ovb" id="zEvoBox">
+        <button class="ovrow" data-ov="zevo" aria-expanded="false"><span class="ovt">Évolution</span><svg class="spark" id="zSpark" viewBox="0 0 80 24" preserveAspectRatio="none" aria-hidden="true"></svg><span class="ovd num" id="zDelta"></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span></button>
+        <div class="drill"><div class="ovin">
+          <div class="fig"><svg id="zChart" aria-label="Évolution du patrimoine retenu"></svg></div>
+          <div class="ranges" id="zRng"><span class="rind" aria-hidden="true"></span><button type="button" data-zr="30">30 j</button><button type="button" data-zr="182">6 M</button><button type="button" data-zr="0">Période</button></div>
+        </div></div>
+      </div>
     </section>
     <section class="card fcard" id="zCalc"></section>
     <section class="card fcard" id="zCats"></section>
@@ -797,7 +804,7 @@ const EN = {
   'Impossible de joindre les services de prix':'Couldn’t reach the price services', 'Prix crypto indisponibles pour le moment':'Crypto prices unavailable right now',
   'Taux de change indisponibles pour le moment':'Exchange rates unavailable right now',
   // Zakat
-  '30 j':'30D', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
+  '30 j':'30D', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
   'Taux':'Rate', 'atteint':'reached', 'non atteint':'not reached', 'cours saisi':'manual price', 'cours actuel':'current price', 'cours de l’or indisponible':'gold price unavailable',
   'Actifs pris en compte':'Assets included', 'Période':'Period', 'Année hégirienne':'Hijri year', '12 mois':'12 months', 'Or / g':'Gold / g',
   'Nisab non atteint : pas de zakat due sur cette période':'Nisab not reached: no zakat due for this period', '2,5 % de':'2.5% of', '2,5 %':'2.5%',
@@ -1551,10 +1558,7 @@ function series(rng){
   const inRange = pts.filter(p => p.d >= from);
   return before ? [{d:from, total:before.total}, ...inRange] : inRange;
 }
-function drawSpark(){
-  if (!S) return;
-  const pts = series(range);
-  const sp = $('spark'), dd = $('evoDelta');
+function paintSpark(sp, dd, pts, label){
   if (pts.length < 2){ sp.innerHTML = ''; dd.className = 'ovd num'; dd.textContent = '—'; return; }
   const ys = pts.map(p => p.total), y0 = Math.min(...ys), y1 = Math.max(...ys), n = ys.length - 1;
   const ts = pts.map(p => new Date(p.d).getTime()), t0 = ts[0], t1 = ts[n] || t0 + 1;
@@ -1562,16 +1566,18 @@ function drawSpark(){
   sp.innerHTML = `<path d="${d}" fill="none" stroke="var(--gold)" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
   const ch = ys[0] ? (ys[n] - ys[0]) / ys[0] : 0;
   dd.className = 'ovd num ' + (ch >= 0 ? 'up' : 'down');
-  dd.textContent = pct(ch) + ' · ' + ({30:'30 j', 182:'6 M', ytd:'YTD', 365:'1 A', 0:'tout'})[range];
+  dd.textContent = pct(ch) + ' · ' + label;
 }
-function drawChart(){
-  drawSpark();
-  const s = $('chart'); if (!S) return;
-  const W = s.clientWidth, H = s.clientHeight; if (!W) return;
-  const pts = series(range);
+function drawSpark(){
+  if (!S) return;
+  paintSpark($('spark'), $('evoDelta'), series(range), ({30:'30 j', 182:'6 M', ytd:'YTD', 365:'1 A', 0:'tout'})[range]);
+}
+// Dessine une courbe (zone dégradée, max, dates, dernier point, point le plus bas, curseur) ; pre = préfixe des identifiants.
+function paintChart(s, pts, pre){
+  const W = s.clientWidth, H = s.clientHeight; if (!W) return null;
   if (pts.length < 2){
     s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--mute)" font-size="14">L'historique se construit jour après jour.</text>`;
-    return;
+    return null;
   }
   const xs = pts.map(p => new Date(p.d).getTime()), ys = pts.map(p => p.total);
   const x0 = Math.min(...xs), x1 = Math.max(...xs);
@@ -1579,53 +1585,61 @@ function drawChart(){
   const L = 4, Rt = 4, T = 22, B = 34; // marge basse : place pour l'étiquette du point le plus bas
   const X = x => L + (x - x0) / (x1 - x0 || 1) * (W - L - Rt), Y = y => T + (1 - (y - y0) / (y1 - y0)) * (H - T - B);
   const line = pts.map((p, i) => (i ? 'L' : 'M') + X(xs[i]).toFixed(1) + ' ' + Y(ys[i]).toFixed(1)).join('');
-  const up = ys[ys.length - 1] >= ys[0], col = 'var(--gold)';
-  const lbl = shortDay;
-  s.innerHTML = `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gold)" stop-opacity=".22"/><stop offset="1" style="stop-color:var(--gold)" stop-opacity="0"/></linearGradient></defs>` +
+  const col = 'var(--gold)', lbl = shortDay, g = pre + 'g';
+  s.innerHTML = `<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gold)" stop-opacity=".22"/><stop offset="1" style="stop-color:var(--gold)" stop-opacity="0"/></linearGradient></defs>` +
     [.25, .5, .75].map(f => `<line x1="0" x2="${W}" y1="${T + f * (H - T - B)}" y2="${T + f * (H - T - B)}" stroke="var(--line)" stroke-dasharray="2 4"/>`).join('') +
-    `<path d="${line}L${X(x1)} ${H - B}L${X(x0)} ${H - B}Z" fill="url(#g)"/>` +
+    `<path d="${line}L${X(x1)} ${H - B}L${X(x0)} ${H - B}Z" fill="url(#${g})"/>` +
     `<path d="${line}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>` +
     `<circle cx="${X(x1)}" cy="${Y(ys[ys.length - 1])}" r="7" fill="var(--goldsoft)"/><circle cx="${X(x1)}" cy="${Y(ys[ys.length - 1])}" r="3.5" fill="${col}"/>` +
-    zMinMark(pts, ys, X, Y, W) +
-    `<text id="scMax" x="${L}" y="14" fill="var(--mute)" font-size="12">${hideAmounts ? '' : money(Math.max(...ys)) + ' max'}</text>` +
+    zMinMark(pts, ys, X, Y, W, pre) +
+    `<text id="${pre}scMax" x="${L}" y="14" fill="var(--mute)" font-size="12">${hideAmounts ? '' : money(Math.max(...ys)) + ' max'}</text>` +
     `<text x="${L}" y="${H - 5}" fill="var(--mute)" font-size="12">${lbl(pts[0].d)}</text>` +
     `<text x="${W - Rt}" y="${H - 5}" fill="var(--mute)" font-size="12" text-anchor="end">${lbl(pts[pts.length - 1].d)}</text>` +
-    `<g id="scrub" style="display:none"><line id="scLine" y1="${T - 4}" y2="${H - B}" stroke="var(--mute)" stroke-width="1" stroke-dasharray="3 3"/><circle id="scDot" r="5" fill="var(--gold)" stroke="var(--panel)" stroke-width="2"/></g>`;
-  chartState = {pts, xs, ys, X, Y, W, x0, x1};
+    `<g id="${pre}scrub" style="display:none"><line id="${pre}scLine" y1="${T - 4}" y2="${H - B}" stroke="var(--mute)" stroke-width="1" stroke-dasharray="3 3"/><circle id="${pre}scDot" r="5" fill="var(--gold)" stroke="var(--panel)" stroke-width="2"/></g>`;
+  return {pts, xs, ys, X, Y, W, x0, x1};
+}
+function drawChart(){
+  drawSpark();
+  const s = $('chart'); if (!S) return;
+  if (!s.clientWidth) return;
+  chartState = paintChart(s, series(range), '');
 }
 let chartState = null;
 // Point le plus bas de la période affichée, avec sa date (étiquette sous la courbe, là où rien ne la recouvre).
-function zMinMark(pts, ys, X, Y, W){
+function zMinMark(pts, ys, X, Y, W, pre = ''){
   let mi = 0; ys.forEach((v, i) => { if (v < ys[mi]) mi = i; });
   if (mi === ys.length - 1 || ys[mi] === ys[0] && mi === 0 && Math.min(...ys) === Math.max(...ys)) return '';
   const mx = X(new Date(pts[mi].d).getTime()), my = Y(ys[mi]), anchor = mx < 60 ? 'start' : mx > W - 60 ? 'end' : 'middle';
   const tx = anchor === 'start' ? Math.max(2, mx - 4) : anchor === 'end' ? Math.min(W - 2, mx + 4) : mx;
   const d = new Date(pts[mi].d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short'});
-  return `<g id="scMin"><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.5" fill="var(--panel)" stroke="var(--gold)" stroke-width="2"/><text x="${tx.toFixed(1)}" y="${(my + 17).toFixed(1)}" fill="var(--mute)" font-size="11" text-anchor="${anchor}">Plus bas · ${d}</text></g>`;
+  return `<g id="${pre}scMin"><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.5" fill="var(--panel)" stroke="var(--gold)" stroke-width="2"/><text x="${tx.toFixed(1)}" y="${(my + 17).toFixed(1)}" fill="var(--mute)" font-size="11" text-anchor="${anchor}">Plus bas · ${d}</text></g>`;
 }
-{
-  const fig = $('chart').parentElement, tip = document.createElement('div');
+// Curseur au doigt : bulle date + montant ; pre = préfixe des identifiants du graphique.
+function attachScrub(svg, getState, pre){
+  const fig = svg.parentElement, tip = document.createElement('div');
   tip.className = 'sctip hidden'; fig.appendChild(tip);
   let active = false;
+  const el = id => document.getElementById(pre + id);
   const at = clientX => {
-    const st = chartState; if (!st) return;
-    const r = $('chart').getBoundingClientRect(), x = Math.max(0, Math.min(st.W, clientX - r.left));
+    const st = getState(); if (!st) return;
+    const r = svg.getBoundingClientRect(), x = Math.max(0, Math.min(st.W, clientX - r.left));
     const t = st.x0 + (x - 4) / ((st.W - 8) || 1) * (st.x1 - st.x0);
-    let i = 0; for (let k = 0; k < st.xs.length; k++){ if (st.xs[k] <= t) i = k; else break; }
+    let i = 0, best = Infinity; st.xs.forEach((v, k) => { const dd = Math.abs(v - t); if (dd < best){ best = dd; i = k; } });
     const px = st.X(st.xs[i]), py = st.Y(st.ys[i]);
-    const g = $('scrub'); if (!g) return; g.style.display = '';
-    $('scLine').setAttribute('x1', px); $('scLine').setAttribute('x2', px);
-    $('scDot').setAttribute('cx', px); $('scDot').setAttribute('cy', py);
+    const g = el('scrub'); if (!g) return; g.style.display = '';
+    el('scLine').setAttribute('x1', px); el('scLine').setAttribute('x2', px);
+    el('scDot').setAttribute('cx', px); el('scDot').setAttribute('cy', py);
     const d = new Date(st.pts[i].d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short', year:'numeric'});
     tip.innerHTML = `<b class="num">${money(st.ys[i])}</b><span>${d}</span>`;
-    tip.classList.remove('hidden'); if ($('scMax')) $('scMax').style.display = 'none'; if ($('scMin')) $('scMin').style.opacity = '.35';
+    tip.classList.remove('hidden'); if (el('scMax')) el('scMax').style.display = 'none'; if (el('scMin')) el('scMin').style.opacity = '.35';
     const w = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(st.W - w, px - w / 2)) + 'px';
   };
-  const end = () => { active = false; const g = $('scrub'); if (g) g.style.display = 'none'; tip.classList.add('hidden'); if ($('scMax')) $('scMax').style.display = ''; if ($('scMin')) $('scMin').style.opacity = ''; };
+  const end = () => { active = false; const g = el('scrub'); if (g) g.style.display = 'none'; tip.classList.add('hidden'); if (el('scMax')) el('scMax').style.display = ''; if (el('scMin')) el('scMin').style.opacity = ''; };
   fig.addEventListener('pointerdown', e => { active = true; try { fig.setPointerCapture(e.pointerId); } catch(err){} at(e.clientX); });
   fig.addEventListener('pointermove', e => { if (active) at(e.clientX); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => fig.addEventListener(ev, end));
 }
+attachScrub($('chart'), () => chartState, '');
 const chartObs = new ResizeObserver(() => { drawChart(); moveRind(true); }); chartObs.observe($('chart'));
 function moveRind(instant){
   const on = $('ranges').querySelector('button.on'), r = $('rind'); if (!on || !r || !on.offsetWidth) return;
@@ -1638,9 +1652,10 @@ document.querySelectorAll('.ovrow').forEach(b => b.addEventListener('click', () 
   box.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
   if (S){ S.ui = Object.assign({}, S.ui, {[b.dataset.ov]: open}); save().catch(() => {}); }
   if (open && b.dataset.ov === 'evo') requestAnimationFrame(() => { drawChart(); moveRind(true); });
+  if (open && b.dataset.ov === 'zevo') requestAnimationFrame(() => renderZakat());
 }));
 function applyUi(){
-  for (const k of ['evo', 'rep']){ const open = !!(S && S.ui && S.ui[k]); const box = document.querySelector(`.ovrow[data-ov="${k}"]`).closest('.ovb'); box.classList.toggle('open', open); box.querySelector('.ovrow').setAttribute('aria-expanded', open); }
+  for (const k of ['evo', 'rep', 'zevo']){ const open = !!(S && S.ui && S.ui[k]); const box = document.querySelector(`.ovrow[data-ov="${k}"]`).closest('.ovb'); box.classList.toggle('open', open); box.querySelector('.ovrow').setAttribute('aria-expanded', open); }
 }
 $('ranges').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -2302,43 +2317,13 @@ function moveInd(box){
 }
 addEventListener('resize', () => { if (S && curView === 'vZak') renderZakat(); });
 function drawZChart(all){
-  const box = $('zChart'), W = box.clientWidth || 340, H = box.clientHeight || 110;
-  let pts = all;
-  if (zRange){ const from = new Date(Date.now() - zRange * 864e5).toLocaleDateString('sv-SE'), before = all.filter(p => p.d < from).pop(); pts = all.filter(p => p.d >= from); if (before) pts.unshift({d:from, v:before.v}); }
-  if (pts.length < 2){ box.innerHTML = ''; zState = null; return; }
-  const ys = pts.map(p => p.v), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const xs = pts.map(p => new Date(p.d + 'T12:00:00').getTime()), x0 = xs[0], x1 = xs[xs.length - 1];
-  const X = t => (t - x0) / ((x1 - x0) || 1) * (W - 8) + 4, Y = v => H - 24 - (v - y0) / ((y1 - y0) || 1) * (H - 32); // marge basse : l'étiquette du point le plus bas se place dessous
-  const path = pts.map((p, i) => (i ? 'L' : 'M') + X(xs[i]).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join('');
-  const mi = zMin ? pts.findIndex(p => p.d === zMin.d) : -1;
-  const mx = mi >= 0 ? X(xs[mi]) : 0, my = mi >= 0 ? Y(ys[mi]) : 0;
-  const lbl = mi >= 0 ? new Date(zMin.d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short'}) : '';
-  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${path}" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linejoin="round"/>` +
-    (mi >= 0 ? `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.5" fill="var(--panel)" stroke="var(--gold)" stroke-width="2"/><text class="zmin" x="${(mx < 60 ? mx + 9 : mx > W - 60 ? mx - 9 : mx).toFixed(1)}" y="${(my + 18).toFixed(1)}" text-anchor="${mx < 60 ? 'start' : mx > W - 60 ? 'end' : 'middle'}">Plus bas · ${lbl}</text>` : '') +
-    `<g id="zScrub" style="display:none"><line id="zLine" y1="0" y2="${H}" stroke="var(--mute)" stroke-dasharray="3 3"/><circle id="zDot" r="4.5" fill="var(--gold)"/></g></svg>`;
-  zState = {pts, xs, ys, X, Y, W, x0, x1};
+  let pts = all.map(p => ({d:p.d, total:p.v}));
+  if (zRange){ const from = new Date(Date.now() - zRange * 864e5).toLocaleDateString('sv-SE'), before = pts.filter(p => p.d < from).pop(); pts = pts.filter(p => p.d >= from); if (before) pts.unshift({d:from, total:before.total}); }
+  paintSpark($('zSpark'), $('zDelta'), pts, ({30:'30 j', 182:'6 M', 0:'période'})[zRange]);
+  zState = $('zChart').clientWidth ? paintChart($('zChart'), pts, 'z') : null;
 }
-{
-  const fig = $('zFig'), tip = document.createElement('div');
-  tip.className = 'sctip hidden'; fig.appendChild(tip);
-  let active = false;
-  const at = clientX => {
-    const st = zState; if (!st) return;
-    const r = $('zChart').getBoundingClientRect(), x = Math.max(0, Math.min(st.W, clientX - r.left));
-    const t = st.x0 + (x - 4) / ((st.W - 8) || 1) * (st.x1 - st.x0);
-    let i = 0, best = Infinity; st.xs.forEach((v, k) => { const dd = Math.abs(v - t); if (dd < best){ best = dd; i = k; } });
-    const px = st.X(st.xs[i]), py = st.Y(st.ys[i]);
-    $('zScrub').style.display = ''; $('zLine').setAttribute('x1', px); $('zLine').setAttribute('x2', px); $('zDot').setAttribute('cx', px); $('zDot').setAttribute('cy', py);
-    const d = new Date(st.pts[i].d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short', year:'numeric'});
-    tip.innerHTML = `<b class="num">${money(st.ys[i])}</b><span>${d}</span>`; tip.classList.remove('hidden');
-    const w = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(st.W - w, px - w / 2)) + 'px';
-  };
-  const end = () => { active = false; if ($('zScrub')) $('zScrub').style.display = 'none'; tip.classList.add('hidden'); };
-  fig.addEventListener('pointerdown', e => { active = true; try { fig.setPointerCapture(e.pointerId); } catch(err){} at(e.clientX); });
-  fig.addEventListener('pointermove', e => { if (active) at(e.clientX); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => fig.addEventListener(ev, end));
-  $('zRng').addEventListener('click', e => { const b = e.target.closest('button[data-zr]'); if (!b) return; zRange = +b.dataset.zr; renderZakat(); });
-}
+attachScrub($('zChart'), () => zState, 'z');
+$('zRng').addEventListener('click', e => { const b = e.target.closest('button[data-zr]'); if (!b) return; zRange = +b.dataset.zr; renderZakat(); });
 try { goldCache = JSON.parse(localStorage.getItem('patrimony.gold') || 'null'); } catch(e){}
 async function fetchGold(force){
   const cur = S.base, fresh = goldCache && goldCache.cur === cur && Date.now() - goldCache.t < 6 * 36e5;
