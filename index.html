@@ -522,7 +522,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 1.6 · 1 Dec 2026</div>
+  <div class="ver">Version 1.7 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -551,7 +551,7 @@ html,body{height:100%;overflow:hidden}
         <div class="drill"><div class="ovin">
           <div class="fig"><svg id="chart" aria-label="Évolution du patrimoine"></svg></div>
           <div class="ranges" id="ranges"><span class="rind" id="rind" aria-hidden="true"></span>
-            <button data-r="30">1 M</button><button data-r="182">6 M</button><button data-r="ytd" class="on">YTD</button><button data-r="365">1 A</button><button data-r="0">Tout</button>
+            <button data-r="30">30 j</button><button data-r="182">6 M</button><button data-r="ytd" class="on">YTD</button><button data-r="365">1 A</button><button data-r="0">Tout</button>
           </div>
         </div></div>
       </div>
@@ -1520,7 +1520,7 @@ function drawSpark(){
   sp.innerHTML = `<path d="${d}" fill="none" stroke="var(--gold)" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
   const ch = ys[0] ? (ys[n] - ys[0]) / ys[0] : 0;
   dd.className = 'ovd num ' + (ch >= 0 ? 'up' : 'down');
-  dd.textContent = pct(ch) + ' · ' + ({30:'1 M', 182:'6 M', ytd:'YTD', 365:'1 A', 0:'tout'})[range];
+  dd.textContent = pct(ch) + ' · ' + ({30:'30 j', 182:'6 M', ytd:'YTD', 365:'1 A', 0:'tout'})[range];
 }
 function drawChart(){
   drawSpark();
@@ -1534,7 +1534,7 @@ function drawChart(){
   const xs = pts.map(p => new Date(p.d).getTime()), ys = pts.map(p => p.total);
   const x0 = Math.min(...xs), x1 = Math.max(...xs);
   let y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = (y1 - y0) * .12 || Math.abs(y1) * .05 || 1; y0 -= pad; y1 += pad;
-  const L = 4, Rt = 4, T = 22, B = 22;
+  const L = 4, Rt = 4, T = 22, B = 34; // marge basse : place pour l'étiquette du point le plus bas
   const X = x => L + (x - x0) / (x1 - x0 || 1) * (W - L - Rt), Y = y => T + (1 - (y - y0) / (y1 - y0)) * (H - T - B);
   const line = pts.map((p, i) => (i ? 'L' : 'M') + X(xs[i]).toFixed(1) + ' ' + Y(ys[i]).toFixed(1)).join('');
   const up = ys[ys.length - 1] >= ys[0], col = 'var(--gold)';
@@ -1544,6 +1544,7 @@ function drawChart(){
     `<path d="${line}L${X(x1)} ${H - B}L${X(x0)} ${H - B}Z" fill="url(#g)"/>` +
     `<path d="${line}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>` +
     `<circle cx="${X(x1)}" cy="${Y(ys[ys.length - 1])}" r="7" fill="var(--goldsoft)"/><circle cx="${X(x1)}" cy="${Y(ys[ys.length - 1])}" r="3.5" fill="${col}"/>` +
+    zMinMark(pts, ys, X, Y, W) +
     `<text id="scMax" x="${L}" y="14" fill="var(--mute)" font-size="12">${hideAmounts ? '' : money(Math.max(...ys)) + ' max'}</text>` +
     `<text x="${L}" y="${H - 5}" fill="var(--mute)" font-size="12">${lbl(pts[0].d)}</text>` +
     `<text x="${W - Rt}" y="${H - 5}" fill="var(--mute)" font-size="12" text-anchor="end">${lbl(pts[pts.length - 1].d)}</text>` +
@@ -1551,6 +1552,15 @@ function drawChart(){
   chartState = {pts, xs, ys, X, Y, W, x0, x1};
 }
 let chartState = null;
+// Point le plus bas de la période affichée, avec sa date (étiquette sous la courbe, là où rien ne la recouvre).
+function zMinMark(pts, ys, X, Y, W){
+  let mi = 0; ys.forEach((v, i) => { if (v < ys[mi]) mi = i; });
+  if (mi === ys.length - 1 || ys[mi] === ys[0] && mi === 0 && Math.min(...ys) === Math.max(...ys)) return '';
+  const mx = X(new Date(pts[mi].d).getTime()), my = Y(ys[mi]), anchor = mx < 60 ? 'start' : mx > W - 60 ? 'end' : 'middle';
+  const tx = anchor === 'start' ? Math.max(2, mx - 4) : anchor === 'end' ? Math.min(W - 2, mx + 4) : mx;
+  const d = new Date(pts[mi].d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short'});
+  return `<g id="scMin"><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.5" fill="var(--panel)" stroke="var(--gold)" stroke-width="2"/><text x="${tx.toFixed(1)}" y="${(my + 17).toFixed(1)}" fill="var(--mute)" font-size="11" text-anchor="${anchor}">Plus bas · ${d}</text></g>`;
+}
 {
   const fig = $('chart').parentElement, tip = document.createElement('div');
   tip.className = 'sctip hidden'; fig.appendChild(tip);
@@ -1566,10 +1576,10 @@ let chartState = null;
     $('scDot').setAttribute('cx', px); $('scDot').setAttribute('cy', py);
     const d = new Date(st.pts[i].d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short', year:'numeric'});
     tip.innerHTML = `<b class="num">${money(st.ys[i])}</b><span>${d}</span>`;
-    tip.classList.remove('hidden'); if ($('scMax')) $('scMax').style.display = 'none';
+    tip.classList.remove('hidden'); if ($('scMax')) $('scMax').style.display = 'none'; if ($('scMin')) $('scMin').style.opacity = '.35';
     const w = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(st.W - w, px - w / 2)) + 'px';
   };
-  const end = () => { active = false; const g = $('scrub'); if (g) g.style.display = 'none'; tip.classList.add('hidden'); if ($('scMax')) $('scMax').style.display = ''; };
+  const end = () => { active = false; const g = $('scrub'); if (g) g.style.display = 'none'; tip.classList.add('hidden'); if ($('scMax')) $('scMax').style.display = ''; if ($('scMin')) $('scMin').style.opacity = ''; };
   fig.addEventListener('pointerdown', e => { active = true; try { fig.setPointerCapture(e.pointerId); } catch(err){} at(e.clientX); });
   fig.addEventListener('pointermove', e => { if (active) at(e.clientX); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => fig.addEventListener(ev, end));
