@@ -129,7 +129,11 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 /* ---------- Zakat ---------- */
 .fsub{color:var(--mute);font-size:14px;margin-top:6px}
 .fsub b{color:var(--ink);font-weight:600}
-.zchart{margin-top:16px;height:64px}
+.zfig{position:relative;margin-top:18px;padding-top:40px;touch-action:pan-y;cursor:crosshair}
+.zchart{height:124px}
+.zrng{margin-top:12px}
+.zfig .sctip{top:-2px}
+.zmin{font-size:11px;fill:var(--mute)}
 .zchart svg{width:100%;height:100%;display:block;overflow:visible}
 .fcard{padding-top:14px}
 .fhead{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);font-weight:500;letter-spacing:.03em;margin:0 0 4px;min-height:28px}
@@ -518,7 +522,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 1.5 · 1 Dec 2026</div>
+  <div class="ver">Version 1.6 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -568,7 +572,8 @@ html,body{height:100%;overflow:hidden}
       <div class="tlabel">Zakat à verser</div>
       <div class="total num" id="zDue">—</div>
       <div class="fsub" id="zSub"></div>
-      <div class="zchart" id="zChart"></div>
+      <div class="zfig" id="zFig"><div class="zchart" id="zChart"></div></div>
+      <div class="ranges zrng" id="zRng"><span class="rind" aria-hidden="true"></span><button type="button" data-zr="30">30 j</button><button type="button" data-zr="182">6 M</button><button type="button" data-zr="0">Période</button></div>
     </section>
     <section class="card fcard" id="zCalc"></section>
     <section class="card fcard" id="zCats"></section>
@@ -774,7 +779,7 @@ const EN = {
   'Impossible de joindre les services de prix':'Couldn’t reach the price services', 'Prix crypto indisponibles pour le moment':'Crypto prices unavailable right now',
   'Taux de change indisponibles pour le moment':'Exchange rates unavailable right now',
   // Zakat
-  'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
+  '30 j':'30D', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
   'Taux':'Rate', 'atteint':'reached', 'non atteint':'not reached', 'cours saisi':'manual price', 'cours actuel':'current price', 'cours de l’or indisponible':'gold price unavailable',
   'Actifs pris en compte':'Assets included', 'Période':'Period', 'Année hégirienne':'Hijri year', '12 mois':'12 months', 'Or / g':'Gold / g',
   'Nisab non atteint : pas de zakat due sur cette période':'Nisab not reached: no zakat due for this period', '2,5 % de':'2.5% of', '2,5 %':'2.5%',
@@ -802,6 +807,7 @@ const EN_RX = [
   [/^Supprimer « (.+) » \?$/, (m, x) => `Delete “${x}”?`],
   [/^Remplacer tes données actuelles par cette sauvegarde \((\d+) actifs\) \?$/, (m, n) => `Replace your current data with this backup (${n} assets)?`],
   [/^ajout$/, () => 'added'],
+  [/^Plus bas · (.+)$/, (m, d) => 'Lowest · ' + d],
   [/^Historique disponible depuis le (.+)$/, (m, d) => 'History available since ' + d],
   [/^À classer \((\d+)\)$/, (m, n) => `To sort (${n})`], [/^Voir les (\d+) opérations$/, (m, n) => `See all ${n} transactions`],
   [/^(\d+) catégories?$/, (m, n) => `${n} categor${+n > 1 ? 'ies' : 'y'}`], [/^(\d+) opérations? importées?$/, (m, n) => `${n} transaction${+n > 1 ? 's' : ''} imported`],
@@ -2235,7 +2241,52 @@ $('btnUpd').addEventListener('click', () => openUpdate());
    Le cours de l'or vient de PAX Gold (1 jeton = 1 once d'or), sinon d'un montant saisi à la main. */
 const NISAB_G = 85, OZ_G = 31.1034768, ZRATE = .025, ZSTEP = 500; // arrondi de sécurité : au multiple de 500 supérieur
 const zCfg = () => (S.zakat ||= {cats:{crypto:true, societe:true, compte:true, immo:false}, days:354, gold:null});
-let goldCache = null, zFrom = {from:null, short:false};
+let goldCache = null, zFrom = {from:null, short:false}, zRange = 0, zMin = null, zState = null;
+function moveInd(box){
+  const on = box.querySelector('button.on'), r = box.querySelector('.rind'); if (!on || !r || !on.offsetWidth) return;
+  if (!r.style.width) r.style.transition = 'none';
+  r.style.width = on.offsetWidth + 'px'; r.style.transform = `translateX(${on.offsetLeft}px)`;
+  if (r.style.transition === 'none'){ void r.offsetWidth; r.style.transition = ''; }
+}
+addEventListener('resize', () => { if (S && curView === 'vZak') renderZakat(); });
+function drawZChart(all){
+  const box = $('zChart'), W = box.clientWidth || 340, H = box.clientHeight || 110;
+  let pts = all;
+  if (zRange){ const from = new Date(Date.now() - zRange * 864e5).toLocaleDateString('sv-SE'), before = all.filter(p => p.d < from).pop(); pts = all.filter(p => p.d >= from); if (before) pts.unshift({d:from, v:before.v}); }
+  if (pts.length < 2){ box.innerHTML = ''; zState = null; return; }
+  const ys = pts.map(p => p.v), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const xs = pts.map(p => new Date(p.d + 'T12:00:00').getTime()), x0 = xs[0], x1 = xs[xs.length - 1];
+  const X = t => (t - x0) / ((x1 - x0) || 1) * (W - 8) + 4, Y = v => H - 24 - (v - y0) / ((y1 - y0) || 1) * (H - 32); // marge basse : l'étiquette du point le plus bas se place dessous
+  const path = pts.map((p, i) => (i ? 'L' : 'M') + X(xs[i]).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join('');
+  const mi = zMin ? pts.findIndex(p => p.d === zMin.d) : -1;
+  const mx = mi >= 0 ? X(xs[mi]) : 0, my = mi >= 0 ? Y(ys[mi]) : 0;
+  const lbl = mi >= 0 ? new Date(zMin.d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short'}) : '';
+  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${path}" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linejoin="round"/>` +
+    (mi >= 0 ? `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.5" fill="var(--panel)" stroke="var(--gold)" stroke-width="2"/><text class="zmin" x="${(mx < 60 ? mx + 9 : mx > W - 60 ? mx - 9 : mx).toFixed(1)}" y="${(my + 18).toFixed(1)}" text-anchor="${mx < 60 ? 'start' : mx > W - 60 ? 'end' : 'middle'}">Plus bas · ${lbl}</text>` : '') +
+    `<g id="zScrub" style="display:none"><line id="zLine" y1="0" y2="${H}" stroke="var(--mute)" stroke-dasharray="3 3"/><circle id="zDot" r="4.5" fill="var(--gold)"/></g></svg>`;
+  zState = {pts, xs, ys, X, Y, W, x0, x1};
+}
+{
+  const fig = $('zFig'), tip = document.createElement('div');
+  tip.className = 'sctip hidden'; fig.appendChild(tip);
+  let active = false;
+  const at = clientX => {
+    const st = zState; if (!st) return;
+    const r = $('zChart').getBoundingClientRect(), x = Math.max(0, Math.min(st.W, clientX - r.left));
+    const t = st.x0 + (x - 4) / ((st.W - 8) || 1) * (st.x1 - st.x0);
+    let i = 0, best = Infinity; st.xs.forEach((v, k) => { const dd = Math.abs(v - t); if (dd < best){ best = dd; i = k; } });
+    const px = st.X(st.xs[i]), py = st.Y(st.ys[i]);
+    $('zScrub').style.display = ''; $('zLine').setAttribute('x1', px); $('zLine').setAttribute('x2', px); $('zDot').setAttribute('cx', px); $('zDot').setAttribute('cy', py);
+    const d = new Date(st.pts[i].d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short', year:'numeric'});
+    tip.innerHTML = `<b class="num">${money(st.ys[i])}</b><span>${d}</span>`; tip.classList.remove('hidden');
+    const w = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(st.W - w, px - w / 2)) + 'px';
+  };
+  const end = () => { active = false; if ($('zScrub')) $('zScrub').style.display = 'none'; tip.classList.add('hidden'); };
+  fig.addEventListener('pointerdown', e => { active = true; try { fig.setPointerCapture(e.pointerId); } catch(err){} at(e.clientX); });
+  fig.addEventListener('pointermove', e => { if (active) at(e.clientX); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => fig.addEventListener(ev, end));
+  $('zRng').addEventListener('click', e => { const b = e.target.closest('button[data-zr]'); if (!b) return; zRange = +b.dataset.zr; renderZakat(); });
+}
 try { goldCache = JSON.parse(localStorage.getItem('patrimony.gold') || 'null'); } catch(e){}
 async function fetchGold(force){
   const cur = S.base, fresh = goldCache && goldCache.cur === cur && Date.now() - goldCache.t < 6 * 36e5;
@@ -2278,13 +2329,10 @@ function renderZakat(){
   const dLong = d => new Date(d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'long', year:'numeric'});
   $('zDue').innerHTML = money(pay); fitEl($('zDue'));
   $('zSub').innerHTML = nisab != null && base < nisab ? 'Nisab non atteint : pas de zakat due sur cette période' : `2,5 % de <b class="num">${money(base)}</b> = <b class="num">${money(due)}</b>, arrondi au 500 supérieur`;
-  // Courbe de l'année avec le point le plus bas
-  const W = 300, H = 64, ys = pts.map(p => p.v), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const ts = pts.map(p => new Date(p.d + 'T12:00:00').getTime()), t0 = ts[0], t1 = ts[ts.length - 1] || t0 + 1;
-  const X = t => ((t - t0) / ((t1 - t0) || 1) * (W - 8) + 4), Y = v => (H - 6 - (v - y0) / ((y1 - y0) || 1) * (H - 14));
-  const path = pts.length > 1 ? pts.map((p, i) => (i ? 'L' : 'M') + X(ts[i]).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join('') : '';
-  const mi = pts.indexOf(min);
-  $('zChart').innerHTML = path ? `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="var(--gold)" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${X(ts[mi]).toFixed(1)}" cy="${Y(min.v).toFixed(1)}" r="4" fill="var(--panel)" stroke="var(--gold)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` : '';
+  // Courbe : toute la période, 6 mois ou 30 jours ; le point le plus bas de la période est marqué.
+  zMin = min; drawZChart(pts);
+  document.querySelectorAll('#zRng button').forEach(b => b.classList.toggle('on', +b.dataset.zr === zRange));
+  requestAnimationFrame(() => moveInd($('zRng')));
   // Détail du calcul
   const okN = nisab == null ? '' : base >= nisab ? '<span class="zok">atteint</span>' : '<span class="zko">non atteint</span>';
   $('zCalc').innerHTML = `<div class="fhead"><span>Calcul</span></div>
