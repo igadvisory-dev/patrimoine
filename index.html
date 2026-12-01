@@ -190,6 +190,15 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .zsitem.xopen>.zsdrill{grid-template-rows:1fr}
 .zsitem.xopen>.zsdrill>div{opacity:1}
 .zsdet{margin:0 0 10px 3px;padding-left:16px;border-left:2px solid var(--line)}
+.zsdet .zhb{border-top:1px solid var(--line)}
+.zsdet .zhb .ovrow{min-height:52px}
+.zsdet .zhb .ovin>:last-child{margin-bottom:8px}
+.zcalcin .kv{align-items:center}
+.zcalcin .kv:first-child{border-top:0}
+.zcalcin .kv>span{min-width:0}
+.zcalcin .kv span small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.zcalcin .kv.tot b{font-size:17px}
+.zcatsin>.zcatw:first-child{border-top:0}
 .zsh{font-size:13px;color:var(--mute);font-weight:500;letter-spacing:.03em;padding:10px 0 4px}
 .zsdet .kv span small{display:block;color:var(--mute);font-size:12.5px;margin-top:1px}
 .zsdet .kv.tot{font-weight:600;color:var(--ink)}
@@ -584,7 +593,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 3.9 · 1 Dec 2026</div>
+  <div class="ver">Version 4.0 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -2523,13 +2532,16 @@ function zSnapDetail(sn){
     return `<div class="zcatw${open ? ' open' : ''}"><div class="zcat"><span class="zdot" style="background:${CATS[c].hex}"></span><button type="button" class="zhit" data-hk="${esc(k)}" ${has ? '' : 'disabled'} aria-expanded="${open}"><span class="zl">${CATS[c].label}</span><span class="num zv">${m(sn.cats[c].v)}</span>${has ? '<svg class="zchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>' : '<span class="zchev"></span>'}</button></div>
       <div class="zdrill"><div class="zdin" style="--c:${CATS[c].hex}">${zSnapRows(sn, c)}</div></div></div>`;
   }).join('');
-  return `<div class="zsdet"><div class="zsh">Actifs pris en compte · Plus bas ${zDate(sn.d)}</div>${cats}
-    <div class="zsh">Calcul</div>
+  const box = (key, title, sub, sum, body, extra = '') => { const k = sn.id + '|' + key, o = zHOpen.has(k);
+    return `<div class="ovb zhb${extra}${o ? ' open' : ''}"><button type="button" class="ovrow" data-hov="${k}" aria-expanded="${o}"><span class="ovt">${title}${sub ? `<small class="zsub">${sub}</small>` : ''}</span><span class="ovd num zcs">${sum}</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span></button><div class="drill"><div class="ovin">${body}</div></div></div>`; };
+  const okN = sn.nisab == null ? '' : sn.base >= sn.nisab ? '<span class="zok">atteint</span>' : '<span class="zko">non atteint</span>';
+  const calc = `<div class="zcalcin">
     <div class="kv"><span>Patrimoine · ${zDate(sn.d)}</span><b class="num">${m(sn.base)}</b></div>
-    <div class="kv"><span>Nisab${sn.gold ? `<small>85 g d'or × ${money(sn.gold, sn.cur, 2)}</small>` : ''}</span><b class="num">${sn.nisab != null ? m(sn.nisab) : '—'}</b></div>
+    <div class="kv"><span>Nisab<small>${sn.gold ? `85 g d'or × ${money(sn.gold, sn.cur, 2)}` : 'cours de l’or indisponible'}</small></span><b class="num znis">${okN}<span>${sn.nisab != null ? m(sn.nisab) : '—'}</span></b></div>
     <div class="kv"><span>Taux</span><b class="num">2,5 %</b></div>
     <div class="kv"><span>Zakat</span><b class="num">${m(sn.due)}</b></div>
-    <div class="kv tot"><span>Zakat arrondie</span><b class="num">${m(sn.pay)}</b></div>
+    <div class="kv tot"><span>Zakat arrondie</span><b class="num">${m(sn.pay)}</b></div></div>`;
+  return `<div class="zsdet">${box('cats', 'Actifs pris en compte', 'Plus bas · ' + zDate(sn.d), m(sn.base), `<div class="zcatsin">${cats}</div>`)}${box('calc', 'Calcul', '', m(sn.pay), calc)}
     <button type="button" class="zsdel2" data-zdel="${sn.id}">Supprimer ce relevé</button></div>`;
 }
 function drawZHist(){
@@ -2570,9 +2582,10 @@ $('zSave').addEventListener('click', async () => {
 // Fermer un niveau referme ceux du dessous (comme sur la page Patrimoine).
 function zHClose(box, pre, cat){
   const pfx = {crypto:'c:', compte:'m:'}[cat];
-  for (const k of [...zHOpen]) if (k.startsWith(pre) && (!cat || (pfx && k.startsWith(pre + pfx)))) zHOpen.delete(k);
+  for (const k of [...zHOpen]) if (k.startsWith(pre) && (!cat || (pfx && k.startsWith(pre + pfx))) && !(box.classList.contains('zhb') && /\|(cats|calc)$/.test(k))) zHOpen.delete(k);
   setTimeout(() => {
     box.querySelectorAll('.instb.open').forEach(x => { if (!zHOpen.has(x.dataset.zk)){ x.classList.remove('open'); x.querySelector('.instrow')?.setAttribute('aria-expanded', false); } });
+    if (!box.classList.contains('zhb')) box.querySelectorAll('.zhb.open').forEach(x => { const h = x.querySelector('[data-hov]'); if (!zHOpen.has(h.dataset.hov)){ x.classList.remove('open'); h.setAttribute('aria-expanded', false); } });
     if (!cat) box.querySelectorAll('.zcatw.open').forEach(x => { const h = x.querySelector('[data-hk]'); if (h && !zHOpen.has(h.dataset.hk)){ x.classList.remove('open'); h.setAttribute('aria-expanded', false); } });
   }, 420);
 }
@@ -2594,6 +2607,10 @@ function zHClose(box, pre, cat){
   box.addEventListener('click', async e => {
     const del = e.target.closest('.zsdel'); if (del){ await zDelete(del.closest('.zsitem').dataset.zs); return; }
     const d2 = e.target.closest('[data-zdel]'); if (d2){ await zDelete(d2.dataset.zdel); return; }
+    const hv = e.target.closest('[data-hov]');
+    if (hv){ const bx = hv.closest('.ovb'), k = hv.dataset.hov, open = !zHOpen.has(k); open ? zHOpen.add(k) : zHOpen.delete(k);
+      bx.classList.toggle('open', open); hv.setAttribute('aria-expanded', open);
+      if (!open && k.endsWith('|cats')) zHClose(bx, k.slice(0, -4), null); return; }
     const hk = e.target.closest('[data-hk]');
     if (hk){ const w = hk.closest('.zcatw'), k = hk.dataset.hk, open = !zHOpen.has(k); open ? zHOpen.add(k) : zHOpen.delete(k);
       w.classList.toggle('anim', open); w.classList.toggle('open', open); hk.setAttribute('aria-expanded', open);
