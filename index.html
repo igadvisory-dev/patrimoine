@@ -184,7 +184,13 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 #zCalc .kv b{flex:none;white-space:nowrap}
 #zCalc .kv>span{min-width:0}
 #zHist .fhead{margin-bottom:0;padding-bottom:12px}
-.zsave{width:auto;min-height:34px;padding:0 14px;font-size:13px;margin-left:auto}
+.zsave{width:auto;min-height:34px;padding:0 14px;font-size:13px;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;overflow:hidden;transition:color .3s,background-color .3s,border-color .3s}
+.zsave.done{color:var(--up);border-color:color-mix(in srgb,var(--up) 40%,transparent);background:color-mix(in srgb,var(--up) 12%,transparent)}
+.zsave.done svg{animation:pop .45s cubic-bezier(.2,.8,.2,1) both}
+.zsave.done span{animation:zfadeIn .3s .05s ease-out both}
+@keyframes zfadeIn{from{opacity:0;transform:translateX(-4px)}}
+.zsfront.zflash{animation:zflash 1.6s ease-out}
+@keyframes zflash{0%,25%{background:color-mix(in srgb,var(--gold) 14%,var(--panel))}100%{background:var(--panel)}}
 .zsitem{border-top:1px solid var(--line)}
 .zsw2{position:relative;overflow:hidden}
 .zsitem.xopen>.zsw2 .zsfront .chev{transform:rotate(90deg);color:var(--ink)}
@@ -597,7 +603,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 4.2 · 1 Dec 2026</div>
+  <div class="ver">Version 4.3 · 2 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -878,7 +884,7 @@ const EN = {
   'Impossible de joindre les services de prix':'Couldn’t reach the price services', 'Prix crypto indisponibles pour le moment':'Crypto prices unavailable right now',
   'Taux de change indisponibles pour le moment':'Exchange rates unavailable right now',
   // Zakat
-  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'Zakat arrondie':'Rounded zakat', 'Historique':'History', 'Enregistrer':'Save', 'Supprimer ce relevé':'Delete this record', 'Enregistre le calcul pour en garder une trace datée.':'Save the calculation to keep a dated record.', 'Relevé supprimé':'Record deleted', 'Calcul enregistré':'Calculation saved', 'Calcul indisponible':'Calculation unavailable', 'Un relevé existe déjà aujourd’hui. Le remplacer ?':'A record already exists for today. Replace it?', 'Nisab':'Nisab', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
+  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'Zakat arrondie':'Rounded zakat', 'Historique':'History', 'Enregistrer':'Save', 'Supprimer ce relevé':'Delete this record', 'Enregistre le calcul pour en garder une trace datée.':'Save the calculation to keep a dated record.', 'Relevé supprimé':'Record deleted', 'Calcul enregistré':'Calculation saved', 'Enregistré':'Saved', 'Calcul indisponible':'Calculation unavailable', 'Un relevé existe déjà aujourd’hui. Le remplacer ?':'A record already exists for today. Replace it?', 'Nisab':'Nisab', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
   'Taux':'Rate', 'atteint':'reached', 'non atteint':'not reached', 'cours saisi':'manual price', 'cours actuel':'current price', 'cours de l’or indisponible':'gold price unavailable',
   'Actifs pris en compte':'Assets included', 'Période':'Period', 'Année hégirienne':'Hijri year', '12 mois':'12 months', 'Or / g':'Gold / g',
   'Nisab non atteint : pas de zakat due sur cette période':'Nisab not reached: no zakat due for this period', '2,5 % de':'2.5% of', '2,5 %':'2.5%',
@@ -2555,7 +2561,10 @@ function drawZHist(){
 async function zDelete(id){
   const sn = zSnaps().find(x => x.id === id); if (!sn) return false;
   if (!await ask(`Supprimer le relevé du ${zDate(sn.t)} ?`)) return false;
-  S.zakatSnaps = zSnaps().filter(x => x.id !== id); await save(); drawZHist(); toast('Relevé supprimé'); return true;
+  const el = $('zHistList').querySelector(`.zsitem[data-zs="${id}"]`); if (el) await zCollapse(el);
+  S.zakatSnaps = zSnaps().filter(x => x.id !== id); zHOpen.delete(id); await save(); drawZHist();
+  const e2 = $('zHistList').querySelector('.zsempty'); if (e2) e2.animate([{opacity:0}, {opacity:1}], {duration:300, easing:'ease-out'});
+  toast('Relevé supprimé'); return true;
 }
 function openZSnap(id){
   const sn = zSnaps().find(x => x.id === id); if (!sn) return;
@@ -2578,8 +2587,39 @@ $('zSave').addEventListener('click', async () => {
   const sn = zSnapshot(); if (!sn){ toast('Calcul indisponible'); return; }
   const same = zSnaps().find(x => x.t === sn.t);
   if (same && !await ask('Un relevé existe déjà aujourd’hui. Le remplacer ?')) return;
-  S.zakatSnaps = zSnaps().filter(x => x.t !== sn.t).concat(sn); await save(); drawZHist(); toast('Calcul enregistré');
+  S.zakatSnaps = zSnaps().filter(x => x.t !== sn.t).concat(sn); await save();
+  zSavedBtn();
+  const prev = same && $('zHistList').querySelector(`.zsitem[data-zs="${same.id}"]`);
+  if (prev){ zHOpen.delete(same.id); await zCollapse(prev); }
+  const empty = $('zHistList').querySelector('.zsempty');
+  if (empty) await empty.animate([{opacity:1}, {opacity:0}], {duration:180, easing:'ease-out', fill:'forwards'}).finished;
+  drawZHist();
+  const it = $('zHistList').querySelector(`.zsitem[data-zs="${sn.id}"]`);
+  if (it){ zExpand(it); it.querySelector('.zsfront').classList.add('zflash'); setTimeout(() => it.querySelector('.zsfront')?.classList.remove('zflash'), 1600); }
 });
+// Transitions de l'historique : une ligne s'ouvre en hauteur à l'ajout, se replie à la suppression.
+const ZEASE = 'cubic-bezier(.2,.8,.2,1)';
+function zExpand(el){
+  const h = el.offsetHeight; el.style.overflow = 'hidden';
+  el.animate([{height:'0px', opacity:0, transform:'translateY(-8px)'}, {height:h + 'px', opacity:1, transform:'none'}], {duration:480, easing:ZEASE}).finished.then(() => { el.style.overflow = ''; });
+}
+function zCollapse(el){
+  const h = el.offsetHeight; el.style.overflow = 'hidden';
+  return el.animate([{height:h + 'px', opacity:1}, {height:'0px', opacity:0, borderTopColor:'transparent'}], {duration:300, easing:ZEASE, fill:'forwards'}).finished;
+}
+// Le bouton confirme l'enregistrement (coche + « Enregistré ») puis revient en douceur.
+let zSavedT = 0;
+function zSavedBtn(){
+  const b = $('zSave'), w0 = b.offsetWidth;
+  b.classList.add('done'); b.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Enregistré</span>';
+  const w1 = b.offsetWidth; b.animate([{width:w0 + 'px'}, {width:w1 + 'px'}], {duration:320, easing:ZEASE});
+  clearTimeout(zSavedT);
+  zSavedT = setTimeout(() => {
+    const a = b.offsetWidth; b.classList.remove('done'); b.textContent = 'Enregistrer';
+    const z = b.offsetWidth; b.animate([{width:a + 'px'}, {width:z + 'px'}], {duration:320, easing:ZEASE});
+    b.animate([{opacity:.4}, {opacity:1}], {duration:320, easing:'ease-out'});
+  }, 1700);
+}
 // Fermer un niveau referme ceux du dessous (comme sur la page Patrimoine).
 function zHClose(box, pre, cat){
   const pfx = {crypto:'c:', compte:'m:'}[cat];
