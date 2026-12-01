@@ -178,7 +178,6 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 #zCatBox .ovrow{padding-top:6px;padding-bottom:6px}
 #zCalc .kv b{flex:none;white-space:nowrap}
 #zCalc .kv>span{min-width:0}
-.zhint{margin:14px 4px 0}
 #zHist .fhead{margin-bottom:0;padding-bottom:12px}
 .zsave{width:auto;min-height:34px;padding:0 14px;font-size:13px;margin-left:auto}
 .zsitem{border-top:1px solid var(--line)}
@@ -593,7 +592,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 4.0 · 1 Dec 2026</div>
+  <div class="ver">Version 4.1 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -665,7 +664,6 @@ html,body{height:100%;overflow:hidden}
       <div class="fhead"><span>Historique</span><button class="sbtn zsave" type="button" id="zSave">Enregistrer</button></div>
       <div id="zHistList"></div>
     </section>
-    <p class="hint zhint">Estimation indicative, selon la méthode du patrimoine le plus bas sur l'année. L'immobilier d'habitation n'est en général pas soumis à la zakat. Pour un cas particulier, demande conseil à une personne compétente.</p>
    </div>
   </main>
 </div>
@@ -879,8 +877,6 @@ const EN = {
   'Taux':'Rate', 'atteint':'reached', 'non atteint':'not reached', 'cours saisi':'manual price', 'cours actuel':'current price', 'cours de l’or indisponible':'gold price unavailable',
   'Actifs pris en compte':'Assets included', 'Période':'Period', 'Année hégirienne':'Hijri year', '12 mois':'12 months', 'Or / g':'Gold / g',
   'Nisab non atteint : pas de zakat due sur cette période':'Nisab not reached: no zakat due for this period', '2,5 % de':'2.5% of', '2,5 %':'2.5%',
-  'Estimation indicative, selon la méthode du patrimoine le plus bas sur l\'année. L\'immobilier d\'habitation n\'est en général pas soumis à la zakat. Pour un cas particulier, demande conseil à une personne compétente.':
-    'An indicative estimate, based on the lowest net worth over the year. Your home is generally not subject to zakat. For a specific case, ask someone qualified.',
   // Devises
   'Euro':'Euro', 'Dollar américain':'US dollar', 'Livre sterling':'Pound sterling', 'Franc suisse':'Swiss franc', 'Dirham des Émirats':'UAE dirham',
   'Dollar canadien':'Canadian dollar', 'Dollar australien':'Australian dollar', 'Dollar néo-zélandais':'New Zealand dollar', 'Yen japonais':'Japanese yen', 'Yuan chinois':'Chinese yuan',
