@@ -179,6 +179,19 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 #zCalc .kv b{flex:none;white-space:nowrap}
 #zCalc .kv>span{min-width:0}
 .zhint{margin:14px 4px 0}
+#zHist .fhead{margin-bottom:2px}
+.zsave{width:auto;min-height:34px;padding:0 14px;font-size:13px;margin-left:auto}
+.zsw2{position:relative;overflow:hidden;border-top:1px solid var(--line)}
+.zsdel{position:absolute;top:0;right:0;bottom:0;width:96px;background:var(--down);color:#fff;font-weight:600;font-size:14px}
+.zsfront{position:relative;z-index:1;background:var(--panel);transition:transform .3s cubic-bezier(.2,.8,.2,1);touch-action:pan-y}
+.zsfront .chev{color:var(--mute);display:grid;place-items:center}
+.zsempty{padding:6px 0 4px}
+#zsSheet .fsec{font-size:13px;color:var(--mute);margin:16px 0 4px;font-weight:500;letter-spacing:.03em}
+#zsSheet .kv .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
+#zsSheet .kv span small{display:block;color:var(--mute);font-size:12.5px;margin-top:1px}
+#zsSheet .zsub2{padding-left:17px;font-size:13px}
+#zsSheet .kv.tot{font-weight:600;color:var(--ink)}
+.zsdelbtn{margin-top:18px!important;border:1px solid color-mix(in srgb,var(--down) 35%,transparent)}
 .zlast{margin-bottom:2px}
 .zcat .zl{flex:1;min-width:0}
 .zcat .mute{color:var(--mute);font-size:14px}
@@ -557,7 +570,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 3.6 · 1 Dec 2026</div>
+  <div class="ver">Version 3.7 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -624,6 +637,10 @@ html,body{height:100%;overflow:hidden}
         <button class="ovrow" data-ov="zcalc" aria-expanded="false"><span class="ovt">Calcul</span><span class="ovd num zcs" id="zCalcSum"></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span></button>
         <div class="drill"><div class="ovin" id="zCalc"></div></div>
       </div>
+    </section>
+    <section class="card fcard" id="zHist">
+      <div class="fhead"><span>Historique</span><button class="sbtn zsave" type="button" id="zSave">Enregistrer</button></div>
+      <div id="zHistList"></div>
     </section>
     <p class="hint zhint">Estimation indicative, selon la méthode du patrimoine le plus bas sur l'année. L'immobilier d'habitation n'est en général pas soumis à la zakat. Pour un cas particulier, demande conseil à une personne compétente.</p>
    </div>
@@ -710,6 +727,13 @@ html,body{height:100%;overflow:hidden}
 <div class="sheet hidden" id="infoSheet"><div>
   <header><h2 id="infoTitle"></h2><button class="iconbtn" data-close aria-label="Fermer">✕</button></header>
   <div id="infoBody" style="margin-top:6px"></div>
+</div></div>
+
+<!-- Relevé de zakat enregistré -->
+<div class="sheet hidden" id="zsSheet"><div>
+  <header><div><h2 id="zsTitle"></h2><div class="hint" id="zsMeta" style="margin-top:2px"></div></div><button class="iconbtn" data-close aria-label="Fermer">✕</button></header>
+  <div id="zsBody" style="margin-top:6px"></div>
+  <button class="btn danger zsdelbtn" type="button" id="zsDel">Supprimer ce relevé</button>
 </div></div>
 
 <!-- Choix de l'application de cartes -->
@@ -828,7 +852,7 @@ const EN = {
   'Impossible de joindre les services de prix':'Couldn’t reach the price services', 'Prix crypto indisponibles pour le moment':'Crypto prices unavailable right now',
   'Taux de change indisponibles pour le moment':'Exchange rates unavailable right now',
   // Zakat
-  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'Zakat arrondie':'Rounded zakat', 'Nisab':'Nisab', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
+  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'Zakat arrondie':'Rounded zakat', 'Historique':'History', 'Enregistrer':'Save', 'Supprimer ce relevé':'Delete this record', 'Enregistre le calcul pour en garder une trace datée.':'Save the calculation to keep a dated record.', 'Relevé supprimé':'Record deleted', 'Calcul enregistré':'Calculation saved', 'Calcul indisponible':'Calculation unavailable', 'Un relevé existe déjà aujourd’hui. Le remplacer ?':'A record already exists for today. Replace it?', 'Nisab':'Nisab', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
   'Taux':'Rate', 'atteint':'reached', 'non atteint':'not reached', 'cours saisi':'manual price', 'cours actuel':'current price', 'cours de l’or indisponible':'gold price unavailable',
   'Actifs pris en compte':'Assets included', 'Période':'Period', 'Année hégirienne':'Hijri year', '12 mois':'12 months', 'Or / g':'Gold / g',
   'Nisab non atteint : pas de zakat due sur cette période':'Nisab not reached: no zakat due for this period', '2,5 % de':'2.5% of', '2,5 %':'2.5%',
@@ -856,6 +880,7 @@ const EN_RX = [
   [/^Supprimer « (.+) » \?$/, (m, x) => `Delete “${x}”?`],
   [/^Remplacer tes données actuelles par cette sauvegarde \((\d+) actifs\) \?$/, (m, n) => `Replace your current data with this backup (${n} assets)?`],
   [/^ajout$/, () => 'added'],
+  [/^Base (.+)$/, (m, v) => 'Base ' + v], [/^nisab (.+)$/, (m, v) => 'nisab ' + v], [/^Supprimer le relevé du (.+) \?$/, (m, d) => `Delete the record of ${d}?`],
   [/^Patrimoine · (\d.+)$/, (m, d) => 'Net worth · ' + d], [/^85 g d'or × (.+)$/, (m, v) => '85 g of gold × ' + v],
   [/^Jour le plus bas considéré : (.+)$/, (m, d) => `Lowest day considered: ${d}`],
   [/^([\d.,]+) % de (.+)$/, (m, x, v) => `${x}% of ${v}`],
@@ -2338,7 +2363,7 @@ $('btnUpd').addEventListener('click', () => openUpdate());
    Le cours de l'or vient de PAX Gold (1 jeton = 1 once d'or), sinon d'un montant saisi à la main. */
 const NISAB_G = 85, OZ_G = 31.1034768, ZRATE = .025, ZSTEP = 500; // arrondi de sécurité : au multiple de 500 supérieur
 const zCfg = () => (S.zakat ||= {cats:{crypto:true, societe:true, compte:true, immo:false}, days:354, gold:null});
-let goldCache = null, zFrom = {from:null, short:false}, zRange = 0, zMin = null, zState = null;
+let zLast = null, goldCache = null, zFrom = {from:null, short:false}, zRange = 0, zMin = null, zState = null;
 function moveInd(box){
   const on = box.querySelector('button.on'), r = box.querySelector('.rind'); if (!on || !r || !on.offsetWidth) return;
   if (!r.style.width) r.style.transition = 'none';
@@ -2451,6 +2476,71 @@ function zLine(r){
   return {ico:icon(r.a), name:r.name, sub:`${x.share !== 100 ? qty(x.share) + ' % de ' : ''}${money(x.gross, cur)}${cur !== S.base && x.r ? ' × ' + money(1 / x.r, S.base, 4) : ''}`};
 }
 const zOpen = new Set();
+/* ---------- Historique : relevés figés du calcul (enregistrement manuel, suppression par glissement ou depuis le détail) ---------- */
+const zSnaps = () => (S.zakatSnaps ||= []);
+const zDate = d => { const x = new Date(d + 'T12:00:00'), m = x.toLocaleDateString(LOC, {month:'short'}).replace('.', ''); return `${x.getDate()} ${m.charAt(0).toUpperCase() + m.slice(1)} ${x.getFullYear()}`; };
+function zSnapshot(){
+  const L = zLast, z = zCfg(); if (!L || !L.det) return null;
+  const cats = {};
+  for (const c of Object.keys(CATS)) cats[c] = {inc:!!z.cats[c], v:Math.round((L.det.by[c] || 0) * 100) / 100, rows:L.det.rows[c].map(r => { const l = zLine(r); return {name:l.name, sub:(l.sub || '').replace(/<[^>]+>/g, ''), v:Math.round(r.v * 100) / 100}; })};
+  return {id:uid(), t:today(), d:L.min.d, cur:S.base, base:L.base, nisab:L.nisab, gold:L.gg ? L.gg.g : null, due:L.due, pay:L.pay, days:z.days, cats};
+}
+function drawZHist(){
+  const list = zSnaps().slice().sort((a, b) => b.t.localeCompare(a.t) || b.id.localeCompare(a.id));
+  $('zHistList').innerHTML = list.length ? list.map(sn => `<div class="zsw2" data-zs="${sn.id}"><button type="button" class="zsdel" aria-label="Supprimer">Supprimer</button>
+      <button type="button" class="row zsfront"><div class="nm"><div>${zDate(sn.t)}</div><small class="num">Base ${money(sn.base, sn.cur)}${sn.nisab != null ? ' · nisab ' + money(sn.nisab, sn.cur) : ''}</small></div><div class="val num">${money(sn.pay, sn.cur)}</div>${ZCHEV}</button></div>`).join('')
+    : '<div class="hint zsempty">Enregistre le calcul pour en garder une trace datée.</div>';
+}
+async function zDelete(id){
+  const sn = zSnaps().find(x => x.id === id); if (!sn) return false;
+  if (!await ask(`Supprimer le relevé du ${zDate(sn.t)} ?`)) return false;
+  S.zakatSnaps = zSnaps().filter(x => x.id !== id); await save(); drawZHist(); toast('Relevé supprimé'); return true;
+}
+function openZSnap(id){
+  const sn = zSnaps().find(x => x.id === id); if (!sn) return;
+  const m = v => money(v, sn.cur);
+  $('zsTitle').textContent = zDate(sn.t);
+  $('zsMeta').textContent = `Plus bas · ${zDate(sn.d)}`;
+  const catRows = Object.keys(CATS).filter(c => sn.cats[c] && sn.cats[c].inc && sn.cats[c].v).map(c => `<div class="kv"><span><span class="sw" style="background:${CATS[c].hex}"></span>${CATS[c].label}</span><b class="num">${m(sn.cats[c].v)}</b></div>` +
+    sn.cats[c].rows.map(r => `<div class="kv zsub2"><span>${esc(r.name)}${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span><b class="num">${m(r.v)}</b></div>`).join('')).join('');
+  $('zsBody').innerHTML = `<div class="fsec">Actifs pris en compte</div>${catRows}
+    <div class="fsec">Calcul</div>
+    <div class="kv"><span>Patrimoine · ${zDate(sn.d)}</span><b class="num">${m(sn.base)}</b></div>
+    <div class="kv"><span>Nisab${sn.gold ? `<small>85 g d'or × ${money(sn.gold, sn.cur, 2)}</small>` : ''}</span><b class="num">${sn.nisab != null ? m(sn.nisab) : '—'}</b></div>
+    <div class="kv"><span>Taux</span><b class="num">2,5 %</b></div>
+    <div class="kv"><span>Zakat</span><b class="num">${m(sn.due)}</b></div>
+    <div class="kv tot"><span>Zakat arrondie</span><b class="num">${m(sn.pay)}</b></div>`;
+  $('zsDel').onclick = async () => { if (await zDelete(id)) hideSheet($('zsSheet')); };
+  show('zsSheet');
+}
+$('zSave').addEventListener('click', async () => {
+  const sn = zSnapshot(); if (!sn){ toast('Calcul indisponible'); return; }
+  const same = zSnaps().find(x => x.t === sn.t);
+  if (same && !await ask('Un relevé existe déjà aujourd’hui. Le remplacer ?')) return;
+  S.zakatSnaps = zSnaps().filter(x => x.t !== sn.t).concat(sn); await save(); drawZHist(); toast('Calcul enregistré');
+});
+// Glisser une ligne vers la gauche fait apparaître « Supprimer » ; toucher la ligne ouvre le détail.
+{
+  const box = $('zHistList'); let st = null;
+  const closeAll = except => box.querySelectorAll('.zsw2.open').forEach(w => { if (w !== except){ w.classList.remove('open'); w.querySelector('.zsfront').style.transform = ''; } });
+  box.addEventListener('pointerdown', e => { const f = e.target.closest('.zsfront'); if (!f) return; st = {f, w:f.parentNode, x:e.clientX, y:e.clientY, dx:0, drag:false, base:f.parentNode.classList.contains('open') ? -96 : 0}; });
+  box.addEventListener('pointermove', e => {
+    if (!st) return; const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (!st.drag && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)){ st.drag = true; st.f.style.transition = 'none'; closeAll(st.w); try { st.f.setPointerCapture(e.pointerId); } catch(err){} }
+    if (st.drag){ st.dx = dx; st.f.style.transform = `translateX(${Math.min(0, Math.max(-120, st.base + dx))}px)`; }
+  });
+  const end = () => {
+    if (!st) return; const s2 = st; st = null; s2.f.style.transition = '';
+    if (s2.drag){ const open = s2.base + s2.dx < -48; s2.w.classList.toggle('open', open); s2.f.style.transform = open ? 'translateX(-96px)' : ''; s2.f.dataset.dragged = '1'; setTimeout(() => delete s2.f.dataset.dragged, 50); }
+  };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  box.addEventListener('click', async e => {
+    const del = e.target.closest('.zsdel'); if (del){ await zDelete(del.parentNode.dataset.zs); return; }
+    const f = e.target.closest('.zsfront'); if (!f || f.dataset.dragged) return;
+    const w = f.parentNode; if (w.classList.contains('open')){ w.classList.remove('open'); f.style.transform = ''; return; }
+    closeAll(); openZSnap(w.dataset.zs);
+  });
+}
 function renderZakat(){
   if (!S) return;
   const z = zCfg(), pts = zSeries(), min = pts.reduce((m, p) => p.v < m.v ? p : m, pts[0]);
@@ -2463,6 +2553,7 @@ function renderZakat(){
   // Détail du calcul
   const okN = nisab == null ? '' : base >= nisab ? '<span class="zok">atteint</span>' : '<span class="zko">non atteint</span>';
   $('zCalcSum').innerHTML = money(pay); // zakat arrondie
+  zLast = {min, base, nisab, gg, due, pay};
   const dTag0 = (() => { const x = new Date(min.d + 'T12:00:00'), m = x.toLocaleDateString(LOC, {month:'short'}).replace('.', ''); return `${x.getDate()} ${m.charAt(0).toUpperCase() + m.slice(1)} ${x.getFullYear()}`; })();
   $('zCalc').innerHTML = `
     <div class="kv"><span>Patrimoine · ${dTag0}</span><b class="num">${money(base)}</b></div>
@@ -2471,7 +2562,8 @@ function renderZakat(){
     <div class="kv"><span>Zakat</span><b class="num">${money(due)}</b></div>
     <div class="kv tot"><span>Zakat arrondie</span><b class="num">${money(pay)}</b></div>`;
   // Réglages : catégories, période, cours de l'or
-  const det = zDetail(min), dShort = new Date(min.d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short', year:'numeric'});
+  const det = zDetail(min); zLast.det = det; drawZHist();
+  const dShort = new Date(min.d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short', year:'numeric'});
   const chev = '<svg class="zchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
   $('zCatSum').innerHTML = money(base); // total des catégories retenues au jour le plus bas
   const dTag = (() => { const x = new Date(min.d + 'T12:00:00'), m = x.toLocaleDateString(LOC, {month:'short'}).replace('.', ''); return `${x.getDate()} ${m.charAt(0).toUpperCase() + m.slice(1)} ${x.getFullYear()}`; })();
