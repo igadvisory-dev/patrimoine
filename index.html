@@ -518,7 +518,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 1.4 · 1 Dec 2026</div>
+  <div class="ver">Version 1.5 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -565,7 +565,7 @@ html,body{height:100%;overflow:hidden}
    </div>
    <div class="view hidden" id="vZak">
     <section class="hero">
-      <div class="tlabel">Zakat estimée</div>
+      <div class="tlabel">Zakat à verser</div>
       <div class="total num" id="zDue">—</div>
       <div class="fsub" id="zSub"></div>
       <div class="zchart" id="zChart"></div>
@@ -774,7 +774,7 @@ const EN = {
   'Impossible de joindre les services de prix':'Couldn’t reach the price services', 'Prix crypto indisponibles pour le moment':'Crypto prices unavailable right now',
   'Taux de change indisponibles pour le moment':'Exchange rates unavailable right now',
   // Zakat
-  'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
+  'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
   'Taux':'Rate', 'atteint':'reached', 'non atteint':'not reached', 'cours saisi':'manual price', 'cours actuel':'current price', 'cours de l’or indisponible':'gold price unavailable',
   'Actifs pris en compte':'Assets included', 'Période':'Period', 'Année hégirienne':'Hijri year', '12 mois':'12 months', 'Or / g':'Gold / g',
   'Nisab non atteint : pas de zakat due sur cette période':'Nisab not reached: no zakat due for this period', '2,5 % de':'2.5% of', '2,5 %':'2.5%',
@@ -2233,7 +2233,7 @@ $('btnUpd').addEventListener('click', () => openUpdate());
    Base de calcul : le patrimoine zakatable le plus bas sur la dernière année (hawl), parmi les
    catégories choisies. Si ce minimum atteint le nisab (85 g d'or), la zakat estimée en vaut 2,5 %.
    Le cours de l'or vient de PAX Gold (1 jeton = 1 once d'or), sinon d'un montant saisi à la main. */
-const NISAB_G = 85, OZ_G = 31.1034768, ZRATE = .025;
+const NISAB_G = 85, OZ_G = 31.1034768, ZRATE = .025, ZSTEP = 500; // arrondi de sécurité : au multiple de 500 supérieur
 const zCfg = () => (S.zakat ||= {cats:{crypto:true, societe:true, compte:true, immo:false}, days:354, gold:null});
 let goldCache = null, zFrom = {from:null, short:false};
 try { goldCache = JSON.parse(localStorage.getItem('patrimony.gold') || 'null'); } catch(e){}
@@ -2274,10 +2274,10 @@ function renderZakat(){
   if (!S) return;
   const z = zCfg(), pts = zSeries(), min = pts.reduce((m, p) => p.v < m.v ? p : m, pts[0]);
   const gg = goldGram(), nisab = gg ? gg.g * NISAB_G : null;
-  const base = Math.max(0, min.v), due = nisab == null || base >= nisab ? base * ZRATE : 0;
+  const base = Math.max(0, min.v), due = nisab == null || base >= nisab ? base * ZRATE : 0, pay = due > 0 ? Math.ceil(due / ZSTEP) * ZSTEP : 0;
   const dLong = d => new Date(d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'long', year:'numeric'});
-  $('zDue').innerHTML = money(due); fitEl($('zDue'));
-  $('zSub').innerHTML = nisab != null && base < nisab ? 'Nisab non atteint : pas de zakat due sur cette période' : `2,5 % de <b class="num">${money(base)}</b>`;
+  $('zDue').innerHTML = money(pay); fitEl($('zDue'));
+  $('zSub').innerHTML = nisab != null && base < nisab ? 'Nisab non atteint : pas de zakat due sur cette période' : `2,5 % de <b class="num">${money(base)}</b> = <b class="num">${money(due)}</b>, arrondi au 500 supérieur`;
   // Courbe de l'année avec le point le plus bas
   const W = 300, H = 64, ys = pts.map(p => p.v), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const ts = pts.map(p => new Date(p.d + 'T12:00:00').getTime()), t0 = ts[0], t1 = ts[ts.length - 1] || t0 + 1;
@@ -2291,7 +2291,8 @@ function renderZakat(){
     <div class="kv"><span>Patrimoine le plus bas<small>${dLong(min.d)}</small>${zFrom.short ? `<small>Historique disponible depuis le ${dLong(zFrom.from)}</small>` : ''}</span><b class="num">${money(base)}</b></div>
     <div class="kv"><span>Nisab (85 g d'or)<small>${gg ? (gg.src === 'manual' ? 'cours saisi' : 'cours actuel') + ' : ' + money(gg.g, S.base, 2) + ' / g' : 'cours de l’or indisponible'}</small></span><b class="num">${nisab != null ? money(nisab) : '—'} ${okN}</b></div>
     <div class="kv"><span>Taux</span><b class="num">2,5 %</b></div>
-    <div class="kv tot"><span>Zakat estimée</span><b class="num">${money(due)}</b></div>`;
+    <div class="kv"><span>Zakat calculée</span><b class="num">${money(due)}</b></div>
+    <div class="kv tot"><span>Zakat à verser<small>arrondi de sécurité au 500 supérieur</small></span><b class="num">${money(pay)}</b></div>`;
   // Réglages : catégories, période, cours de l'or
   const t = totals();
   $('zCats').innerHTML = `<div class="fhead"><span>Actifs pris en compte</span></div>` + Object.keys(CATS).map(c =>
