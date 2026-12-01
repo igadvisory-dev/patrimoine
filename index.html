@@ -145,15 +145,15 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .zok{color:var(--up);background:color-mix(in srgb,var(--up) 14%,transparent)}
 .zko{color:var(--down);background:color-mix(in srgb,var(--down) 14%,transparent)}
 .zcatw{border-top:1px solid var(--line)}
-.zcat{display:flex;align-items:center;gap:12px;min-height:52px;font-size:15px;position:relative}
+.zcat{display:flex;align-items:center;gap:6px;min-height:52px;font-size:15px;position:relative}
 .zhit{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;text-align:left;color:var(--ink);font-size:15px;border-radius:8px;transition:background-color .2s}
 .zhit:active:not(:disabled){background:color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--ink) 5%,transparent)}
 .zhit .zv{color:var(--ink);font-weight:600;font-size:15px}
 .zcatw.off .zhit .zv,.zcatw.off .zl{color:var(--mute)}
 .zcatw.off .zv{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 60%,transparent)}
-.zchev{width:14px;flex:none;color:var(--mute);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.zchev{width:16px;flex:none;color:var(--mute);display:grid;place-items:center;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .zcatw.open .zchev{transform:rotate(90deg)}
-.zsw{display:flex;align-items:center;min-height:44px;cursor:pointer}
+.zsw{display:flex;align-items:center;justify-content:flex-start;min-height:52px;min-width:44px;cursor:pointer;flex:none;margin:0!important;padding:0}
 .zdrill{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1)}
 .zdrill>div{overflow:hidden;min-height:0}
 .zcatw.open .zdrill{grid-template-rows:1fr}
@@ -181,10 +181,10 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .zcat .zl{flex:1;min-width:0}
 .zcat .mute{color:var(--mute);font-size:14px}
 .zcat input{position:absolute;opacity:0;pointer-events:none}
-.zcat .tg{width:44px;height:26px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);position:relative;flex:none;transition:background-color .25s}
-.zcat .tg::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
-.zcat input:checked+.tg{background:var(--gold);border-color:transparent}
-.zcat input:checked+.tg::after{transform:translateX(18px)}
+.zcat .tg{width:36px;height:22px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);position:relative;flex:none;transition:background-color .25s,border-color .25s;box-sizing:border-box}
+.zcat .tg::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
+.zcat input:checked+.tg{background:var(--c);border-color:transparent}
+.zcat input:checked+.tg::after{transform:translateX(14px)}
 .zcat input:focus-visible+.tg{outline:2px solid var(--gold);outline-offset:2px}
 .zrow{margin-top:14px}
 .zrow .ui{flex:1}
@@ -555,7 +555,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 3.1 · 1 Dec 2026</div>
+  <div class="ver">Version 3.2 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -2473,8 +2473,8 @@ function renderZakat(){
   $('zCats').innerHTML = Object.keys(CATS).map(c => {
     const list = det.rows[c], open = zOpen.has(c) && list.length;
     return `<div class="zcatw${open ? ' open' : ''}${z.cats[c] ? '' : ' off'}"><div class="zcat">
-      <button type="button" class="zhit" data-zo="${c}" ${list.length ? '' : 'disabled'} aria-expanded="${open ? 'true' : 'false'}"><span class="sw" style="background:${CATS[c].hex}"></span><span class="zl">${CATS[c].label}</span><span class="num zv">${money(det.by[c] || 0)}</span>${list.length ? chev : '<span class="zchev"></span>'}</button>
-      <label class="zsw" aria-label="${CATS[c].label}"><input type="checkbox" data-zc="${c}" ${z.cats[c] ? 'checked' : ''}><i class="tg" aria-hidden="true"></i></label></div>
+      <label class="zsw" style="--c:${CATS[c].hex}" aria-label="${CATS[c].label}"><input type="checkbox" data-zc="${c}" ${z.cats[c] ? 'checked' : ''}><i class="tg" aria-hidden="true"></i></label>
+      <button type="button" class="zhit" data-zo="${c}" ${list.length ? '' : 'disabled'} aria-expanded="${open ? 'true' : 'false'}"><span class="zl">${CATS[c].label}</span><span class="num zv">${money(det.by[c] || 0)}</span>${list.length ? chev : '<span class="zchev"></span>'}</button></div>
       <div class="zdrill"><div class="zdin" style="--c:${CATS[c].hex}">${list.map((r, i) => zRowHtml(r, i)).join('')}</div></div></div>`;
   }).join('');
   fetchGold();
