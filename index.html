@@ -155,8 +155,12 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .zcatw.open .zchev{transform:rotate(90deg)}
 .zsw{display:flex;align-items:center;min-height:44px;cursor:pointer}
 .zdrill{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1)}
-.zdrill>div{overflow:hidden}
+.zdrill>div{overflow:hidden;min-height:0}
 .zcatw.open .zdrill{grid-template-rows:1fr}
+.zdin{margin:0 0 8px 3px;padding-left:16px;border-left:2px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.zdin>.row.sub,.zdin>.instb{border-top:1px solid var(--line)}
+.zdin>.row.sub{min-height:58px}
+.zdin .drill2-in .row.sub{min-height:52px}
 .zarow{display:flex;align-items:center;gap:10px;padding:8px 0 8px 19px;font-size:14px}
 .zarow:last-child{padding-bottom:12px}
 .zarow{gap:12px}
@@ -551,7 +555,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 3.0 · 1 Dec 2026</div>
+  <div class="ver">Version 3.1 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -2395,15 +2399,15 @@ function zDetail(min){
     x.v *= f[a.cat]; by[a.cat] += x.v;
     if (a.cat === 'crypto'){
       const k = 'c:' + (a.coinId || a.symbol || a.name);
-      const g = groups.get(k) || {cat:'crypto', a, name:a.name, sym:(a.symbol || '').toUpperCase(), q:0, p:x.p, v:0};
-      g.q += x.q; g.v += x.v; if (g.p == null) g.p = x.p; groups.set(k, g); if (g.q > 0 && g.p != null) g.p = g.v / g.q;
+      const g = groups.get(k) || {cat:'crypto', a, name:a.coinName || a.name, sym:(a.symbol || '').toUpperCase(), q:0, p:x.p, v:0, items:[], key:k};
+      g.items.push({a, x}); g.q += x.q; g.v += x.v; if (g.p == null) g.p = x.p; groups.set(k, g); if (g.q > 0 && g.p != null) g.p = g.v / g.q;
     } else if (a.cat === 'compte'){
       const k = 'm:' + x.cur;
-      const g = groups.get(k) || {cat:'compte', a, cur:x.cur, amt:0, r:x.r, v:0, n:0};
-      g.amt += x.gross; g.v += x.v; g.n++; groups.set(k, g);
+      const g = groups.get(k) || {cat:'compte', a, cur:x.cur, amt:0, r:x.r, v:0, n:0, items:[], key:k};
+      g.items.push({a, x}); g.amt += x.gross; g.v += x.v; g.n++; groups.set(k, g);
     } else rows[a.cat].push({cat:a.cat, a, name:a.name, x, v:x.v});
   }
-  for (const g of groups.values()) rows[g.cat].push(g);
+  for (const g of groups.values()){ g.items.sort((p, q) => q.x.v - p.x.v); rows[g.cat].push(g); }
   for (const c in rows) rows[c].sort((p, q) => q.v - p.v);
   return {by, rows};
 }
@@ -2411,9 +2415,25 @@ function zDetail(min){
 // vers ceux de la page Patrimoine masquée et ne s'afficheraient pas.
 let zUid = 0;
 const uniqSvg = h => { const k = 'z' + (++zUid) + '_'; return h.replace(/id="([^"]+)"/g, (m, i) => `id="${k}${i}"`).replace(/url\(#([^)]+)\)/g, (m, i) => `url(#${k}${i})`).replace(/href="#([^"]+)"/g, (m, i) => `href="#${k}${i}"`); };
+// Lignes du détail, avec les mêmes styles que la page Patrimoine : crypto → wallets, devise → comptes.
+const zOpen2 = new Set();
+const ZCHEV = '<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span>';
+function zRowHtml(r, i){
+  const L = zLine(r);
+  const head = `${uniqSvg(L.ico)}<div class="nm"><div>${esc(L.name)}</div>${L.sub ? `<small class="num">${L.sub}</small>` : ''}</div><div class="val num">${money(r.v)}</div>`;
+  if (!r.items) return `<div class="row sub" style="--i:${i}">${head}</div>`;
+  const sym = r.cat === 'crypto' ? ' ' + esc(r.sym) : '';
+  const subs = r.items.map(({a, x}, j) => {
+    const where = a.inst || (r.cat === 'crypto' ? 'Sans wallet indiqué' : 'Sans banque indiquée');
+    const sm = r.cat === 'crypto' ? `${qtyH(x.q)}${sym}` : `${esc(a.name)}${x.cur !== S.base ? ' · ' + money(x.gross, x.cur) : ''}`;
+    return `<div class="row sub" style="--i:${j}">${uniqSvg(instIcon(a.inst || '', r.cat))}<div class="nm"><div>${esc(r.cat === 'crypto' ? where : a.name)}</div><small class="num">${r.cat === 'crypto' ? sm : esc(where) + (x.cur !== S.base ? ' · ' + money(x.gross, x.cur) : '')}</small></div><div class="val num">${money(x.v)}</div></div>`;
+  }).join('');
+  const open = zOpen2.has(r.key);
+  return `<div class="instb${open ? ' open' : ''}" data-zk="${esc(r.key)}" style="--i:${i}"><button type="button" class="row instrow" aria-expanded="${open}">${head}${ZCHEV}</button><div class="drill2"><div class="drill2-in">${subs}</div></div></div>`;
+}
 function zLine(r){
   const m2 = v => money(v, S.base, v && Math.abs(v) < 10 ? 2 : 0);
-  if (r.cat === 'crypto') return {ico:icon(r.a), name:r.name, sub:r.p == null ? 'cours inconnu' : `${qtyH(r.q)} ${esc(r.sym)} × ${m2(r.p)}`};
+  if (r.cat === 'crypto') return {ico:icon(r.a), name:r.name, sub:(r.p == null ? 'cours inconnu' : `${qtyH(r.q)} ${esc(r.sym)} × ${m2(r.p)}`) + (r.items.length > 1 ? ' · ' + plural(r.items.length, 'wallet') : '')};
   if (r.cat === 'compte'){
     const name = CUR_NAME[r.cur] ? `${r.cur} · ${CUR_NAME[r.cur]}` : r.cur;
     const sub = [r.n > 1 ? plural(r.n, 'compte') : '', r.cur === S.base ? '' : `${money(r.amt, r.cur)} × ${r.r ? money(1 / r.r, S.base, 4) : '?'}`].filter(Boolean).join(' · ');
@@ -2455,10 +2475,17 @@ function renderZakat(){
     return `<div class="zcatw${open ? ' open' : ''}${z.cats[c] ? '' : ' off'}"><div class="zcat">
       <button type="button" class="zhit" data-zo="${c}" ${list.length ? '' : 'disabled'} aria-expanded="${open ? 'true' : 'false'}"><span class="sw" style="background:${CATS[c].hex}"></span><span class="zl">${CATS[c].label}</span><span class="num zv">${money(det.by[c] || 0)}</span>${list.length ? chev : '<span class="zchev"></span>'}</button>
       <label class="zsw" aria-label="${CATS[c].label}"><input type="checkbox" data-zc="${c}" ${z.cats[c] ? 'checked' : ''}><i class="tg" aria-hidden="true"></i></label></div>
-      <div class="zdrill"><div>${list.map(r => { const L = zLine(r); return `<div class="zarow">${uniqSvg(L.ico)}<div class="zan"><div>${esc(L.name)}</div>${L.sub ? `<small class="num">${L.sub}</small>` : ''}</div><span class="num">${money(r.v)}</span></div>`; }).join('')}</div></div></div>`;
+      <div class="zdrill"><div class="zdin" style="--c:${CATS[c].hex}">${list.map((r, i) => zRowHtml(r, i)).join('')}</div></div></div>`;
   }).join('');
   fetchGold();
 }
+document.addEventListener('click', e => {
+  const ir = e.target.closest('#zCats .instrow'); if (!ir || !S) return;
+  const box = ir.closest('.instb'), k = box.dataset.zk, open = !zOpen2.has(k);
+  open ? zOpen2.add(k) : zOpen2.delete(k);
+  box.classList.toggle('anim2', open); box.classList.toggle('open', open); ir.setAttribute('aria-expanded', open);
+  if (open) setTimeout(() => box.classList.remove('anim2'), 600);
+});
 document.addEventListener('click', e => {
   const o = e.target.closest('[data-zo]'); if (!o || !S) return;
   const c = o.dataset.zo, w = o.closest('.zcatw');
