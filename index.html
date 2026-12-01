@@ -152,6 +152,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .zhit .zv{color:var(--ink);font-weight:600;font-size:15px}
 .zcatw.off .zhit .zv,.zcatw.off .zl{color:var(--mute)}
 .zcatw.off .zv{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 60%,transparent)}
+.zcatw.off .ztw{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 60%,transparent)}
 .zchev{width:16px;flex:none;color:var(--mute);display:grid;place-items:center;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .zcatw.open .zchev{transform:rotate(90deg)}
 .zsw{display:flex;align-items:center;justify-content:flex-start;min-height:52px;min-width:44px;cursor:pointer;flex:none;margin:0!important;padding:0}
@@ -174,6 +175,10 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 #zCalc>:last-child{margin-bottom:14px}
 #zCalc .kv:first-child{border-top:0}
 .zcs{color:var(--ink)!important;margin-left:auto}
+.ztw{display:inline-block}
+.ztw.zbump{animation:zbump .65s cubic-bezier(.2,.8,.2,1)}
+@keyframes zbump{0%{opacity:.35;transform:translateY(4px)}45%{opacity:1}100%{transform:none}}
+.zcatw .zl,.zcatw .zv{transition:color .35s}
 .ovt .zsub{display:block;font-size:12.5px;color:var(--mute);font-weight:400;margin-top:2px}
 #zCatBox .ovrow{padding-top:6px;padding-bottom:6px}
 #zCalc .kv b{flex:none;white-space:nowrap}
@@ -592,7 +597,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 4.1 · 1 Dec 2026</div>
+  <div class="ver">Version 4.2 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -2622,40 +2627,78 @@ function zHClose(box, pre, cat){
     if (!open) zHClose(it, id + '|', null);
   });
 }
-function renderZakat(){
+// Montant animable : l'inclusion/exclusion d'une catégorie fait défiler les chiffres de l'ancienne à la nouvelle valeur.
+const ztw = (k, v, cur = S.base) => `<span class="ztw" data-tw="${k}" data-v="${v}">${money(v, cur)}</span>`;
+let zPrevPts = null, zAnimId = 0;
+function zTweenNums(old, id){
+  if (hideAmounts) return;
+  const els = [...$('vZak').querySelectorAll('[data-tw]')].filter(el => { const o = old.get(el.dataset.tw); return o != null && Math.abs(o - +el.dataset.v) >= .5; });
+  if (!els.length) return;
+  els.forEach(el => { el.classList.remove('zbump'); void el.offsetWidth; el.classList.add('zbump'); });
+  const t0 = performance.now(), D = 650, ease = t => 1 - Math.pow(1 - t, 3);
+  const step = now => {
+    if (id !== zAnimId) return;
+    const k = ease(Math.min(1, (now - t0) / D));
+    els.forEach(el => { const a = old.get(el.dataset.tw), b = +el.dataset.v; el.textContent = moneyRaw(Math.round(a + (b - a) * k)); });
+    if (el0 && el0.isConnected) fitEl($('zDue'));
+    if (k < 1) requestAnimationFrame(step); else els.forEach(el => { el.innerHTML = money(+el.dataset.v); });
+  };
+  const el0 = els.find(el => el.closest('#zDue'));
+  requestAnimationFrame(step);
+}
+function zTweenChart(from, to, id){
+  const m = new Map(from.map(p => [p.d, p.v])), t0 = performance.now(), D = 650, ease = t => 1 - Math.pow(1 - t, 3);
+  const step = now => {
+    if (id !== zAnimId) return;
+    const k = ease(Math.min(1, (now - t0) / D));
+    drawZChart(k < 1 ? to.map(p => { const a = m.has(p.d) ? m.get(p.d) : p.v; return {d:p.d, v:a + (p.v - a) * k}; }) : to);
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function renderZakat(soft = false){
   if (!S) return;
+  const id = ++zAnimId, old = new Map();
+  if (soft) $('vZak').querySelectorAll('[data-tw]').forEach(el => old.set(el.dataset.tw, +el.dataset.v));
   const z = zCfg(), pts = zSeries(), min = pts.reduce((m, p) => p.v < m.v ? p : m, pts[0]);
   const gg = goldGram(), nisab = gg ? gg.g * NISAB_G : null;
   const base = Math.max(0, min.v), due = nisab == null || base >= nisab ? base * ZRATE : 0, pay = due > 0 ? Math.ceil(due / ZSTEP) * ZSTEP : 0;
   const dLong = d => new Date(d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'long', year:'numeric'});
-  $('zDue').innerHTML = money(pay); fitEl($('zDue'));
+  $('zDue').innerHTML = ztw('due', pay); fitEl($('zDue'));
   // Courbe : toute la période, 6 mois ou 30 jours ; le point le plus bas de la période est marqué.
-  zMin = min; drawZChart(pts);
+  zMin = min; if (soft && zPrevPts) zTweenChart(zPrevPts, pts, id); else drawZChart(pts); zPrevPts = pts;
   // Détail du calcul
   const okN = nisab == null ? '' : base >= nisab ? '<span class="zok">atteint</span>' : '<span class="zko">non atteint</span>';
-  $('zCalcSum').innerHTML = money(pay); // zakat arrondie
+  $('zCalcSum').innerHTML = ztw('calcsum', pay); // zakat arrondie
   zLast = {min, base, nisab, gg, due, pay};
   const dTag0 = (() => { const x = new Date(min.d + 'T12:00:00'), m = x.toLocaleDateString(LOC, {month:'short'}).replace('.', ''); return `${x.getDate()} ${m.charAt(0).toUpperCase() + m.slice(1)} ${x.getFullYear()}`; })();
   $('zCalc').innerHTML = `
-    <div class="kv"><span>Patrimoine · ${dTag0}</span><b class="num">${money(base)}</b></div>
+    <div class="kv"><span>Patrimoine · ${dTag0}</span><b class="num">${ztw('cbase', base)}</b></div>
     <div class="kv"><span>Nisab<small>${gg ? `85 g d'or × ${money(gg.g, S.base, 2)}` : 'cours de l’or indisponible'}</small></span><b class="num znis">${okN}<span>${nisab != null ? money(nisab) : '—'}</span></b></div>
     <div class="kv"><span>Taux</span><b class="num">2,5 %</b></div>
-    <div class="kv"><span>Zakat</span><b class="num">${money(due)}</b></div>
-    <div class="kv tot"><span>Zakat arrondie</span><b class="num">${money(pay)}</b></div>`;
+    <div class="kv"><span>Zakat</span><b class="num">${ztw('cdue', due)}</b></div>
+    <div class="kv tot"><span>Zakat arrondie</span><b class="num">${ztw('cpay', pay)}</b></div>`;
   // Réglages : catégories, période, cours de l'or
   const det = zDetail(min); zLast.det = det; drawZHist();
   const dShort = new Date(min.d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short', year:'numeric'});
   const chev = '<svg class="zchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
-  $('zCatSum').innerHTML = money(base); // total des catégories retenues au jour le plus bas
+  $('zCatSum').innerHTML = ztw('catsum', base); // total des catégories retenues au jour le plus bas
   const dTag = (() => { const x = new Date(min.d + 'T12:00:00'), m = x.toLocaleDateString(LOC, {month:'short'}).replace('.', ''); return `${x.getDate()} ${m.charAt(0).toUpperCase() + m.slice(1)} ${x.getFullYear()}`; })();
   $('zCatDate').textContent = `Plus bas · ${dTag}`;
-  $('zCats').innerHTML = Object.keys(CATS).map(c => {
+  const html = Object.keys(CATS).map(c => {
     const list = det.rows[c], open = zOpen.has(c) && list.length;
     return `<div class="zcatw${open ? ' open' : ''}${z.cats[c] ? '' : ' off'}"><div class="zcat">
       <label class="zsw" style="--c:${CATS[c].hex}" aria-label="${CATS[c].label}"><input type="checkbox" data-zc="${c}" ${z.cats[c] ? 'checked' : ''}><i class="tg" aria-hidden="true"></i></label>
-      <button type="button" class="zhit" data-zo="${c}" ${list.length ? '' : 'disabled'} aria-expanded="${open ? 'true' : 'false'}"><span class="zl">${CATS[c].label}</span><span class="num zv">${money(det.by[c] || 0)}</span>${list.length ? chev : '<span class="zchev"></span>'}</button></div>
+      <button type="button" class="zhit" data-zo="${c}" ${list.length ? '' : 'disabled'} aria-expanded="${open ? 'true' : 'false'}"><span class="zl">${CATS[c].label}</span><span class="num zv">${ztw('cat:' + c, det.by[c] || 0)}</span>${list.length ? chev : '<span class="zchev"></span>'}</button></div>
       <div class="zdrill"><div class="zdin" style="--c:${CATS[c].hex}">${list.map((r, i) => zRowHtml(r, i)).join('')}</div></div></div>`;
-  }).join('');
+  });
+  const cur = [...$('zCats').children];
+  if (soft && cur.length === html.length){
+    // On garde les interrupteurs en place (leur animation continue) et on ne remplace que le reste de chaque ligne.
+    html.forEach((h, i) => { const t = document.createElement('div'); t.innerHTML = h; const n = t.firstElementChild, w = cur[i];
+      w.className = n.className; w.querySelector('.zhit').replaceWith(n.querySelector('.zhit')); w.querySelector('.zdrill').replaceWith(n.querySelector('.zdrill')); });
+  } else $('zCats').innerHTML = html.join('');
+  if (soft) zTweenNums(old, id);
   fetchGold();
 }
 document.addEventListener('click', e => {
@@ -2680,7 +2723,7 @@ function zCloseNested(box, c){
 }
 document.addEventListener('change', async e => {
   const c = e.target.closest('[data-zc]'); if (!c || !S) return;
-  zCfg().cats[c.dataset.zc] = c.checked; await save(); renderZakat();
+  zCfg().cats[c.dataset.zc] = c.checked; await save(); setTimeout(() => renderZakat(true), 120); // laisse l'interrupteur glisser
 });
 document.addEventListener('click', async e => {
   const b = e.target.closest('#zDays button[data-d]'); if (!b || !S) return;
