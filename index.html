@@ -541,7 +541,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 2.3 · 1 Dec 2026</div>
+  <div class="ver">Version 2.4 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -596,7 +596,6 @@ html,body{height:100%;overflow:hidden}
         <button class="ovrow" data-ov="zevo" aria-expanded="false"><span class="ovt">Évolution</span><svg class="spark" id="zSpark" viewBox="0 0 80 24" preserveAspectRatio="none" aria-hidden="true"></svg><span class="ovd num" id="zDelta"></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span></button>
         <div class="drill"><div class="ovin">
           <div class="fig"><svg id="zChart" aria-label="Évolution du patrimoine retenu"></svg></div>
-          <div class="ranges" id="zRng"><span class="rind" aria-hidden="true"></span><button type="button" data-zr="30">30 j</button><button type="button" data-zr="182">6 M</button><button type="button" data-zr="0">Période</button></div>
         </div></div>
       </div>
     </section>
@@ -804,7 +803,7 @@ const EN = {
   'Impossible de joindre les services de prix':'Couldn’t reach the price services', 'Prix crypto indisponibles pour le moment':'Crypto prices unavailable right now',
   'Taux de change indisponibles pour le moment':'Exchange rates unavailable right now',
   // Zakat
-  '30 j':'30D', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
+  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
   'Taux':'Rate', 'atteint':'reached', 'non atteint':'not reached', 'cours saisi':'manual price', 'cours actuel':'current price', 'cours de l’or indisponible':'gold price unavailable',
   'Actifs pris en compte':'Assets included', 'Période':'Period', 'Année hégirienne':'Hijri year', '12 mois':'12 months', 'Or / g':'Gold / g',
   'Nisab non atteint : pas de zakat due sur cette période':'Nisab not reached: no zakat due for this period', '2,5 % de':'2.5% of', '2,5 %':'2.5%',
@@ -2317,13 +2316,11 @@ function moveInd(box){
 }
 addEventListener('resize', () => { if (S && curView === 'vZak') renderZakat(); });
 function drawZChart(all){
-  let pts = all.map(p => ({d:p.d, total:p.v}));
-  if (zRange){ const from = new Date(Date.now() - zRange * 864e5).toLocaleDateString('sv-SE'), before = pts.filter(p => p.d < from).pop(); pts = pts.filter(p => p.d >= from); if (before) pts.unshift({d:from, total:before.total}); }
-  paintSpark($('zSpark'), $('zDelta'), pts, ({30:'30 j', 182:'6 M', 0:'période'})[zRange]);
+  const pts = all.map(p => ({d:p.d, total:p.v})); // toujours l'année écoulée (période de calcul)
+  paintSpark($('zSpark'), $('zDelta'), pts, '1 an');
   zState = $('zChart').clientWidth ? paintChart($('zChart'), pts, 'z') : null;
 }
 attachScrub($('zChart'), () => zState, 'z');
-$('zRng').addEventListener('click', e => { const b = e.target.closest('button[data-zr]'); if (!b) return; zRange = +b.dataset.zr; renderZakat(); });
 try { goldCache = JSON.parse(localStorage.getItem('patrimony.gold') || 'null'); } catch(e){}
 async function fetchGold(force){
   const cur = S.base, fresh = goldCache && goldCache.cur === cur && Date.now() - goldCache.t < 6 * 36e5;
@@ -2416,8 +2413,6 @@ function renderZakat(){
   $('zDue').innerHTML = money(pay); fitEl($('zDue'));
   // Courbe : toute la période, 6 mois ou 30 jours ; le point le plus bas de la période est marqué.
   zMin = min; drawZChart(pts);
-  document.querySelectorAll('#zRng button').forEach(b => b.classList.toggle('on', +b.dataset.zr === zRange));
-  requestAnimationFrame(() => moveInd($('zRng')));
   // Détail du calcul
   const okN = nisab == null ? '' : base >= nisab ? '<span class="zok">atteint</span>' : '<span class="zko">non atteint</span>';
   $('zCalc').innerHTML = `<div class="fhead"><span>Calcul</span></div>
