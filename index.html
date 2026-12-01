@@ -160,7 +160,9 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .zarow{display:flex;align-items:center;gap:10px;padding:8px 0 8px 19px;font-size:14px}
 .zarow:last-child{padding-bottom:12px}
 .zarow .ico{width:30px;height:30px;font-size:12px}
-.zarow .zan{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zarow .zan{flex:1;min-width:0}
+.zarow .zan>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zarow .zan small{display:block;color:var(--mute);font-size:12.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .zat{margin-left:auto;font-weight:400;letter-spacing:0}
 .zcat .zl{flex:1;min-width:0}
 .zcat .mute{color:var(--mute);font-size:14px}
@@ -539,7 +541,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 1.9 · 1 Dec 2026</div>
+  <div class="ver">Version 2.0 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -747,7 +749,7 @@ const EN = {
   'Mes actifs':'My assets', 'Crypto':'Crypto', 'Sociétés':'Companies', 'Société':'Company', 'Immobilier':'Real estate', 'Immo':'Property', 'Cash':'Cash', 'Compte':'Account',
   'Sans wallet indiqué':'No wallet specified', 'Sans banque indiquée':'No bank specified', 'Sans mode de détention':'No holding structure',
   'Aucun actif pour l\'instant.':'No assets yet.', 'Touche ':'Tap ', ' pour ajouter un compte, une crypto, un bien ou une société.':' to add an account, a crypto, a property or a company.',
-  'Mes cryptos':'My cryptos', 'prix inconnu':'price unknown', 'Détail par wallet':'Breakdown by wallet',
+  'Mes cryptos':'My cryptos', 'prix inconnu':'price unknown', 'cours inconnu':'price unknown', 'Détail par wallet':'Breakdown by wallet',
   // Fiche détail
   'Quantité':'Quantity', 'Cours':'Price', 'Valeur':'Value', 'Inconnu':'Unknown', 'Inconnue':'Unknown', 'Aucun':'None',
   'Valeur du bien':'Property value', 'Crédit restant dû':'Outstanding loan', 'Valeur nette du bien':'Net property value', 'Part détenue':'Ownership share',
@@ -800,8 +802,8 @@ const EN = {
   'Taux':'Rate', 'atteint':'reached', 'non atteint':'not reached', 'cours saisi':'manual price', 'cours actuel':'current price', 'cours de l’or indisponible':'gold price unavailable',
   'Actifs pris en compte':'Assets included', 'Période':'Period', 'Année hégirienne':'Hijri year', '12 mois':'12 months', 'Or / g':'Gold / g',
   'Nisab non atteint : pas de zakat due sur cette période':'Nisab not reached: no zakat due for this period', '2,5 % de':'2.5% of', '2,5 %':'2.5%',
-  'Estimation indicative, selon la méthode du patrimoine le plus bas sur l\'année. L\'immobilier d\'habitation n\'est en général pas soumis à la zakat. Pour un cas particulier, demande conseil à une personne compétente.':
-    'An indicative estimate, based on the lowest net worth over the year. Your home is generally not subject to zakat. For a specific case, ask someone qualified.',
+  'Estimation indicative, selon la méthode du patrimoine le plus bas sur l\'année. Par prudence, un actif ajouté en cours d\'année est compté sur toute la période avec sa première quantité ou valeur connue. L\'immobilier d\'habitation n\'est en général pas soumis à la zakat. Pour un cas particulier, demande conseil à une personne compétente.':
+    'An indicative estimate, based on the lowest net worth over the year. To be safe, an asset added during the year is counted over the whole period with its first known quantity or value. Your home is generally not subject to zakat. For a specific case, ask someone qualified.',
   // Devises
   'Euro':'Euro', 'Dollar américain':'US dollar', 'Livre sterling':'Pound sterling', 'Franc suisse':'Swiss franc', 'Dirham des Émirats':'UAE dirham',
   'Dollar canadien':'Canadian dollar', 'Dollar australien':'Australian dollar', 'Dollar néo-zélandais':'New Zealand dollar', 'Yen japonais':'Japanese yen', 'Yuan chinois':'Chinese yuan',
@@ -2348,33 +2350,65 @@ async function fetchGold(force){
 }
 const goldGram = () => { const z = zCfg(); if (num(z.gold) > 0) return {g:num(z.gold), src:'manual'}; if (goldCache && goldCache.cur === S.base) return {g:goldCache.g, src:'live'}; return null; };
 // Patrimoine zakatable jour par jour : reconstruction avant le premier relevé, relevés quotidiens ensuite, valeur actuelle aujourd'hui.
+/* Éléments d'un actif à une date : quantité et cours (crypto), solde et taux (cash), valeur/crédit/part (autres).
+   Avant la date d'ajout, on retient la première quantité ou valeur connue : l'actif est supposé détenu
+   toute l'année (choix prudent pour la zakat), ce qui évite qu'une catégorie tombe à 0 faute d'historique. */
+function zParts(a, d){
+  const live = d >= today();
+  if (a.cat === 'crypto'){
+    const q = a.qtyHist?.length && !live ? num(lastAtOrBefore(a.qtyHist, d)) : num(a.qty);
+    const p = live ? (num(a.price) ?? S.prices[a.coinId]?.[S.base.toLowerCase()] ?? null) : priceAt(a, d);
+    return {q:q || 0, p, v:p == null ? 0 : (q || 0) * p};
+  }
+  let v = a.value, db = a.debt, sh = a.share;
+  if (!live && a.valHist?.length){ let e = a.valHist[0]; for (const x of a.valHist){ if (x[0] <= d) e = x; else break; } [, v, db, sh] = e; }
+  const r = live ? rate(a.cur) : fxAt(a.cur, d);
+  const share = a.cat === 'compte' ? 100 : (num(sh) ?? 100), debt = a.cat === 'immo' ? (num(db) || 0) : 0, gross = num(v) || 0;
+  return {gross, debt, share, r, cur:(a.cur || S.base).toUpperCase(), v:r ? (gross - debt) * share / 100 / r : 0};
+}
+let zsCache = null;
 function zSeries(){
   const z = zCfg(), inc = c => !!z.cats[c], d0 = today();
-  const first = S.history.find(h => h.base === S.base)?.d || d0;
-  // La période commence au plus tôt quand l'historique commence (premier actif daté ou premier relevé).
-  const earliest = [first, ...S.assets.filter(a => inc(a.cat)).map(a => a.added).filter(Boolean)].sort()[0];
-  const nominal = new Date(Date.now() - z.days * 864e5).toLocaleDateString('sv-SE'), from = earliest > nominal ? earliest : nominal;
-  zFrom = {from, short: from > nominal};
-  const t = totals(), nowInc = Object.entries(t.by).reduce((s, [c, v]) => s + (inc(c) ? v : 0), 0), ratio = t.total ? nowInc / t.total : 1;
-  const bySum = by => by ? Object.values(by).reduce((s, v) => s + (+v || 0), 0) : 0;
-  // Anciens relevés sans détail par catégorie : on applique la part actuelle des catégories retenues.
-  return fullSeries().filter(p => p.d >= from).map(p => bySum(p.by) > 0 ? {d:p.d, v:Object.entries(p.by).reduce((s, [c, v]) => s + (inc(c) ? v : 0), 0), by:p.by} : {d:p.d, v:p.total * ratio, by:null});
+  const key = [JSON.stringify(z.cats), z.days, S.base, fullSeries().length, S.assets.map(a => [a.qty, a.value, a.debt, a.share, a.added].join(':')).join(','), Object.values(S.priceHist || {}).map(h => h.t).join(','), S.fxHist?.t, JSON.stringify(S.prices).length, d0].join('|');
+  if (zsCache && zsCache.key === key) return zsCache.pts;
+  const assets = S.assets.filter(a => inc(a.cat)), pts = [];
+  const T0 = new Date(Date.now() - z.days * 864e5), day = t => new Date(t).toLocaleDateString('sv-SE');
+  for (let t = T0.getTime(); day(t) < d0; t += 864e5){ const d = day(t); pts.push({d, v:assets.reduce((s, a) => s + zParts(a, d).v, 0)}); }
+  pts.push({d:d0, v:assets.reduce((s, a) => s + zParts(a, d0).v, 0)});
+  zsCache = {key, pts};
+  return pts;
 }
-// Détail au jour le plus bas : valeur de chaque actif reconstituée à cette date, puis ajustée pour que
-// chaque catégorie corresponde exactement au relevé de ce jour (les sommes restent cohérentes).
+// Détail au jour le plus bas : cryptos regroupées par crypto, cash regroupé par devise, avec quantité × cours.
 function zDetail(min){
-  const z = zCfg(), d = min.d, first = S.history.find(h => h.base === S.base)?.d || today(), isToday = d === today();
-  const rows = {crypto:[], societe:[], immo:[], compte:[]}, rec = {crypto:0, societe:0, immo:0, compte:0};
+  const d = min.d, rows = {crypto:[], societe:[], immo:[], compte:[]}, by = {crypto:0, societe:0, immo:0, compte:0};
+  const groups = new Map();
   for (const a of S.assets){
-    if ((a.added || first) > d) continue;
-    const v = isToday ? (value(a) ?? 0) : valueAt(a, d);
-    rows[a.cat].push({a, v}); rec[a.cat] += v;
+    const x = zParts(a, d); by[a.cat] += x.v;
+    if (a.cat === 'crypto'){
+      const k = 'c:' + (a.coinId || a.symbol || a.name);
+      const g = groups.get(k) || {cat:'crypto', a, name:a.name, sym:(a.symbol || '').toUpperCase(), q:0, p:x.p, v:0};
+      g.q += x.q; g.v += x.v; if (g.p == null) g.p = x.p; groups.set(k, g);
+    } else if (a.cat === 'compte'){
+      const k = 'm:' + x.cur;
+      const g = groups.get(k) || {cat:'compte', a, cur:x.cur, amt:0, r:x.r, v:0, n:0};
+      g.amt += x.gross; g.v += x.v; g.n++; groups.set(k, g);
+    } else rows[a.cat].push({cat:a.cat, a, name:a.name, x, v:x.v});
   }
-  const by = {};
-  if (min.by) for (const c in rows){ const target = +min.by[c] || 0, f = rec[c] ? target / rec[c] : 0; rows[c].forEach(r => r.v *= f); by[c] = target; }
-  else { const incRec = Object.keys(rec).reduce((s, c) => s + (z.cats[c] ? rec[c] : 0), 0), f = incRec ? min.v / incRec : 1; for (const c in rows){ rows[c].forEach(r => r.v *= f); by[c] = rec[c] * f; } }
-  for (const c in rows) rows[c].sort((x, y) => y.v - x.v);
+  for (const g of groups.values()) rows[g.cat].push(g);
+  for (const c in rows) rows[c].sort((p, q) => q.v - p.v);
   return {by, rows};
+}
+function zLine(r){
+  const m2 = v => money(v, S.base, v && Math.abs(v) < 10 ? 2 : 0);
+  if (r.cat === 'crypto') return {ico:icon(r.a), name:r.name, sub:r.p == null ? 'cours inconnu' : `${qtyH(r.q)} ${esc(r.sym)} × ${m2(r.p)}`};
+  if (r.cat === 'compte'){
+    const name = CUR_NAME[r.cur] ? `${r.cur} · ${CUR_NAME[r.cur]}` : r.cur;
+    const sub = [r.n > 1 ? plural(r.n, 'compte') : '', r.cur === S.base ? '' : `${money(r.amt, r.cur)} × ${r.r ? money(1 / r.r, S.base, 4) : '?'}`].filter(Boolean).join(' · ');
+    return {ico:`<span class="ico badge">${curBadge(r.cur) || ''}</span>`, name, sub};
+  }
+  const x = r.x, cur = x.cur;
+  if (r.cat === 'immo') return {ico:icon(r.a), name:r.name, sub:`(${money(x.gross, cur)}${x.debt ? ' − ' + money(x.debt, cur) : ''})${x.share !== 100 ? ' × ' + qty(x.share) + ' %' : ''}${cur !== S.base && x.r ? ' × ' + money(1 / x.r, S.base, 4) : ''}`};
+  return {ico:icon(r.a), name:r.name, sub:`${x.share !== 100 ? qty(x.share) + ' % de ' : ''}${money(x.gross, cur)}${cur !== S.base && x.r ? ' × ' + money(1 / x.r, S.base, 4) : ''}`};
 }
 const zOpen = new Set();
 function renderZakat(){
@@ -2392,7 +2426,7 @@ function renderZakat(){
   // Détail du calcul
   const okN = nisab == null ? '' : base >= nisab ? '<span class="zok">atteint</span>' : '<span class="zko">non atteint</span>';
   $('zCalc').innerHTML = `<div class="fhead"><span>Calcul</span></div>
-    <div class="kv"><span>Patrimoine le plus bas<small>${dLong(min.d)}</small>${zFrom.short ? `<small>Historique disponible depuis le ${dLong(zFrom.from)}</small>` : ''}</span><b class="num">${money(base)}</b></div>
+    <div class="kv"><span>Patrimoine le plus bas<small>${dLong(min.d)}</small></span><b class="num">${money(base)}</b></div>
     <div class="kv"><span>Nisab (85 g d'or)<small>${gg ? (gg.src === 'manual' ? 'cours saisi' : 'cours actuel') + ' : ' + money(gg.g, S.base, 2) + ' / g' : 'cours de l’or indisponible'}</small></span><b class="num">${nisab != null ? money(nisab) : '—'} ${okN}</b></div>
     <div class="kv"><span>Taux</span><b class="num">2,5 %</b></div>
     <div class="kv"><span>Zakat calculée</span><b class="num">${money(due)}</b></div>
@@ -2405,11 +2439,11 @@ function renderZakat(){
     return `<div class="zcatw${open ? ' open' : ''}${z.cats[c] ? '' : ' off'}"><div class="zcat">
       <button type="button" class="zhit" data-zo="${c}" ${list.length ? '' : 'disabled'} aria-expanded="${open ? 'true' : 'false'}"><span class="sw" style="background:${CATS[c].hex}"></span><span class="zl">${CATS[c].label}</span><span class="num zv">${money(det.by[c] || 0)}</span>${list.length ? chev : '<span class="zchev"></span>'}</button>
       <label class="zsw" aria-label="${CATS[c].label}"><input type="checkbox" data-zc="${c}" ${z.cats[c] ? 'checked' : ''}><i class="tg" aria-hidden="true"></i></label></div>
-      <div class="zdrill"><div>${list.map(r => `<div class="zarow">${icon(r.a)}<span class="zan">${esc(r.a.name)}</span><span class="num">${money(r.v)}</span></div>`).join('')}</div></div></div>`;
+      <div class="zdrill"><div>${list.map(r => { const L = zLine(r); return `<div class="zarow">${L.ico}<div class="zan"><div>${esc(L.name)}</div>${L.sub ? `<small class="num">${L.sub}</small>` : ''}</div><span class="num">${money(r.v)}</span></div>`; }).join('')}</div></div></div>`;
   }).join('') +
     `<div class="frow zrow"><label>Période</label><div class="seg4 gseg" id="zDays"><button type="button" data-d="354" class="${z.days === 354 ? 'on' : ''}">Année hégirienne</button><button type="button" data-d="365" class="${z.days === 365 ? 'on' : ''}">12 mois</button></div></div>
     <div class="frow zrow"><label for="zGold">Or / g</label><span class="ui"><input id="zGold" class="zg" inputmode="decimal" placeholder="${goldCache && goldCache.cur === S.base ? fmtAmount(goldCache.g.toFixed(2).replace('.', ',')) : 'Auto'}" value="${num(z.gold) > 0 ? fmtAmount(String(z.gold).replace('.', ',')) : ''}" autocomplete="off"><em>${S.base}</em></span></div>
-    <p class="hint" style="margin:12px 0 0">Estimation indicative, selon la méthode du patrimoine le plus bas sur l'année. L'immobilier d'habitation n'est en général pas soumis à la zakat. Pour un cas particulier, demande conseil à une personne compétente.</p>`;
+    <p class="hint" style="margin:12px 0 0">Estimation indicative, selon la méthode du patrimoine le plus bas sur l'année. Par prudence, un actif ajouté en cours d'année est compté sur toute la période avec sa première quantité ou valeur connue. L'immobilier d'habitation n'est en général pas soumis à la zakat. Pour un cas particulier, demande conseil à une personne compétente.</p>`;
   fetchGold();
 }
 document.addEventListener('click', e => {
