@@ -382,6 +382,7 @@ a.btn{text-align:center;text-decoration:none;box-sizing:border-box}
 .picklist button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:10px;min-height:44px;text-align:left;font-size:15px}
 .picklist button.on{background:var(--goldsoft);font-weight:600}
 .picklist button.add{color:var(--gold)}
+.pkh{font-size:12px;color:var(--mute);font-weight:500;letter-spacing:.03em;padding:8px 8px 2px}
 .cpk .picklist{left:auto;right:0;width:260px;max-height:300px}
 .cpk .pickbtn{gap:8px;padding:6px 10px 6px 7px}
 .cpk .pickbtn .pv{font-weight:600}
@@ -603,7 +604,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 4.3 · 2 Dec 2026</div>
+  <div class="ver">Version 4.4 · 2 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -707,7 +708,7 @@ html,body{height:100%;overflow:hidden}
 
     <div class="frow">
       <label id="lblInst">Banque</label>
-      <div class="picker"><button type="button" class="pickbtn" id="instBtn" aria-haspopup="listbox"></button><div class="picklist hidden" id="instList" role="listbox"></div></div>
+      <div class="picker"><button type="button" class="pickbtn" id="instBtn" aria-haspopup="listbox"></button><div class="picklist hidden" id="instList" role="listbox"><input id="fInstQ" class="pksearch" placeholder="Rechercher…" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off"><div id="instResults"></div></div></div>
     </div>
     <div class="frow hidden" id="instNewRow"><span></span><input id="fInst" placeholder="" aria-labelledby="lblInst"></div>
 
@@ -884,7 +885,7 @@ const EN = {
   'Impossible de joindre les services de prix':'Couldn’t reach the price services', 'Prix crypto indisponibles pour le moment':'Crypto prices unavailable right now',
   'Taux de change indisponibles pour le moment':'Exchange rates unavailable right now',
   // Zakat
-  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'Zakat arrondie':'Rounded zakat', 'Historique':'History', 'Enregistrer':'Save', 'Supprimer ce relevé':'Delete this record', 'Enregistre le calcul pour en garder une trace datée.':'Save the calculation to keep a dated record.', 'Relevé supprimé':'Record deleted', 'Calcul enregistré':'Calculation saved', 'Enregistré':'Saved', 'Calcul indisponible':'Calculation unavailable', 'Un relevé existe déjà aujourd’hui. Le remplacer ?':'A record already exists for today. Replace it?', 'Nisab':'Nisab', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
+  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'Zakat arrondie':'Rounded zakat', 'Historique':'History', 'Enregistrer':'Save', 'Supprimer ce relevé':'Delete this record', 'Enregistre le calcul pour en garder une trace datée.':'Save the calculation to keep a dated record.', 'Relevé supprimé':'Record deleted', 'Calcul enregistré':'Calculation saved', 'Rechercher (Ledger, Binance…)':'Search (Ledger, Binance…)', 'Rechercher (BNP, Revolut…)':'Search (Revolut, HSBC…)', 'Rechercher…':'Search…', 'Mes wallets':'My wallets', 'Mes banques':'My banks', 'Tous les wallets':'All wallets', 'Toutes les banques':'All banks', 'Autre wallet…':'Other wallet…', 'Autre banque…':'Other bank…', 'Enregistré':'Saved', 'Calcul indisponible':'Calculation unavailable', 'Un relevé existe déjà aujourd’hui. Le remplacer ?':'A record already exists for today. Replace it?', 'Nisab':'Nisab', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
   'Taux':'Rate', 'atteint':'reached', 'non atteint':'not reached', 'cours saisi':'manual price', 'cours actuel':'current price', 'cours de l’or indisponible':'gold price unavailable',
   'Actifs pris en compte':'Assets included', 'Période':'Period', 'Année hégirienne':'Hijri year', '12 mois':'12 months', 'Or / g':'Gold / g',
   'Nisab non atteint : pas de zakat due sur cette période':'Nisab not reached: no zakat due for this period', '2,5 % de':'2.5% of', '2,5 %':'2.5%',
@@ -910,6 +911,7 @@ const EN_RX = [
   [/^Supprimer « (.+) » \?$/, (m, x) => `Delete “${x}”?`],
   [/^Remplacer tes données actuelles par cette sauvegarde \((\d+) actifs\) \?$/, (m, n) => `Replace your current data with this backup (${n} assets)?`],
   [/^ajout$/, () => 'added'],
+  [/^Ajouter « (.+) »$/, (m, q) => 'Add “' + q + '”'],
   [/^Actifs pris en compte · Plus bas (.+)$/, (m, d) => 'Assets included · Lowest ' + d],
   [/^Base (.+)$/, (m, v) => 'Base ' + v], [/^nisab (.+)$/, (m, v) => 'nisab ' + v], [/^Supprimer le relevé du (.+) \?$/, (m, d) => `Delete the record of ${d}?`],
   [/^Patrimoine · (\d.+)$/, (m, d) => 'Net worth · ' + d], [/^85 g d'or × (.+)$/, (m, v) => '85 g of gold × ' + v],
@@ -1395,7 +1397,7 @@ const INST_DOMAINS = {
   bitstack:'bitstack-app.com', paymium:'paymium.com', cryptocom:'crypto.com', bybit:'bybit.com', okx:'okx.com', kucoin:'kucoin.com', bitget:'bitget.com',
   exodus:'exodus.com', trustwallet:'trustwallet.com', phantom:'phantom.app', uphold:'uphold.com', coinhouse:'coinhouse.com', gemini:'gemini.com',
   bitvavo:'bitvavo.com', meria:'meria.com', tangem:'tangem.com', bitfinex:'bitfinex.com', gateio:'gate.io', mexc:'mexc.com', etoro:'etoro.com',
-  rabby:'rabby.io', sparrow:'sparrowwallet.com', multisig:'sparrowwallet.com', safepal:'safepal.com', zengo:'zengo.com', deblock:'deblock.com', youngplatform:'youngplatform.com', swissborg:'swissborg.com', nexo:'nexo.com'
+  rabby:'rabby.io', axabanque:'axa.fr', paypal:'paypal.com', electrum:'electrum.org', bluewallet:'bluewallet.io', coldcard:'coldcard.com', bitbox:'bitbox.swiss', keystone:'keyst.one', banquepalatine:'palatine.fr', creditcooperatif:'credit-cooperatif.coop', banquetransatlantique:'banquetransatlantique.com', neuflizeobc:'neuflizeobc.fr', mafrenchbank:'mafrenchbank.fr', vybe:'vybecard.com', sparrow:'sparrowwallet.com', multisig:'sparrowwallet.com', safepal:'safepal.com', zengo:'zengo.com', deblock:'deblock.com', youngplatform:'youngplatform.com', swissborg:'swissborg.com', nexo:'nexo.com'
 };
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 function instDomain(name){
@@ -1916,26 +1918,57 @@ function smoothHeight(panel, fn){
 }
 const INST = {crypto:['Wallet / plateforme', 'Ledger, Binance, Coinbase…'], compte:['Banque', 'BNP, Boursorama, Revolut…'], immo:['Mode de détention', 'En direct, SCI…'], societe:['Mode de détention', 'En direct, holding…']};
 let instVal = '', instNew = false;
+// Listes prédéfinies : chaque nom correspond à un domaine connu, donc à un logo.
+const INST_PRESETS = {
+  compte:['BNP Paribas', 'Société Générale', 'Crédit Agricole', 'LCL', "Caisse d'Épargne", 'Banque Populaire', 'CIC', 'Crédit Mutuel', 'La Banque Postale', 'BoursoBank', 'Fortuneo',
+    'Hello bank!', 'Monabanq', 'BforBank', 'ING', 'Crédit du Nord', 'BRED', 'HSBC', 'AXA Banque', 'Banque Palatine', 'Crédit Coopératif', 'Banque Transatlantique', 'Neuflize OBC', 'Milleis',
+    'Ma French Bank', 'Revolut', 'N26', 'Qonto', 'Shine', 'Wise', 'Lydia', 'Sumeria', 'Nickel', 'PayPal', 'Vybe', 'Deblock', 'Trade Republic', 'Degiro', 'Interactive Brokers', 'Saxo', 'Yomoni', 'Linxea', 'Ramify'],
+  crypto:['Ledger', 'Trezor', 'Tangem', 'Coldcard', 'BitBox', 'Keystone', 'SafePal', 'Binance', 'Coinbase', 'Kraken', 'Bitpanda', 'Bitstack', 'Paymium', 'Coinhouse', 'Meria', 'Crypto.com', 'Bybit',
+    'OKX', 'KuCoin', 'Bitget', 'Bitvavo', 'Bitfinex', 'Gemini', 'Gate.io', 'MEXC', 'Uphold', 'SwissBorg', 'Nexo', 'Young Platform', 'Deblock', 'Revolut', 'Trade Republic', 'eToro',
+    'MetaMask', 'Trust Wallet', 'Phantom', 'Rabby', 'Exodus', 'Zengo', 'Electrum', 'Sparrow', 'BlueWallet']
+};
 function instOptions(){ return [...new Set(S.assets.filter(a => a.cat === cat && a.inst).map(a => a.inst))].sort((a, b) => a.localeCompare(b, 'fr')); }
-function renderInst(){
-  const opts = instOptions();
-  if (instVal && !opts.includes(instVal)){ instNew = true; $('fInst').value = instVal; instVal = ''; }
-  const add = {crypto:'Nouveau wallet…', compte:'Nouvelle banque…', immo:'Autre…', societe:'Autre…'}[cat];
+function renderInst(listOnly = false){
+  const opts = instOptions(), pre = INST_PRESETS[cat] || [];
+  const known = v => opts.includes(v) || pre.some(p => norm(p) === norm(v));
+  if (instVal && !known(instVal)){ instNew = true; $('fInst').value = instVal; instVal = ''; }
+  if (instVal && !opts.includes(instVal)){ const p = pre.find(p => norm(p) === norm(instVal)); if (p) instVal = p; }
+  const add = {crypto:'Autre wallet…', compte:'Autre banque…', immo:'Autre…', societe:'Autre…'}[cat];
   const ic = v => v ? instIcon(v, cat, false).replace('class="ico', 'class="ico mini') : '<span class="ico mini none">–</span>';
   const plus = '<span class="ico mini none">+</span>';
-  $('instBtn').innerHTML = (instNew ? plus + '<span class="pv">' + add + '</span>' : ic(instVal) + (instVal ? '<span class="pv">' + esc(instVal) + '</span>' : '<span class="pv" style="color:var(--mute)">Choisir…</span>')) +
+  if (!listOnly) $('instBtn').innerHTML = (instNew ? plus + '<span class="pv">' + add + '</span>' : ic(instVal) + (instVal ? '<span class="pv">' + esc(instVal) + '</span>' : '<span class="pv" style="color:var(--mute)">Choisir…</span>')) +
     '<svg class="dd" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
-  $('instList').innerHTML = opts.map(v => `<button type="button" data-v="${esc(v)}" class="${!instNew && instVal === v ? 'on' : ''}">${ic(v)}<span class="pv">${esc(v)}</span></button>`).join('') +
-    `<button type="button" data-new="1" class="add${instNew ? ' on' : ''}">${plus}<span class="pv">${add}</span></button>`;
+  const qi = $('fInstQ'); qi.classList.toggle('hidden', !pre.length);
+  qi.placeholder = {crypto:'Rechercher (Ledger, Binance…)', compte:'Rechercher (BNP, Revolut…)'}[cat] || 'Rechercher…';
+  const t = norm(qi.value.trim());
+  const item = v => `<button type="button" data-v="${esc(v)}" class="${!instNew && instVal === v ? 'on' : ''}">${ic(v)}<span class="pv">${esc(v)}</span></button>`;
+  const mine = opts.filter(v => !t || norm(v).includes(t));
+  const rest = pre.filter(p => !opts.some(v => norm(v) === norm(p)) && (!t || norm(p).includes(t))).sort((a, b) => a.localeCompare(b, 'fr'));
+  let h = '';
+  if (pre.length && mine.length) h += `<div class="pkh">${cat === 'crypto' ? 'Mes wallets' : 'Mes banques'}</div>`;
+  h += mine.map(item).join('');
+  if (rest.length) h += (mine.length ? `<div class="pkh">${cat === 'crypto' ? 'Tous les wallets' : 'Toutes les banques'}</div>` : '') + rest.map(item).join('');
+  const q = qi.value.trim();
+  if (q && !mine.concat(rest).some(v => norm(v) === t)) h += `<button type="button" data-new="1" data-q="${esc(q)}" class="add">${plus}<span class="pv">Ajouter « ${esc(q)} »</span></button>`;
+  else if (!q) h += `<button type="button" data-new="1" class="add${instNew ? ' on' : ''}">${plus}<span class="pv">${add}</span></button>`;
+  $('instResults').innerHTML = h;
   $('instNewRow').classList.toggle('hidden', !instNew);
 }
-$('instBtn').addEventListener('click', () => $('instList').classList.toggle('hidden'));
+$('instBtn').addEventListener('click', () => {
+  const l = $('instList'); document.querySelectorAll('.picklist').forEach(x => x !== l && x.classList.add('hidden'));
+  if (l.classList.toggle('hidden')) return;
+  $('fInstQ').value = ''; renderInst(true); l.scrollTop = 0; // sans retoucher le bouton (sinon le clic serait vu comme « en dehors »)
+  const on = l.querySelector('#instResults .on'); if (on) l.scrollTop = on.offsetTop - (l.clientHeight - on.offsetHeight) / 2;
+  if (!$('fInstQ').classList.contains('hidden') && !matchMedia('(pointer:coarse)').matches) $('fInstQ').focus({preventScroll:true});
+});
+$('fInstQ').addEventListener('input', () => { renderInst(true); $('instList').scrollTop = 0; });
+$('fInstQ').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('instResults').querySelector('button')?.click(); } });
 document.addEventListener('click', e => { if (!e.target.closest('.picker')) $('instList').classList.add('hidden'); });
 $('instList').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   $('instList').classList.add('hidden');
-  if (b.dataset.new){ instNew = true; instVal = ''; renderInst(); $('fInst').focus(); }
-  else { instNew = false; instVal = b.dataset.v; $('fInst').value = ''; renderInst(); }
+  if (b.dataset.new){ instNew = true; instVal = ''; $('fInst').value = b.dataset.q || ''; $('fInstQ').value = ''; renderInst(); if (!b.dataset.q) $('fInst').focus(); }
+  else { instNew = false; instVal = b.dataset.v; $('fInst').value = ''; $('fInstQ').value = ''; renderInst(); }
 });
 function setCat(c){
   cat = c;
