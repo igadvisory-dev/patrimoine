@@ -141,7 +141,8 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 #zCalc .kv span small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 #zCalc .kv.tot{font-weight:600}
 #zCalc .kv.tot b{font-size:17px}
-.zok,.zko{display:inline-block;margin-left:6px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;vertical-align:1px}
+.znis{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.zok,.zko{display:inline-block;margin-left:0;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;vertical-align:1px}
 .zok{color:var(--up);background:color-mix(in srgb,var(--up) 14%,transparent)}
 .zko{color:var(--down);background:color-mix(in srgb,var(--down) 14%,transparent)}
 .zcatw{border-top:1px solid var(--line)}
@@ -555,7 +556,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 3.4 · 1 Dec 2026</div>
+  <div class="ver">Version 3.5 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -2460,7 +2461,7 @@ function renderZakat(){
   const dTag0 = (() => { const x = new Date(min.d + 'T12:00:00'), m = x.toLocaleDateString(LOC, {month:'short'}).replace('.', ''); return `${x.getDate()} ${m.charAt(0).toUpperCase() + m.slice(1)} ${x.getFullYear()}`; })();
   $('zCalc').innerHTML = `
     <div class="kv"><span>Patrimoine · ${dTag0}</span><b class="num">${money(base)}</b></div>
-    <div class="kv"><span>Nisab<small>${gg ? `85 g d'or × ${money(gg.g, S.base, 2)}` : 'cours de l’or indisponible'}</small></span><b class="num">${nisab != null ? money(nisab) : '—'} ${okN}</b></div>
+    <div class="kv"><span>Nisab<small>${gg ? `85 g d'or × ${money(gg.g, S.base, 2)}` : 'cours de l’or indisponible'}</small></span><b class="num znis">${okN}<span>${nisab != null ? money(nisab) : '—'}</span></b></div>
     <div class="kv"><span>Taux</span><b class="num">2,5 %</b></div>
     <div class="kv"><span>Zakat</span><b class="num">${money(due)}</b></div>
     <div class="kv tot"><span>Zakat arrondie</span><b class="num">${money(pay)}</b></div>`;
