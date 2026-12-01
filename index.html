@@ -159,7 +159,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .zcatw.open .zdrill{grid-template-rows:1fr}
 .zarow{display:flex;align-items:center;gap:10px;padding:8px 0 8px 19px;font-size:14px}
 .zarow:last-child{padding-bottom:12px}
-.zarow .ico{width:30px;height:30px;font-size:12px}
+.zarow{gap:12px}
 .zarow .zan{flex:1;min-width:0}
 .zarow .zan>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .zarow .zan small{display:block;color:var(--mute);font-size:12.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -541,7 +541,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 2.0 · 1 Dec 2026</div>
+  <div class="ver">Version 2.1 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -802,8 +802,8 @@ const EN = {
   'Taux':'Rate', 'atteint':'reached', 'non atteint':'not reached', 'cours saisi':'manual price', 'cours actuel':'current price', 'cours de l’or indisponible':'gold price unavailable',
   'Actifs pris en compte':'Assets included', 'Période':'Period', 'Année hégirienne':'Hijri year', '12 mois':'12 months', 'Or / g':'Gold / g',
   'Nisab non atteint : pas de zakat due sur cette période':'Nisab not reached: no zakat due for this period', '2,5 % de':'2.5% of', '2,5 %':'2.5%',
-  'Estimation indicative, selon la méthode du patrimoine le plus bas sur l\'année. Par prudence, un actif ajouté en cours d\'année est compté sur toute la période avec sa première quantité ou valeur connue. L\'immobilier d\'habitation n\'est en général pas soumis à la zakat. Pour un cas particulier, demande conseil à une personne compétente.':
-    'An indicative estimate, based on the lowest net worth over the year. To be safe, an asset added during the year is counted over the whole period with its first known quantity or value. Your home is generally not subject to zakat. For a specific case, ask someone qualified.',
+  'Estimation indicative, selon la méthode du patrimoine le plus bas sur l\'année. L\'immobilier d\'habitation n\'est en général pas soumis à la zakat. Pour un cas particulier, demande conseil à une personne compétente.':
+    'An indicative estimate, based on the lowest net worth over the year. Your home is generally not subject to zakat. For a specific case, ask someone qualified.',
   // Devises
   'Euro':'Euro', 'Dollar américain':'US dollar', 'Livre sterling':'Pound sterling', 'Franc suisse':'Swiss franc', 'Dirham des Émirats':'UAE dirham',
   'Dollar canadien':'Canadian dollar', 'Dollar australien':'Australian dollar', 'Dollar néo-zélandais':'New Zealand dollar', 'Yen japonais':'Japanese yen', 'Yuan chinois':'Chinese yuan',
@@ -2367,28 +2367,35 @@ function zParts(a, d){
   const share = a.cat === 'compte' ? 100 : (num(sh) ?? 100), debt = a.cat === 'immo' ? (num(db) || 0) : 0, gross = num(v) || 0;
   return {gross, debt, share, r, cur:(a.cur || S.base).toUpperCase(), v:r ? (gross - debt) * share / 100 / r : 0};
 }
-let zsCache = null;
 function zSeries(){
   const z = zCfg(), inc = c => !!z.cats[c], d0 = today();
-  const key = [JSON.stringify(z.cats), z.days, S.base, fullSeries().length, S.assets.map(a => [a.qty, a.value, a.debt, a.share, a.added].join(':')).join(','), Object.values(S.priceHist || {}).map(h => h.t).join(','), S.fxHist?.t, JSON.stringify(S.prices).length, d0].join('|');
-  if (zsCache && zsCache.key === key) return zsCache.pts;
-  const assets = S.assets.filter(a => inc(a.cat)), pts = [];
-  const T0 = new Date(Date.now() - z.days * 864e5), day = t => new Date(t).toLocaleDateString('sv-SE');
-  for (let t = T0.getTime(); day(t) < d0; t += 864e5){ const d = day(t); pts.push({d, v:assets.reduce((s, a) => s + zParts(a, d).v, 0)}); }
-  pts.push({d:d0, v:assets.reduce((s, a) => s + zParts(a, d0).v, 0)});
-  zsCache = {key, pts};
-  return pts;
+  // Mêmes données que le graphique Évolution, limitées aux catégories retenues. La période commence au plus tôt
+  // quand chaque catégorie retenue existe (premier actif de la catégorie), pour qu'aucune ne compte pour 0.
+  const firstOfCat = c => S.assets.filter(a => a.cat === c).map(a => a.added || S.history.find(h => h.base === S.base)?.d || d0).sort()[0];
+  const starts = Object.keys(CATS).filter(c => inc(c) && S.assets.some(a => a.cat === c)).map(firstOfCat).filter(Boolean);
+  const nominal = new Date(Date.now() - z.days * 864e5).toLocaleDateString('sv-SE'), latest = starts.sort().pop() || nominal;
+  const from = latest > nominal ? latest : nominal;
+  zFrom = {from, short:from > nominal};
+  const t = totals(), nowInc = Object.entries(t.by).reduce((s, [c, v]) => s + (inc(c) ? v : 0), 0), ratio = t.total ? nowInc / t.total : 1;
+  const okBy = by => by && Object.values(by).some(v => +v > 0);
+  return fullSeries().filter(p => p.d >= from).map(p => okBy(p.by) ? {d:p.d, v:Object.entries(p.by).reduce((s, [c, v]) => s + (inc(c) ? v : 0), 0), by:p.by} : {d:p.d, v:p.total * ratio, by:null});
 }
 // Détail au jour le plus bas : cryptos regroupées par crypto, cash regroupé par devise, avec quantité × cours.
 function zDetail(min){
   const d = min.d, rows = {crypto:[], societe:[], immo:[], compte:[]}, by = {crypto:0, societe:0, immo:0, compte:0};
   const groups = new Map();
-  for (const a of S.assets){
-    const x = zParts(a, d); by[a.cat] += x.v;
+  const z = zCfg(), first = S.history.find(h => h.base === S.base)?.d || today(), list = S.assets.filter(a => (a.added || first) <= d || d >= today());
+  const parts = new Map(list.map(a => [a, zParts(a, d)])), rec = {crypto:0, societe:0, immo:0, compte:0};
+  for (const [a, x] of parts) rec[a.cat] += x.v;
+  // Ajuste chaque catégorie sur la valeur du graphique ce jour-là (relevé, interpolation ou reconstitution).
+  const target = c => min.by ? (+min.by[c] || 0) : rec[c] * (() => { const ir = Object.keys(rec).reduce((s, k) => s + (z.cats[k] ? rec[k] : 0), 0); return ir ? min.v / ir : 1; })();
+  const f = {}; for (const c in rec) f[c] = rec[c] ? target(c) / rec[c] : 1;
+  for (const [a, x] of parts){
+    x.v *= f[a.cat]; by[a.cat] += x.v;
     if (a.cat === 'crypto'){
       const k = 'c:' + (a.coinId || a.symbol || a.name);
       const g = groups.get(k) || {cat:'crypto', a, name:a.name, sym:(a.symbol || '').toUpperCase(), q:0, p:x.p, v:0};
-      g.q += x.q; g.v += x.v; if (g.p == null) g.p = x.p; groups.set(k, g);
+      g.q += x.q; g.v += x.v; if (g.p == null) g.p = x.p; groups.set(k, g); if (g.q > 0 && g.p != null) g.p = g.v / g.q;
     } else if (a.cat === 'compte'){
       const k = 'm:' + x.cur;
       const g = groups.get(k) || {cat:'compte', a, cur:x.cur, amt:0, r:x.r, v:0, n:0};
@@ -2399,6 +2406,10 @@ function zDetail(min){
   for (const c in rows) rows[c].sort((p, q) => q.v - p.v);
   return {by, rows};
 }
+// Les logos SVG définissent des dégradés par identifiant : on les rend uniques ici, sinon ils pointeraient
+// vers ceux de la page Patrimoine masquée et ne s'afficheraient pas.
+let zUid = 0;
+const uniqSvg = h => { const k = 'z' + (++zUid) + '_'; return h.replace(/id="([^"]+)"/g, (m, i) => `id="${k}${i}"`).replace(/url\(#([^)]+)\)/g, (m, i) => `url(#${k}${i})`).replace(/href="#([^"]+)"/g, (m, i) => `href="#${k}${i}"`); };
 function zLine(r){
   const m2 = v => money(v, S.base, v && Math.abs(v) < 10 ? 2 : 0);
   if (r.cat === 'crypto') return {ico:icon(r.a), name:r.name, sub:r.p == null ? 'cours inconnu' : `${qtyH(r.q)} ${esc(r.sym)} × ${m2(r.p)}`};
@@ -2427,7 +2438,7 @@ function renderZakat(){
   // Détail du calcul
   const okN = nisab == null ? '' : base >= nisab ? '<span class="zok">atteint</span>' : '<span class="zko">non atteint</span>';
   $('zCalc').innerHTML = `<div class="fhead"><span>Calcul</span></div>
-    <div class="kv"><span>Patrimoine le plus bas<small>${dLong(min.d)}</small></span><b class="num">${money(base)}</b></div>
+    <div class="kv"><span>Patrimoine le plus bas<small>${dLong(min.d)}</small>${zFrom.short ? `<small>Historique disponible depuis le ${dLong(zFrom.from)}</small>` : ''}</span><b class="num">${money(base)}</b></div>
     <div class="kv"><span>Nisab (85 g d'or)<small>${gg ? (gg.src === 'manual' ? 'cours saisi' : 'cours actuel') + ' : ' + money(gg.g, S.base, 2) + ' / g' : 'cours de l’or indisponible'}</small></span><b class="num">${nisab != null ? money(nisab) : '—'} ${okN}</b></div>
     <div class="kv"><span>Taux</span><b class="num">2,5 %</b></div>
     <div class="kv"><span>Zakat calculée</span><b class="num">${money(due)}</b></div>
@@ -2440,11 +2451,11 @@ function renderZakat(){
     return `<div class="zcatw${open ? ' open' : ''}${z.cats[c] ? '' : ' off'}"><div class="zcat">
       <button type="button" class="zhit" data-zo="${c}" ${list.length ? '' : 'disabled'} aria-expanded="${open ? 'true' : 'false'}"><span class="sw" style="background:${CATS[c].hex}"></span><span class="zl">${CATS[c].label}</span><span class="num zv">${money(det.by[c] || 0)}</span>${list.length ? chev : '<span class="zchev"></span>'}</button>
       <label class="zsw" aria-label="${CATS[c].label}"><input type="checkbox" data-zc="${c}" ${z.cats[c] ? 'checked' : ''}><i class="tg" aria-hidden="true"></i></label></div>
-      <div class="zdrill"><div>${list.map(r => { const L = zLine(r); return `<div class="zarow">${L.ico}<div class="zan"><div>${esc(L.name)}</div>${L.sub ? `<small class="num">${L.sub}</small>` : ''}</div><span class="num">${money(r.v)}</span></div>`; }).join('')}</div></div></div>`;
+      <div class="zdrill"><div>${list.map(r => { const L = zLine(r); return `<div class="zarow">${uniqSvg(L.ico)}<div class="zan"><div>${esc(L.name)}</div>${L.sub ? `<small class="num">${L.sub}</small>` : ''}</div><span class="num">${money(r.v)}</span></div>`; }).join('')}</div></div></div>`;
   }).join('') +
     `<div class="frow zrow"><label>Période</label><div class="seg4 gseg" id="zDays"><button type="button" data-d="354" class="${z.days === 354 ? 'on' : ''}">Année hégirienne</button><button type="button" data-d="365" class="${z.days === 365 ? 'on' : ''}">12 mois</button></div></div>
     <div class="frow zrow"><label for="zGold">Or / g</label><span class="ui"><input id="zGold" class="zg" inputmode="decimal" placeholder="${goldCache && goldCache.cur === S.base ? fmtAmount(goldCache.g.toFixed(2).replace('.', ',')) : 'Auto'}" value="${num(z.gold) > 0 ? fmtAmount(String(z.gold).replace('.', ',')) : ''}" autocomplete="off"><em>${S.base}</em></span></div>
-    <p class="hint" style="margin:12px 0 0">Estimation indicative, selon la méthode du patrimoine le plus bas sur l'année. Par prudence, un actif ajouté en cours d'année est compté sur toute la période avec sa première quantité ou valeur connue. L'immobilier d'habitation n'est en général pas soumis à la zakat. Pour un cas particulier, demande conseil à une personne compétente.</p>`;
+    <p class="hint" style="margin:12px 0 0">Estimation indicative, selon la méthode du patrimoine le plus bas sur l'année. L'immobilier d'habitation n'est en général pas soumis à la zakat. Pour un cas particulier, demande conseil à une personne compétente.</p>`;
   fetchGold();
 }
 document.addEventListener('click', e => {
