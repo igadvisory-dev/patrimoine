@@ -522,7 +522,7 @@ html,body{height:100%;overflow:hidden}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 1.7 · 1 Dec 2026</div>
+  <div class="ver">Version 1.8 · 1 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1438,15 +1438,15 @@ const firstHistDay = () => { const h = S.history.filter(x => x.base === S.base);
 let histBusy = false;
 async function fetchHistory(force){
   if (!S || histBusy || !navigator.onLine) return;
-  const first = firstHistDay();
-  const need = S.assets.filter(a => a.added && a.added < first);
+  // Cours et taux historiques pour tous les actifs, sur au moins 400 jours : la courbe est reconstituée jour par jour.
+  const need = S.assets;
   if (!need.length) return;
   histBusy = true;
   try {
     S.priceHist = S.priceHist || {};
     let changed = false;
     const bc = S.base.toLowerCase();
-    const minAdded = need.map(a => a.added).sort()[0];
+    const minAdded = [...need.map(a => a.added).filter(Boolean), new Date(Date.now() - 400 * 864e5).toLocaleDateString('sv-SE')].sort()[0];
     for (const id of [...new Set(need.filter(a => a.cat === 'crypto' && a.coinId && num(a.price) == null).map(a => a.coinId))]){
       const h = S.priceHist[id];
       if (!force && h && h.base === S.base && Date.now() - h.t < 6 * 3600e3 && (h.pts[0]?.[0] || '9') <= minAdded) continue;
@@ -1487,22 +1487,44 @@ async function fetchHistory(force){
 }
 // Série d'évolution : historique réel + reconstitution avant le premier jour d'historique,
 // avec les cours et taux de change de l'époque (les autres actifs gardent leur valeur saisie).
-function series(rng){
-  const hist = S.history.filter(h => h.base === S.base).map(h => ({d:h.d, total:h.total}));
-  const first = hist.length ? hist[0].d : today();
-  const addeds = S.assets.map(a => a.added).filter(d => d && d < first).sort();
+/* Série quotidienne du patrimoine : relevé du jour quand il existe, sinon valeur reconstituée
+   (quantités/valeurs à cette date × cours historiques). Un point par jour sur les 400 derniers jours,
+   plus espacé au-delà. Mise en cache brièvement car plusieurs graphiques la lisent. */
+let fsCache = null;
+function fullSeries(){
+  const key = [S.base, S.history.length, S.history[S.history.length - 1]?.total, S.assets.length, S.assets.map(a => [a.qty, a.value, a.debt, a.added, a.price].join(':')).join(','), Object.values(S.priceHist || {}).map(h => h.t).join(','), S.fxHist?.t, today()].join('|');
+  if (fsCache && fsCache.key === key && Date.now() - fsCache.t < 3000) return fsCache.pts;
+  const snaps = new Map(S.history.filter(h => h.base === S.base).map(h => [h.d, h]));
+  const d0 = today(), first = S.history.find(h => h.base === S.base)?.d || d0;
+  const start = [first, ...S.assets.map(a => a.added).filter(Boolean)].sort()[0];
+  const recon = d => { const by = {crypto:0, societe:0, immo:0, compte:0}; let total = 0; for (const a of S.assets){ if ((a.added || first) > d) continue; const v = valueAt(a, d); by[a.cat] += v; total += v; } return {d, total, by}; };
+  const day = t => new Date(t).toLocaleDateString('sv-SE'), T0 = new Date(start + 'T12:00:00').getTime(), Tn = new Date(d0 + 'T12:00:00').getTime();
+  const daily = Tn - 400 * 864e5, coarse = Math.max(1, Math.ceil((daily - T0) / 864e5 / 400));
+  const days = new Set(S.assets.map(a => a.added).filter(d => d && d >= start));
+  for (let t = T0; t < Tn; t += (t < daily ? coarse : 1) * 864e5) days.add(day(t));
+  // Avant le premier relevé : valeurs reconstituées. Ensuite : les relevés, et pour un jour sans relevé
+  // (app non ouverte), une interpolation entre les relevés voisins, pour ne pas mélanger deux méthodes.
   const pts = [];
-  if (addeds.length){
-    const start = new Date(addeds[0] + 'T12:00:00'), end = new Date(first + 'T12:00:00');
-    const span = Math.round((end - start) / 864e5), step = Math.max(1, Math.ceil(span / 400));
-    const days = new Set(addeds);
-    for (let i = 0; i < span; i += step) days.add(new Date(start.getTime() + i * 864e5).toLocaleDateString('sv-SE'));
-    for (const d of [...days].sort()){
-      if (d >= first) continue;
-      pts.push({d, total:S.assets.reduce((sum, a) => sum + ((a.added || first) <= d ? valueAt(a, d) : 0), 0)});
+  for (const d of [...days].sort()){ if (d < first) pts.push(recon(d)); }
+  const t = totals(), live = snaps.get(d0) && !t.total ? {d:d0, total:snaps.get(d0).total, by:snaps.get(d0).by} : {d:d0, total:t.total, by:t.by};
+  const known = [...snaps.values()].filter(h => h.d >= first && h.d < d0).map(h => ({d:h.d, total:h.total, by:h.by})).concat([live]);
+  const ms = d => new Date(d + 'T12:00:00').getTime();
+  for (let k = 0; k < known.length; k++){
+    const a = known[k], b = known[k + 1]; pts.push(a);
+    if (!b) break;
+    const ta = ms(a.d), tb = ms(b.d);
+    for (let t2 = ta + 864e5; t2 < tb - 36e5; t2 += 864e5){
+      const f = (t2 - ta) / (tb - ta), by = {};
+      for (const c of ['crypto', 'societe', 'immo', 'compte']) by[c] = (a.by?.[c] || 0) + ((b.by?.[c] || 0) - (a.by?.[c] || 0)) * f;
+      const okBy = x => x && Object.values(x).some(v => +v > 0);
+      pts.push({d:day(t2), total:a.total + (b.total - a.total) * f, by:okBy(a.by) && okBy(b.by) ? by : null});
     }
   }
-  pts.push(...hist);
+  fsCache = {key, t:Date.now(), pts};
+  return pts;
+}
+function series(rng){
+  const pts = fullSeries().map(p => ({d:p.d, total:p.total}));
   if (!rng) return pts;
   const from = rng === 'ytd' ? new Date().getFullYear() + '-01-01' : new Date(Date.now() - rng * 864e5).toLocaleDateString('sv-SE');
   const before = pts.filter(p => p.d < from).pop();
@@ -2310,26 +2332,15 @@ const goldGram = () => { const z = zCfg(); if (num(z.gold) > 0) return {g:num(z.
 // Patrimoine zakatable jour par jour : reconstruction avant le premier relevé, relevés quotidiens ensuite, valeur actuelle aujourd'hui.
 function zSeries(){
   const z = zCfg(), inc = c => !!z.cats[c], d0 = today();
-  const first = S.history.filter(h => h.base === S.base)[0]?.d || d0;
+  const first = S.history.find(h => h.base === S.base)?.d || d0;
   // La période commence au plus tôt quand l'historique commence (premier actif daté ou premier relevé).
   const earliest = [first, ...S.assets.filter(a => inc(a.cat)).map(a => a.added).filter(Boolean)].sort()[0];
   const nominal = new Date(Date.now() - z.days * 864e5).toLocaleDateString('sv-SE'), from = earliest > nominal ? earliest : nominal;
   zFrom = {from, short: from > nominal};
-  const hist = S.history.filter(h => h.base === S.base && h.d >= from && h.d < d0);
-  const pts = [];
-  if (from < first){
-    const start = new Date(from + 'T12:00:00'), end = new Date(first + 'T12:00:00'), span = Math.round((end - start) / 864e5), step = Math.max(1, Math.ceil(span / 180));
-    for (let i = 0; i < span; i += step){
-      const d = new Date(start.getTime() + i * 864e5).toLocaleDateString('sv-SE');
-      pts.push({d, v:S.assets.reduce((s, a) => s + (inc(a.cat) && (a.added || first) <= d ? valueAt(a, d) : 0), 0)});
-    }
-  }
   const t = totals(), nowInc = Object.entries(t.by).reduce((s, [c, v]) => s + (inc(c) ? v : 0), 0), ratio = t.total ? nowInc / t.total : 1;
-  // Anciens relevés sans détail par catégorie : on applique la part actuelle des catégories retenues.
   const bySum = by => by ? Object.values(by).reduce((s, v) => s + (+v || 0), 0) : 0;
-  for (const h of hist) pts.push({d:h.d, v:bySum(h.by) > 0 ? Object.entries(h.by).reduce((s, [c, v]) => s + (inc(c) ? v : 0), 0) : h.total * ratio});
-  pts.push({d:d0, v:nowInc});
-  return pts.sort((a, b) => a.d < b.d ? -1 : 1);
+  // Anciens relevés sans détail par catégorie : on applique la part actuelle des catégories retenues.
+  return fullSeries().filter(p => p.d >= from).map(p => ({d:p.d, v:bySum(p.by) > 0 ? Object.entries(p.by).reduce((s, [c, v]) => s + (inc(c) ? v : 0), 0) : p.total * ratio}));
 }
 function renderZakat(){
   if (!S) return;
