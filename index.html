@@ -718,6 +718,13 @@ input,select{border-radius:12px}
 .fkey{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .fkey small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px;line-height:1.35}
 .fkey b{font-weight:400;font-size:16px}
+.fkey>div:first-child{min-width:0}
+.fkey small.fko{color:light-dark(#8A5A00,#E3B65C)}.fkey small.fok{color:var(--up)}
+.fstep{display:flex;align-items:center;gap:4px;flex:none;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--panel2)}
+.fstep button{width:38px;height:38px;border-radius:9px;font-size:20px;line-height:1;color:var(--ink);background:var(--panel)}
+.fstep button:disabled{opacity:.35}
+.fstep button:active{transform:scale(.94)}
+.fstep span{min-width:64px;text-align:center;font-family:var(--mono);font-size:13px}
 .fnote{font-family:var(--mono);font-size:10.5px;color:var(--mute);margin:14px 4px 0;line-height:1.5}
 #finCap.neg{color:var(--down)}
 .fkind,.fper{margin-top:12px}
@@ -816,7 +823,7 @@ html.masked #finAmt:not(:focus)::placeholder{color:transparent}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 6.6 · 3 Dec 2026</div>
+  <div class="ver">Version 6.7 · 3 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -3071,6 +3078,7 @@ const FIN_CATS = {
   out:{logement:'Logement', courses:'Courses', transport:'Transport', abonnements:'Abonnements', loisirs:'Loisirs', sante:'Santé', impots:'Impôts', autre:'Autre'},
   in:{salaire:'Salaire', loyers:'Loyers perçus', aides:'Aides', autre:'Autre'}
 };
+const precMonths = () => Math.min(24, Math.max(1, Math.round(+(S.budget && S.budget.prec) || 3)));
 const budget = () => { const b = S.budget ||= {items:[]}; b.people ||= []; return b; };
 const monthly = it => (num(it.amount) || 0) / (it.per === 'y' ? 12 : 1);
 function finTotals(){
@@ -3151,10 +3159,18 @@ function renderFin(){
   $('finInSum').innerHTML = ins.length ? money(f.inc) : ''; $('finOutSum').innerHTML = outs.length ? money(f.exp) : '';
   $('finStack').innerHTML = f.exp > 0 && outs.length > 1 ? outs.map((it, i) => `<i style="flex:${monthly(it)};background:${FIN_COL[i % FIN_COL.length]}" title="${esc(it.label || '')}"></i>`).join('') : '';
   $('finStack').classList.toggle('hidden', !(f.exp > 0 && outs.length > 1));
-  const keys = [];
-  if (f.exp > 0) keys.push([tl('Cash disponible', 'Available cash'), money(cash), tl(`soit ${(cash / f.exp).toLocaleString(LOC, {maximumFractionDigits:1})} mois de dépenses · repère courant : 3 à 6 mois`, `${(cash / f.exp).toLocaleString(LOC, {maximumFractionDigits:1})} months of expenses · common guideline: 3 to 6 months`)]);
-  if (f.cap > 0) keys.push([tl('Sur un an', 'Over a year'), money(f.cap * 12), tl('si cette capacité est épargnée chaque mois', 'if this amount is saved every month')]);
-  $('finKeys').innerHTML = keys.length ? `<div class="fhead"><span>${tl('Repères', 'Benchmarks')}</span></div>` + keys.map(([a, b, c]) => `<div class="fkey"><div><div>${a}</div><small>${c}</small></div><b class="num">${b}</b></div>`).join('') : '';
+  // Objectifs : dépenses du mois, épargne de précaution (nombre de mois choisi), cash, projection sur un an.
+  const keys = [], pm = precMonths(), mo = v => v.toLocaleString(LOC, {maximumFractionDigits:1});
+  if (f.exp > 0){
+    const goal = pm * f.exp, gap = goal - cash;
+    keys.push(`<div class="fkey"><div><div>${tl('Dépenses mensuelles', 'Monthly expenses')}</div><small>${tl('communes et individuelles', 'shared and individual')}</small></div><b class="num">${money(f.exp)}</b></div>`);
+    keys.push(`<div class="fkey"><div><div>${tl('Mois de précaution', 'Emergency months')}</div><small>${tl('repère courant : 3 à 6', 'common guideline: 3 to 6')}</small></div>
+      <div class="fstep" role="group" aria-label="${tl('Mois de précaution', 'Months of expenses')}"><button type="button" data-pm="-1" aria-label="${tl('Un mois de moins', 'One month less')}" ${pm <= 1 ? 'disabled' : ''}>−</button><span class="num">${pm} ${tl('mois', pm > 1 ? 'months' : 'month')}</span><button type="button" data-pm="1" aria-label="${tl('Un mois de plus', 'One month more')}" ${pm >= 24 ? 'disabled' : ''}>+</button></div></div>`);
+    keys.push(`<div class="fkey"><div><div>${tl('Objectif de précaution', 'Emergency fund target')}</div><small class="${gap > 0 ? 'fko' : 'fok'}">${gap > 0 ? tl(`il manque ${money(gap)}`, `${money(gap)} to go`) : tl('atteint avec le cash disponible', 'reached with available cash')}</small></div><b class="num">${money(goal)}</b></div>`);
+    keys.push(`<div class="fkey"><div><div>${tl('Cash disponible', 'Available cash')}</div><small>${tl(`soit ${mo(cash / f.exp)} mois de dépenses`, `${mo(cash / f.exp)} months of expenses`)}</small></div><b class="num">${money(cash)}</b></div>`);
+  }
+  if (f.cap > 0) keys.push(`<div class="fkey"><div><div>${tl('Sur un an', 'Over a year')}</div><small>${tl('si cette capacité est épargnée chaque mois', 'if this amount is saved every month')}</small></div><b class="num">${money(f.cap * 12)}</b></div>`);
+  $('finKeys').innerHTML = keys.length ? `<div class="fhead"><span>${tl('Objectifs', 'Goals')}</span></div>` + keys.join('') : '';
   $('finKeys').classList.toggle('hidden', !keys.length);
   drawPeople();
   $('finNote').textContent = tl(`Montants mensuels en ${S.base}. Information générale, pas un conseil personnalisé.`, `Monthly amounts in ${S.base}. General information, not personal advice.`);
@@ -3289,7 +3305,9 @@ $('finDel').addEventListener('click', async () => {
   if (!finGroup.length || !(await ask(tl('Supprimer cette ligne ?', 'Delete this line?')))) return;
   budget().items = budget().items.filter(x => !finGroup.includes(x)); hideSheet('finSheet'); await save(); renderFin(); drawAlerts(); drawLife();
 });
-$('vFin').addEventListener('click', e => {
+$('vFin').addEventListener('click', async e => {
+  const pmb = e.target.closest('[data-pm]');
+  if (pmb){ budget().prec = Math.min(24, Math.max(1, precMonths() + +pmb.dataset.pm)); await save(); renderFin(); drawAlerts(); drawLife(); return; }
   if (e.target.closest('.ftr')){ openFinGroup(e.target.closest('.ftr').dataset.fg); return; }
   const pn = e.target.closest('[data-pn]'); if (pn){ finRemovePerson(pn.dataset.pn); return; }
   const fs = e.target.closest('[data-fs]');
@@ -3318,8 +3336,8 @@ function alertsList(){
   }
   if (f.exp > 0){
     const m = t.by.compte / f.exp;
-    if (m < 3 || m > 12) out.push({ico:'cash', t:tl(`Cash : ${m.toLocaleString(LOC, {maximumFractionDigits:1})} mois de dépenses`, `Cash: ${m.toLocaleString(LOC, {maximumFractionDigits:1})} months of expenses`),
-      d:tl(`${money(t.by.compte)} pour ${money(f.exp)} de dépenses par mois. Repère courant : 3 à 6 mois.`, `${money(t.by.compte)} for ${money(f.exp)} of monthly expenses. Common guideline: 3 to 6 months.`), a:'vFin', l:tl('Voir mes finances', 'See my finances')});
+    if (m < precMonths() || m > Math.max(12, precMonths() * 2)) out.push({ico:'cash', t:tl(`Cash : ${m.toLocaleString(LOC, {maximumFractionDigits:1})} mois de dépenses`, `Cash: ${m.toLocaleString(LOC, {maximumFractionDigits:1})} months of expenses`),
+      d:tl(`${money(t.by.compte)} pour ${money(f.exp)} de dépenses par mois. Ton objectif : ${precMonths()} mois.`, `${money(t.by.compte)} for ${money(f.exp)} of monthly expenses. Your goal: ${precMonths()} months.`), a:'vFin', l:tl('Voir mes finances', 'See my finances')});
   } else if (t.total > 0) out.push({ico:'cash', t:tl('Dépenses non renseignées', 'Expenses not entered'), d:tl('Renseigne-les pour savoir combien de mois ton cash couvre et ce que tu peux épargner.', 'Add them to see how many months your cash covers and what you can save.'), a:'vFin', l:tl('Renseigner', 'Add them')});
   if (hasFin && f.inc > 0 && f.cap < 0) out.push({ico:'minus', t:tl('Dépenses supérieures aux revenus', 'Spending above income'), d:tl(`Écart de ${money(-f.cap)} par mois.`, `A gap of ${money(-f.cap)} a month.`), a:'vFin', l:tl('Voir mes finances', 'See my finances')});
   const zs = (S.zakatSnaps || []).map(x => x.t).sort().pop();
@@ -3361,8 +3379,8 @@ function lifeSteps(age){
   return LIFE_STEPS.filter(s => age >= s.from && age <= (s.to ?? 200)).map(s => {
     let st = 'check', d = '';
     switch (s.k){
-      case 'prec': st = m != null && m >= 3 ? 'done' : 'check';
-        d = m != null ? tl(`Cash : ${money(cash)}, soit ${m.toLocaleString(LOC, {maximumFractionDigits:1})} mois de dépenses. Repère courant : 3 à 6 mois.`, `Cash: ${money(cash)}, i.e. ${m.toLocaleString(LOC, {maximumFractionDigits:1})} months of expenses. Common guideline: 3 to 6 months.`)
+      case 'prec': st = m != null && m >= precMonths() ? 'done' : 'check';
+        d = m != null ? tl(`Cash : ${money(cash)}, soit ${m.toLocaleString(LOC, {maximumFractionDigits:1})} mois de dépenses. Ton objectif : ${precMonths()} mois.`, `Cash: ${money(cash)}, i.e. ${m.toLocaleString(LOC, {maximumFractionDigits:1})} months of expenses. Your goal: ${precMonths()} months.`)
           : tl('Repère courant : 3 à 6 mois de dépenses. Renseigne-les dans Finances.', 'Common guideline: 3 to 6 months of expenses. Add them in Finances.'); break;
       case 'div': st = ncat >= 3 ? 'done' : 'check'; d = tl(`Patrimoine réparti sur ${ncat} catégorie${ncat > 1 ? 's' : ''}.`, `Wealth spread over ${ncat} categor${ncat > 1 ? 'ies' : 'y'}.`); break;
       case 'av': st = /assurance[\s-]?vie|\bAV\b/i.test(names) ? 'done' : 'check'; d = tl('La fiscalité s’allège après 8 ans de détention : la date d’ouverture compte.', 'Taxation eases after 8 years: the opening date matters.'); break;
