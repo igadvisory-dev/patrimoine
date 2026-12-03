@@ -1052,6 +1052,7 @@ input,select,.pickbtn{border-radius:14px}
 #finReal .frb .ftsr+.ftsr{border-top:1px solid var(--line)}
 #finReal .frb .ftsr:first-child{border-top:0}
 .freh{font-size:12px;color:var(--mute);margin:0;padding:2px 0 12px}
+.fmonths{font-size:12.5px;color:var(--mute);margin:-4px 2px 12px;line-height:1.35}
 </style>
 </head>
 <body>
@@ -1067,7 +1068,7 @@ input,select,.pickbtn{border-radius:14px}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 2.0 · 4 Dec 2026</div>
+  <div class="ver">Version 2.1 · 4 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1133,6 +1134,7 @@ input,select,.pickbtn{border-radius:14px}
     </section>
     <div class="seg4 gseg fmode" id="finMode"><button type="button" data-fm="b" class="on">Budget</button><button type="button" data-fm="r">Réel</button></div>
     <div class="fmonth hidden" id="finMonth"><button type="button" data-mo="-1" aria-label="Mois précédent"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span id="finMonthL"></span><button type="button" data-mo="1" aria-label="Mois suivant"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+    <p class="fmonths hidden" id="finMonthS"></p>
     <section class="card fcard hidden" id="finReal"></section>
     <section class="card fcard hidden" id="finPeople"></section>
     <section class="card fcard" id="finInCard">
@@ -3421,6 +3423,7 @@ function drawPeople(){
 }
 function renderFin(){
   if (!S) return;
+  syncBudgetMonth();
   const f = finTotals(), its = budget().items, cash = totals().by.compte;
   $('finCap').innerHTML = its.length ? (f.cap < 0 ? '−' : '') + money(Math.abs(f.cap)) : '—'; fitEl($('finCap'));
   $('finCap').classList.toggle('neg', f.cap < 0);
@@ -3455,6 +3458,19 @@ function renderFin(){
   $('finKeys').classList.toggle('hidden', !keys.length);
   drawPeople();
   drawReal();
+}
+// ===== Budget propre à chaque mois : budget().items contient toujours le budget du mois affiché =====
+function finCommit(){ const b = budget(); b.byMonth ||= {}; b.byMonth[b.bm || realKey()] = b.items; }
+function budgetSource(k){
+  const keys = Object.keys(budget().byMonth || {}).sort();
+  return keys.filter(x => x < k).pop() || keys.find(x => x > k) || null;
+}
+function syncBudgetMonth(){
+  const b = budget(); b.byMonth ||= {};
+  if (!b.bm){ const now = ymKey(new Date()); if (b.items.length && !Object.keys(b.byMonth).length) b.byMonth[now] = b.items; b.bm = now; }
+  const k = realKey(); if (b.bm === k) return;
+  const src = b.byMonth[k] ? null : budgetSource(k);
+  b.items = b.byMonth[k] || (src ? JSON.parse(JSON.stringify(b.byMonth[src])) : []); b.bm = k;
 }
 // ===== Suivi du réel, mois par mois (soldes initial et final, montants réels par personne) =====
 const finIsReal = () => (S.ui || {}).fmode === 'r';
@@ -3494,9 +3510,12 @@ function drawReal(){
   const on = finIsReal() && budget().people.length > 0;
   $('finMode').querySelectorAll('[data-fm]').forEach(b => b.classList.toggle('on', (b.dataset.fm === 'r') === finIsReal()));
   $('finMode').classList.toggle('hidden', !budget().people.length);
-  $('finMonth').classList.toggle('hidden', !on); $('finReal').classList.toggle('hidden', !on);
+  const hasP = budget().people.length > 0, k0 = realKey(), src = budget().byMonth?.[k0] ? null : budgetSource(k0);
+  $('finMonth').classList.toggle('hidden', !hasP); $('finMonthL').textContent = ymLabel(k0); $('finReal').classList.toggle('hidden', !on);
+  $('finMonthS').textContent = !finIsReal() && src ? tl(`Budget repris de ${ymLabel(src).toLowerCase()} : il deviendra propre à ce mois dès la première modification.`, `Budget carried over from ${ymLabel(src)}: it becomes specific to this month as soon as you change it.`) : '';
+  $('finMonthS').classList.toggle('hidden', !$('finMonthS').textContent);
   if (finIsReal()){ $('finPeople').classList.add('hidden'); $('finKeys').classList.add('hidden'); $('finInCard').classList.add('hidden'); $('finOutCard').classList.add('hidden'); }
-  if (!on){ $('finLbl').textContent = tl("Capacité d'épargne", 'Savings capacity'); $('finRateT').querySelector('small').textContent = tl('épargne', 'saved'); return; }
+  if (!on){ $('finLbl').textContent = hasP ? tl(`Capacité d'épargne · ${ymLabel(k0, {month:'long'}).toLowerCase()}`, `Savings capacity · ${ymLabel(k0, {month:'long'})}`) : tl("Capacité d'épargne", 'Savings capacity'); $('finRateT').querySelector('small').textContent = tl('épargne', 'saved'); return; }
   const k = realKey(), d = realData(k), P = d.P, tot = P.length > 1, cols = P.length + (tot ? 1 : 0);
   $('finMonthL').textContent = ymLabel(k);
   // Héros : épargne réelle du mois et écart avec le budget.
@@ -3637,7 +3656,7 @@ async function finRemovePerson(n){
   if (!(await ask(msg))) return false;
   b.people = b.people.filter(x => x !== n); b.items = b.items.filter(i => i.who !== n);
   finGroup = finGroup.filter(i => i.who !== n); delete finVals[n];
-  await save(); renderFin(); drawAlerts(); drawLife(); return true;
+  finCommit(); await save(); renderFin(); drawAlerts(); drawLife(); return true;
 }
 $('finTab').addEventListener('click', async e => {
   const rm = e.target.closest('[data-rmp]'); if (rm){ finKeep(); if (await finRemovePerson(rm.dataset.rmp)){ finTabHtml(); show('finSheet'); } return; }
@@ -3672,11 +3691,11 @@ $('finSave').addEventListener('click', async () => {
   }
   b.items = b.items.filter(x => !finGroup.includes(x) || keep.includes(x)).concat(add);
   const lb = b.labels ||= {in:[], out:[]}; if (label && !lb[finKindV].some(x => x.toLowerCase() === label.toLowerCase())) lb[finKindV].push(label);
-  hideSheet('finSheet'); await save(); renderFin(); drawAlerts(); drawLife();
+  finCommit(); hideSheet('finSheet'); await save(); renderFin(); drawAlerts(); drawLife();
 });
 $('finDel').addEventListener('click', async () => {
   if (!finGroup.length || !(await ask(tl('Supprimer cette ligne ?', 'Delete this line?')))) return;
-  budget().items = budget().items.filter(x => !finGroup.includes(x)); hideSheet('finSheet'); await save(); renderFin(); drawAlerts(); drawLife();
+  budget().items = budget().items.filter(x => !finGroup.includes(x)); finCommit(); hideSheet('finSheet'); await save(); renderFin(); drawAlerts(); drawLife();
 });
 $('vFin').addEventListener('input', e => { if (e.target.id === 'precR'){ const v = +e.target.value; budget().prec = v; precLive(v); } });
 $('vFin').addEventListener('change', async e => { if (e.target.id === 'precR'){ await save(); drawAlerts(); drawLife(); } });
@@ -3684,7 +3703,7 @@ $('vFin').addEventListener('click', async e => {
   const fm = e.target.closest('[data-fm]');
   if (fm){ S.ui = Object.assign({}, S.ui, {fmode:fm.dataset.fm}); save().catch(() => {}); renderFin(); return; }
   const mo = e.target.closest('[data-mo]');
-  if (mo){ S.ui = Object.assign({}, S.ui, {fmonth:ymShift(realKey(), +mo.dataset.mo)}); save().catch(() => {}); drawReal(); return; }
+  if (mo){ S.ui = Object.assign({}, S.ui, {fmonth:ymShift(realKey(), +mo.dataset.mo)}); renderFin(); drawAlerts(); drawLife(); save().catch(() => {}); return; }
   const frb = e.target.closest('[data-frb]');
   if (frb){ const bx = $('finReal').querySelector('.frb'), o = !bx.classList.contains('open'); bx.classList.toggle('open', o); frb.setAttribute('aria-expanded', o); S.ui = Object.assign({}, S.ui, {freal:o}); save().catch(() => {}); return; }
   const rr = e.target.closest('[data-rr]'); if (rr){ openReal(rr.dataset.rr); return; }
