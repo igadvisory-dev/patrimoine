@@ -722,6 +722,9 @@ input,select{border-radius:12px}
 #finCap.neg{color:var(--down)}
 .fkind,.fper{margin-top:12px}
 #finCats{margin-top:2px}
+.flab{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px -20px 0;padding:0 20px 2px}
+.flab::-webkit-scrollbar{display:none}
+.flab .chip{flex:none;min-height:36px;padding:6px 12px;font-size:14px}
 #finShare{margin-top:2px}
 #finShareHint{margin-top:8px;font-family:var(--mono);font-size:11.5px}
 #finNewRow{margin-top:10px}
@@ -761,7 +764,7 @@ html.masked #finAmt:not(:focus)::placeholder{color:transparent}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 5.4 · 3 Dec 2026</div>
+  <div class="ver">Version 5.5 · 3 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -961,7 +964,7 @@ html.masked #finAmt:not(:focus)::placeholder{color:transparent}
 <div class="sheet hidden" id="finSheet"><div class="fsheet">
   <header><div><h2 id="finTitle">Nouvelle dépense</h2></div><button class="iconbtn" data-close aria-label="Fermer">✕</button></header>
   <div class="seg4 gseg fkind" id="finKind"><button type="button" data-k="out" class="on">Dépense</button><button type="button" data-k="in">Revenu</button></div>
-  <label for="finLabel">Libellé</label><input id="finLabel" autocomplete="off" placeholder="Ex. Loyer">
+  <label for="finLabel">Libellé</label><input id="finLabel" autocomplete="off" placeholder="Ex. Loyer"><div class="chips flab hidden" id="finLabs"></div>
   <label for="finAmt">Montant par mois</label><input id="finAmt" class="amt" inputmode="decimal" autocomplete="off" placeholder="0">
   <div id="finShareBox"><label>Partage</label><div class="seg4 gseg" id="finShare"><button type="button" data-s="1" class="on">Commune</button><button type="button" data-s="0">Individuelle</button></div><p class="hint" id="finShareHint"></p></div>
   <div id="finWhoBox"><label>Personne concernée</label><div class="chips" id="finWho"></div>
@@ -3077,6 +3080,18 @@ function renderFin(){
 }
 let finEdit = null, finKindV = 'out', finPerV = 'm', finCatV = 'autre', finShareV = true, finWhoV = null;
 function finCatsHtml(){}
+// Libellés déjà saisis (gardés même après suppression d'une ligne), filtrés au fil de la saisie.
+function finLabels(kind){
+  const b = budget(); b.labels ||= {in:[], out:[]};
+  const seen = new Set(), out = [];
+  for (const l of [...b.items.filter(i => i.kind === kind).map(i => i.label), ...b.labels[kind]]){ const k = (l || '').trim(); if (k && !seen.has(k.toLowerCase())){ seen.add(k.toLowerCase()); out.push(k); } }
+  return out;
+}
+function finLabsHtml(){
+  const q = norm($('finLabel').value.trim()), L3 = finLabels(finKindV).filter(l => !q || (norm(l).includes(q) && norm(l) !== q)).slice(0, 12);
+  $('finLabs').innerHTML = L3.map(l => `<button type="button" class="chip" data-l="${esc(l)}">${esc(l)}</button>`).join('');
+  $('finLabs').classList.toggle('hidden', !L3.length);
+}
 function finWhoHtml(){
   const P = budget().people;
   $('finWho').innerHTML = P.map(n => `<button type="button" class="chip${n === finWhoV ? ' on' : ''}" data-w="${esc(n)}">${esc(n)}</button>`).join('') + `<button type="button" class="chip add" data-w="+">+ ${tl('Ajouter', 'Add')}</button>`;
@@ -3092,7 +3107,7 @@ function finLayout(){
   $('finShare').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.s === '1') === finShareV));
   finWhoHtml(); finShareHint();
 }
-function finSetKind(k){ finKindV = k; $('finKind').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); if (!FIN_CATS[k][finCatV]) finCatV = k === 'in' ? 'salaire' : 'autre'; finCatsHtml(); finLayout(); $('finLabel').placeholder = k === 'in' ? tl('Ex. Salaire', 'E.g. Salary') : tl('Ex. Loyer', 'E.g. Rent'); if (!finEdit) $('finTitle').textContent = k === 'in' ? 'Nouveau revenu' : 'Nouvelle dépense'; }
+function finSetKind(k){ finKindV = k; $('finKind').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); if (!FIN_CATS[k][finCatV]) finCatV = k === 'in' ? 'salaire' : 'autre'; finCatsHtml(); finLayout(); finLabsHtml(); $('finLabel').placeholder = k === 'in' ? tl('Ex. Salaire', 'E.g. Salary') : tl('Ex. Loyer', 'E.g. Rent'); if (!finEdit) $('finTitle').textContent = k === 'in' ? 'Nouveau revenu' : 'Nouvelle dépense'; }
 function finSetPer(p){ finPerV = p; }
 function openFin(id, kind = 'out'){
   const it = id ? budget().items.find(x => x.id === id) : null; finEdit = it;
@@ -3102,11 +3117,21 @@ function openFin(id, kind = 'out'){
   finSetKind(it ? it.kind : kind); finSetPer('m');
   $('finTitle').textContent = it ? (it.kind === 'in' ? 'Modifier le revenu' : 'Modifier la dépense') : (finKindV === 'in' ? 'Nouveau revenu' : 'Nouvelle dépense');
   $('finLabel').value = it ? it.label : ''; $('finAmt').value = it ? fmtAmount(String(Math.round(monthly(it) * 100) / 100)) : '';
+  finLabsHtml();
   $('finDel').classList.toggle('hidden', !it); show('finSheet');
   if (!it && !matchMedia('(pointer:coarse)').matches) setTimeout(() => $('finAmt').focus(), 300);
 }
 $('finKind').addEventListener('click', e => { const b = e.target.closest('button'); if (b) finSetKind(b.dataset.k); });
 $('finAmt').addEventListener('input', amountInput);
+$('finLabel').addEventListener('input', finLabsHtml);
+$('finLabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-l]'); if (!b) return;
+  const l = b.dataset.l; $('finLabel').value = l;
+  // reprend le partage et la personne de la dernière ligne portant ce libellé
+  const prev = [...budget().items].reverse().find(i => i.kind === finKindV && (i.label || '').toLowerCase() === l.toLowerCase());
+  if (prev && !finEdit){ if (prev.kind === 'out') finShareV = prev.shared !== false; if (prev.who) finWhoV = prev.who; finLayout(); }
+  finLabsHtml(); if (!$('finAmt').value) $('finAmt').focus();
+});
 $('finShare').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; finShareV = b.dataset.s === '1'; finLayout(); });
 $('finWho').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
@@ -3128,6 +3153,7 @@ $('finSave').addEventListener('click', async () => {
   const it = finEdit || {id:uid()};
   Object.assign(it, {kind:finKindV, per:finPerV, cat:finCatV, amount:amt, label:$('finLabel').value.trim(), shared:finKindV === 'out' ? finShareV : undefined, who:needWho ? finWhoV : undefined});
   if (!finEdit) budget().items.push(it);
+  const lb = budget().labels ||= {in:[], out:[]}; if (it.label && !lb[it.kind].some(x => x.toLowerCase() === it.label.toLowerCase())) lb[it.kind].push(it.label);
   hideSheet('finSheet'); await save(); renderFin(); drawAlerts(); drawLife();
 });
 $('finDel').addEventListener('click', async () => {
