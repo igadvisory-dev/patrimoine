@@ -1,7 +1,7 @@
 // Service worker : garde l'app disponible hors ligne.
 // Les appels aux API de prix ne sont jamais mis en cache ici.
-const CACHE = 'patrimoine-v167';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/InstrumentSans-Regular.woff', './fonts/InstrumentSans-Bold.woff', './fonts/JetBrainsMono-Regular.woff'];
+const CACHE = 'patrimoine-v168';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/InstrumentSans-Regular.woff', './fonts/InstrumentSans-Bold.woff', './fonts/JetBrainsMono-Regular.woff', './fonts/Unbounded.woff', './fonts/Manrope.woff'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

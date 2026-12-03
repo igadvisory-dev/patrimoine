@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Patrimony">
-<meta name="theme-color" content="#141619">
+<meta name="theme-color" content="#0B1233">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Patrimony</title>
@@ -851,6 +851,91 @@ html.masked #finAmt:not(:focus)::placeholder{color:transparent}
 #finKeys .ffoot.ok{background:color-mix(in srgb,var(--up) 7%,transparent)}#finKeys .ffoot.ok b{color:var(--up)}
 #finKeys .ffoot.no{background:light-dark(rgba(217,164,65,.10),rgba(227,182,92,.08))}
 #finKeys .fgoal{font-family:var(--mono);font-weight:400;font-size:12.5px}
+
+/* ================= Design 3d : « Bauhaus cobalt » =================
+   Unbounded (titres et grands chiffres) + Manrope (texte, chiffres tabulaires), hébergées avec l'app.
+   Famille de bleus cobalt, jaune vif pour le geste principal, formes à coins asymétriques. */
+@font-face{font-family:"Unbounded";src:url(fonts/Unbounded.woff) format("woff");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Manrope";src:url(fonts/Manrope.woff) format("woff");font-weight:200 800;font-display:swap}
+:root{
+  --bg:light-dark(#EEF1FA,#0B1233);
+  --panel:light-dark(#FFFFFF,#141E4A);
+  --panel2:light-dark(#E4E9F8,#1B2758);
+  --ink:light-dark(#0E1A4A,#EEF1FA);
+  --mute:light-dark(#5D6894,#8C97C2);
+  --line:light-dark(#DCE2F3,#26336A);
+  --gold:light-dark(#2543C9,#7D93F0);
+  --goldsoft:light-dark(rgba(37,67,201,.09),rgba(125,147,240,.16));
+  --onacc:light-dark(#FFFFFF,#0B1233);
+  --sun:#FFD54A;--sunsoft:light-dark(#FFF1B8,rgba(255,213,74,.16));--sunink:light-dark(#5A4500,#FFD54A);
+  --up:light-dark(#137A55,#5FD3A1);
+  --down:light-dark(#C2412D,#FF7A66);
+  --navbg:light-dark(#0E1A4A,#EEF1FA);--navoff:light-dark(#8C97C2,#5D6894);
+  --sans:"Manrope",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --disp:"Unbounded","Manrope",sans-serif;
+  --serif:var(--sans);
+  --mono:var(--sans);
+  --r-a:22px 6px 22px 6px;--r-b:6px 22px 6px 22px;
+  --lk-key:light-dark(#FFFFFF,#141E4A);--lk-keyb:light-dark(#DCE2F3,#26336A);--lk-press:light-dark(#E4E9F8,#1B2758);--lk-dot:light-dark(#B9C5F2,#3A4D9A)
+}
+body{font-variant-numeric:tabular-nums;font-weight:500}
+/* Titres et grands chiffres en Unbounded */
+#lock h1{font:800 22px var(--disp);letter-spacing:-.02em}
+header.top h1{font:800 17px var(--disp);letter-spacing:-.02em;text-transform:lowercase}
+.sheet header h2,.fsheet header h2{font:700 20px var(--disp);letter-spacing:-.02em}
+.total{font:800 clamp(34px,10.5vw,46px)/1.05 var(--disp);letter-spacing:-.045em}
+.cattotal{font:800 30px/1.1 var(--disp);letter-spacing:-.04em}
+.pmark{background:var(--gold);color:var(--onacc);border-radius:13px 13px 13px 3px;font:800 14px/1 var(--disp)}
+#lock .pmark{border-radius:28px 28px 28px 6px;font-size:26px}
+/* Étiquettes : phrase courte, pas de majuscules forcées */
+.tlabel,.card h2,.fhead,label,.fsheet .frow>label,.fsheet label,.zsh,.mh,.mh span,.fts,.ftst{font-family:var(--sans)!important;font-size:13.5px;font-weight:700;letter-spacing:0;text-transform:none!important;color:var(--mute)}
+.ver{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:12px}
+.ranges button,.seg4 button{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:13px;font-weight:700}
+.row small,.ovt .zsub,.status,.sctip,.ovd,.ftc,.ftp,.fptt,.fptp,.fptv,.allnk,.fadd,.ppl,.ppi,.ftcomp,.lage,.fnote,.lst{font-family:var(--sans)!important}
+.row .val,.ovd{font-weight:700}
+.ico{font:800 14px var(--disp)}
+/* Hausse : pastille jaune */
+.delta{font-family:var(--sans);font-size:13px;font-weight:700;background:var(--sunsoft);color:var(--sunink)!important;padding:5px 11px;border-radius:14px;margin-top:12px}
+.delta.down{background:light-dark(#FBE3DE,rgba(255,122,102,.16));color:var(--down)!important}
+/* Cartes : coins asymétriques, sans filet */
+.card{border-radius:var(--r-a);border:0;box-shadow:none}
+.card+.card{margin-top:10px}
+#alerts,#finKeys,#finPeople{border-radius:var(--r-b)}
+.btn{border-radius:16px 16px 16px 4px;font-weight:800}
+.hbtn{border-radius:14px 14px 14px 4px}
+input,select,.pickbtn{border-radius:14px}
+.sheet>div{border-radius:26px 26px 0 0}
+#toast{border-radius:16px 16px 16px 4px}
+/* Écran du code */
+.pad button{border-radius:18px 18px 18px 6px;font:700 26px var(--disp)}
+.pad button::after{border-radius:18px 18px 18px 6px}
+.dots i{border-radius:50% 50% 50% 2px}
+/* Barre du bas : pilule sombre, onglet actif clair, « + » jaune */
+#tabbar{left:16px!important;right:16px!important;max-width:528px!important;margin:0 auto!important;padding:6px!important;height:auto;background:var(--navbg)!important;border-radius:30px!important;box-shadow:0 10px 28px rgba(14,26,74,.28)!important;gap:4px!important}
+#tabbar .tabs{gap:2px}
+#tabbar .tab{height:46px;border-radius:23px;background:transparent;border:0;font:700 14px var(--sans);color:var(--navoff)!important}
+#tabbar .tab.on{background:var(--bg);color:var(--ink)!important}
+#tabAdd{width:46px;height:46px;border-radius:23px;background:var(--sun);color:#0E1A4A}
+/* Points d'attention, étapes, pastilles */
+.alico{background:var(--goldsoft);color:var(--gold);border-radius:12px 12px 12px 3px}
+.lbar i.check{background:var(--sun)}
+.lst.check,.fgoal.no{color:var(--sunink)!important;background:var(--sunsoft)!important}
+.fkey b.fmiss,.fkey small.fko{color:var(--sunink)}
+.fgoal{border-radius:12px 12px 12px 3px}
+#finKeys .ffoot.no{background:var(--sunsoft)}
+/* Tableau Budget */
+.fts,.ftsr{background:light-dark(#F4F6FD,#18235200)}
+.ftsr{background:light-dark(#F4F6FD,#172150)}
+.ftf{border-top:2px solid var(--ink);background:light-dark(#E8EDFC,#1B2758)}
+.ftf .ftc{color:var(--gold);font-weight:800}
+.ftbud,#finKeys .fptl{font-family:var(--disp)!important;font-weight:800!important;font-size:15px!important;letter-spacing:-.02em}
+#finKeys .ffoot{border-top:2px solid var(--ink)}
+.ppa,.fptn .ppa{border-radius:9px 9px 9px 3px;font-family:var(--disp)}
+.pmark{text-transform:none}
+.ftst{color:var(--ink)!important;font-size:14px!important}
+/* Curseur de précaution */
+.frz{background:var(--sunsoft)!important}
+#precR::-webkit-slider-thumb{border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -866,7 +951,7 @@ html.masked #finAmt:not(:focus)::placeholder{color:transparent}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 8.1 · 3 Dec 2026</div>
+  <div class="ver">Version 9.0 · 3 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1552,8 +1637,8 @@ function syncCatColors(){
   // Les couleurs suivent les logos : Bitcoin orange, maison cuivrée, devise de référence pour le cash.
   // Design G : nuances de marine en clair, orange signal et gris en sombre.
   const dk = document.documentElement.classList.contains('isdark');
-  Object.assign(CATS.crypto, {hex:dk ? '#FF7A2F' : '#0F2A44'}); Object.assign(CATS.societe, {hex:dk ? '#E6E6E1' : '#4A6D8F'});
-  Object.assign(CATS.immo, {hex:dk ? '#8E99A6' : '#8E99A6'}); Object.assign(CATS.compte, {hex:dk ? '#55606B' : '#C3CBD4'});
+  Object.assign(CATS.immo, {hex:dk ? '#7D93F0' : '#2543C9'}); Object.assign(CATS.crypto, {hex:dk ? '#B6C3F7' : '#6F86E6'});
+  Object.assign(CATS.compte, {hex:dk ? '#3A4D9A' : '#B9C5F2'}); Object.assign(CATS.societe, {hex:dk ? '#FFD54A' : '#0E1A4A'});
   for (const c in CATS) CATS[c].color = CATS[c].hex;
 }
 function render(){
@@ -3144,7 +3229,7 @@ function finTotals(){
   for (const it of its){ const v = monthly(it); if (it.kind === 'in') inc += v; else { exp += v; byCat[it.cat] = (byCat[it.cat] || 0) + v; } }
   return {inc, exp, ess:exp, cap:inc - exp, byCat}; // épargne de précaution : sur toutes les dépenses
 }
-const FIN_COL = ['#0F2A44', '#4A6D8F', '#8E99A6', '#C3CBD4', '#6B7078', '#2F4A66', '#A9B6C3', '#D6DCE2'];
+const FIN_COL = ['#2543C9', '#6F86E6', '#B9C5F2', '#0E1A4A', '#FFD54A', '#4A63D8', '#93A6EE', '#D3DBF8'];
 // Répartition par personne : chaque revenu a sa personne ; une dépense commune est partagée
 // au prorata des revenus, une dépense individuelle revient à une seule personne.
 const isShared = it => it.kind === 'out' && it.shared !== false;
@@ -3523,7 +3608,7 @@ const THEME = 'patrimoine.theme';
 function applyTheme(t){
   if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
   const dark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelector('meta[name=theme-color]').content = dark ? '#141619' : '#F5F4F0';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#0B1233' : '#EEF1FA';
   document.documentElement.classList.toggle('isdark', dark);
   try { if (S) render(); } catch(e){} // recolore les catégories (S n'existe pas encore au démarrage)
   $('btnTheme').setAttribute('aria-label', dark ? 'Passer en mode jour' : 'Passer en mode nuit');
