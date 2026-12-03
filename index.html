@@ -733,6 +733,10 @@ input,select{border-radius:12px}
 .fptadd{justify-content:space-between;background:var(--panel2)}
 .fptadd button{font-family:var(--mono);font-size:12px;color:var(--gold);min-height:36px}
 .fptt{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.fptx{width:36px;height:40px;flex:none;display:grid;place-items:center;color:var(--mute);margin-right:-6px;border-radius:9px}
+.fptx:active{background:var(--panel2);color:var(--down)}
+.fpti{width:116px!important}
+button.ftn{min-height:32px;cursor:pointer}
 .fpte{margin:10px 12px}
 #finTab .lbrow{padding:8px 10px;border-top:1px solid var(--line)}
 #finTabBox{margin-top:2px}
@@ -798,7 +802,7 @@ html.masked #finAmt:not(:focus)::placeholder{color:transparent}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 5.7 · 3 Dec 2026</div>
+  <div class="ver">Version 5.8 · 3 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -3101,7 +3105,7 @@ function drawPeople(){
   const perP = (g, n) => { const v = g.items.filter(it => it.who === n).reduce((a, it) => a + monthly(it), 0); return v ? v : null; };
   const sec = (t) => `<div class="fts">${t}</div>`;
   const ins = b.items.filter(i => i.kind === 'in'), com = b.items.filter(isShared).sort((a, c) => monthly(c) - monthly(a)), ind = b.items.filter(i => i.kind === 'out' && !isShared(i)).sort((a, c) => monthly(c) - monthly(a));
-  let h = `<div class="fth" style="${gt}"><span></span>${P.map(n => `<span class="ftn">${esc(n)}</span>`).join('')}${tot ? `<span class="ftn ftt">${tl('TOTAL', 'TOTAL')}</span>` : ''}</div>`;
+  let h = `<div class="fth" style="${gt}"><span></span>${P.map(n => `<button type="button" class="ftn" data-pn="${esc(n)}">${esc(n)}</button>`).join('')}${tot ? `<span class="ftn ftt">${tl('TOTAL', 'TOTAL')}</span>` : ''}</div>`;
   const byTot = (a, c) => sumG(c) - sumG(a);
   if (ins.length) h += sec(tl('Revenus', 'Income')) + finGroups(ins).sort(byTot).map(g => row(g, P.map(n => perP(g, n)), sumG(g))).join('');
   if (com.length) h += sec(tot ? tl('Communes · ', 'Shared · ') + P.map(n => Math.round(fp.share[n] * 100)).join(' / ') : tl('Communes', 'Shared')) + finGroups(com).sort(byTot).map(g => row(g, P.map(n => sumG(g) * fp.share[n]), sumG(g))).join('');
@@ -3160,7 +3164,7 @@ function finTabHtml(){
     h = P.length ? P.map(n => `<div class="fptr"><span class="fptn"><span class="ppa" aria-hidden="true">${esc(n.slice(0, 1).toUpperCase())}</span>${esc(n)}</span><span class="fptp num">${pctTxt(fp.share[n])}</span><span class="fptv num">${nAmt(a * fp.share[n])}</span></div>`).join('')
       : `<p class="hint fpte">${tl('Ajoute les revenus de chaque personne pour répartir les dépenses communes.', 'Add each person’s income to split shared expenses.')}</p>`;
   } else {
-    h = P.map(n => `<div class="fptr"><span class="fptn"><span class="ppa" aria-hidden="true">${esc(n.slice(0, 1).toUpperCase())}</span>${esc(n)}</span><input class="amt fpti" data-p="${esc(n)}" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(finVals[n] || '')}"></div>`).join('');
+    h = P.map(n => `<div class="fptr"><span class="fptn"><span class="ppa" aria-hidden="true">${esc(n.slice(0, 1).toUpperCase())}</span>${esc(n)}</span><input class="amt fpti" data-p="${esc(n)}" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(finVals[n] || '')}"><button type="button" class="fptx" data-rmp="${esc(n)}" aria-label="${tl('Supprimer', 'Delete')} ${esc(n)}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join('');
     const t = P.reduce((s2, n) => s2 + (num(finVals[n]) || 0), 0);
     h += `<div class="fptr fptadd"><button type="button" id="finAddP">+ ${tl('Ajouter une personne', 'Add a person')}</button>${P.length > 1 ? `<span class="fptt num">${tl('Total', 'Total')} ${nAmt(t)}</span>` : ''}</div>
       <div class="lbrow hidden" id="finNewRow"><input id="finNew" autocomplete="off" autocapitalize="words" placeholder="Prénom"><button class="sbtn" type="button" id="finNewOk">OK</button></div>`;
@@ -3215,7 +3219,17 @@ function finAddPerson(){
   finKeep(); if (!budget().people.includes(n)) budget().people.push(n);
   finTabHtml(); setTimeout(() => $('finTab').querySelector(`input[data-p="${CSS.escape(n)}"]`)?.focus(), 30);
 }
-$('finTab').addEventListener('click', e => {
+// Supprimer une personne : ses revenus et ses dépenses individuelles partent avec elle.
+async function finRemovePerson(n){
+  const b = budget(), cnt = b.items.filter(i => i.who === n).length;
+  const msg = cnt ? tl(`Supprimer ${n} ? ${cnt} ligne${cnt > 1 ? 's' : ''} (revenus et dépenses individuelles) ser${cnt > 1 ? 'ont' : 'a'} aussi supprimée${cnt > 1 ? 's' : ''}.`, `Delete ${n}? ${cnt} line${cnt > 1 ? 's' : ''} (income and individual expenses) will also be deleted.`) : tl(`Supprimer ${n} ?`, `Delete ${n}?`);
+  if (!(await ask(msg))) return false;
+  b.people = b.people.filter(x => x !== n); b.items = b.items.filter(i => i.who !== n);
+  finGroup = finGroup.filter(i => i.who !== n); delete finVals[n];
+  await save(); renderFin(); drawAlerts(); drawLife(); return true;
+}
+$('finTab').addEventListener('click', async e => {
+  const rm = e.target.closest('[data-rmp]'); if (rm){ finKeep(); if (await finRemovePerson(rm.dataset.rmp)){ finTabHtml(); show('finSheet'); } return; }
   if (e.target.closest('#finAddP')){ $('finNewRow').classList.remove('hidden'); $('finNew').focus(); return; }
   if (e.target.closest('#finNewOk')) finAddPerson();
 });
@@ -3255,6 +3269,7 @@ $('finDel').addEventListener('click', async () => {
 });
 $('vFin').addEventListener('click', e => {
   if (e.target.closest('.ftr')){ openFinGroup(e.target.closest('.ftr').dataset.fg); return; }
+  const pn = e.target.closest('[data-pn]'); if (pn){ finRemovePerson(pn.dataset.pn); return; }
   const r = e.target.closest('[data-fid]'); if (r){ const it = budget().items.find(x => x.id === r.dataset.fid); if (it) openFinGroup(finKey(it)); return; }
   const a = e.target.closest('[data-fadd]'); if (a) openFin(null, a.dataset.fadd);
 });
