@@ -826,7 +826,7 @@ html.masked #finAmt:not(:focus)::placeholder{color:transparent}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 7.6 · 3 Dec 2026</div>
+  <div class="ver">Version 7.7 · 3 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -3173,7 +3173,7 @@ function renderFin(){
     keys.push(`<div class="fkey"><div><div>${tl('Dépenses mensuelles', 'Monthly expenses')}</div><small>${tl('Communes et individuelles', 'Shared and individual')}</small></div><b class="num">≈ ${money(base)}</b></div>`);
     keys.push(`<div class="fkey"><div><div>${tl('Mois de précaution', 'Emergency months')}</div><small>${tl('En pratique : 3 à 6 mois', 'In practice: 3 to 6 months')}</small></div>
       <div class="fstep" role="group" aria-label="${tl('Mois de précaution', 'Months of expenses')}"><button type="button" data-pm="-1" aria-label="${tl('Un mois de moins', 'One month less')}" ${pm <= 1 ? 'disabled' : ''}>−</button><span class="num">${pm} ${tl('mois', pm > 1 ? 'months' : 'month')}</span><button type="button" data-pm="1" aria-label="${tl('Un mois de plus', 'One month more')}" ${pm >= 24 ? 'disabled' : ''}>+</button></div></div>`);
-    keys.push(`<div class="fkey"><div><div>${tl('Objectif de précaution', 'Emergency fund target')}</div><small>${tl(`${pm} mois de dépenses`, `${pm} months of expenses`)}</small></div><b class="num">${money(goal)}</b></div>`);
+    keys.push(`<div class="fkey"><div><div>${tl('Objectif de précaution', 'Emergency fund target')}</div></div><b class="num">${money(goal)}</b></div>`);
     // Cash manquant, et le temps qu'il faut pour le mettre de côté avec la capacité d'épargne du mois.
     const miss = Math.max(0, gap), capM = f.cap;
     keys.push(`<div class="fkey"><div><div>${tl('Cash manquant', 'Cash shortfall')}</div><small>${miss <= 0 ? tl('Objectif couvert', 'Target covered') : capM > 0 ? tl(`Soit ${Math.ceil(miss / capM)} mois d\u2019épargne`, `${Math.ceil(miss / capM)} months of savings`) : tl('Aucune capacité d\u2019épargne pour le combler', 'No savings capacity to cover it')}</small></div><b class="num ${miss > 0 ? 'fmiss' : ''}">${money(miss)}</b></div>`);
