@@ -722,6 +722,24 @@ input,select{border-radius:12px}
 #finCap.neg{color:var(--down)}
 .fkind,.fper{margin-top:12px}
 #finCats{margin-top:2px}
+#finPeople{padding:0;overflow:hidden}
+.fth,.ftr,.ftf{display:grid;gap:6px;align-items:center;padding:0 14px}
+.fth{padding-top:14px;padding-bottom:10px}
+.ftn{text-align:right;font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ftn.ftt{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--mute);letter-spacing:.06em}
+.fts{padding:9px 14px 4px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:light-dark(#FAF9F6,#202327);border-top:1px solid var(--line)}
+.ftr{width:100%;text-align:left;min-height:44px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.ftr:active{background:var(--panel2)}
+.ftl{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ftc{text-align:right;font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+.ftc.ftt{color:var(--mute)}
+.ftz{color:var(--mute);opacity:.6}
+.ftf{min-height:48px;border-top:1.5px solid var(--ink);background:color-mix(in srgb,var(--up) 7%,transparent)}
+.ftf .ftl{font-weight:700}
+.ftf .ftc{color:var(--up);font-weight:400;font-size:13px}
+.ftf .ftc.neg{color:var(--down)}
+.ftadd{display:flex;gap:18px;padding:4px 14px 6px;border-top:1px solid var(--line)}
+.ftadd button{font-family:var(--mono);font-size:12px;color:var(--gold);min-height:44px}
 .flab{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px -20px 0;padding:0 20px 2px}
 .flab::-webkit-scrollbar{display:none}
 .flab .chip{flex:none;min-height:36px;padding:6px 12px;font-size:14px}
@@ -764,7 +782,7 @@ html.masked #finAmt:not(:focus)::placeholder{color:transparent}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 5.5 · 3 Dec 2026</div>
+  <div class="ver">Version 5.6 · 3 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -825,19 +843,19 @@ html.masked #finAmt:not(:focus)::placeholder{color:transparent}
       <div class="fsub" id="finRate"></div>
     </section>
     <section class="card fcard hidden" id="finPeople"></section>
-    <section class="card fcard">
+    <section class="card fcard" id="finInCard">
       <div class="fhead"><span>Revenus</span><span class="num fsum" id="finInSum"></span></div>
       <div id="finIn"></div>
       <button class="fadd" type="button" data-fadd="in">+ Ajouter un revenu</button>
     </section>
-    <section class="card fcard">
+    <section class="card fcard" id="finOutCard">
       <div class="fhead"><span>Dépenses</span><span class="num fsum" id="finOutSum"></span></div>
       <div class="fstack" id="finStack" aria-hidden="true"></div>
       <div id="finOut"></div>
       <button class="fadd" type="button" data-fadd="out">+ Ajouter une dépense</button>
     </section>
     <section class="card fcard" id="finKeys"></section>
-    <p class="fnote">Montants mensuels. Information générale, pas un conseil personnalisé.</p>
+    <p class="fnote" id="finNote">Montants mensuels. Information générale, pas un conseil personnalisé.</p>
    </div>
    <div class="view hidden" id="vZak">
     <section class="hero">
@@ -3046,17 +3064,28 @@ function finRow(it){
   const tag = it.kind === 'in' ? (it.who || '') : isShared(it) ? (multi ? tl('Commune', 'Shared') : '') : (it.who || '');
   return `<button class="row frow2" type="button" data-fid="${it.id}"><span class="fico" aria-hidden="true">${esc(lab.slice(0, 1).toUpperCase())}</span><div class="nm"><div>${esc(lab)}</div>${tag ? `<small>${esc(tag)}</small>` : ''}</div><div class="val num">${money(monthly(it))}</div></button>`;
 }
+// Tableau par personne : une ligne par revenu ou dépense, une colonne par personne et le total.
+const nAmt = v => hideAmounts ? HBAR : new Intl.NumberFormat(LOC, {maximumFractionDigits:0}).format(Math.round(v));
 function drawPeople(){
-  const fp = finPeople(), box = $('finPeople'), show2 = fp.P.length >= 1 && budget().items.length > 0 && fp.rows.some(r => r.inc > 0);
-  box.classList.toggle('hidden', !show2); if (!show2){ box.innerHTML = ''; return; }
-  box.innerHTML = `<div class="fhead"><span>${tl('Par personne', 'Per person')}</span>${fp.P.length > 1 && fp.common > 0 ? `<span class="fsum">${tl('Commun', 'Shared')} ${money(fp.common)}</span>` : ''}</div>` + fp.rows.map(r => {
-    const base = Math.max(r.inc, r.com + r.ind, 1), w = x => (Math.max(0, x) / base * 100).toFixed(2);
-    return `<div class="pp">
-      <div class="pph"><span class="ppn"><span class="ppa" aria-hidden="true">${esc(r.n.slice(0, 1).toUpperCase())}</span>${esc(r.n)}</span><span class="ppc num ${r.cap < 0 ? 'neg' : ''}">${r.cap < 0 ? '−' : '+'}${money(Math.abs(r.cap))}<small>${tl('/mois', '/mo')}</small></span></div>
-      <div class="ppbar" aria-hidden="true"><i class="c" style="width:${w(r.com)}%"></i><i class="d" style="width:${w(r.ind)}%"></i><i class="e ${r.cap < 0 ? 'neg' : ''}" style="width:${w(Math.abs(r.cap))}%"></i></div>
-      <div class="ppl"><span><i class="sw c"></i>${tl('Commun', 'Shared')} ${money(r.com)} · ${pctTxt(r.sh)}</span><span><i class="sw d"></i>${tl('Perso', 'Personal')} ${money(r.ind)}</span><span><i class="sw e ${r.cap < 0 ? 'neg' : ''}"></i>${r.cap < 0 ? tl('Manque', 'Shortfall') : tl('Épargne', 'Savings')} ${money(Math.abs(r.cap))}</span></div>
-      <div class="ppi num">${tl('Revenus', 'Income')} ${money(r.inc)}</div>
-    </div>`; }).join('');
+  const b = budget(), fp = finPeople(), P = fp.P, box = $('finPeople');
+  const on = P.length >= 1 && b.items.length > 0;
+  box.classList.toggle('hidden', !on); $('finInCard').classList.toggle('hidden', on); $('finOutCard').classList.toggle('hidden', on);
+  if (!on){ box.innerHTML = ''; return; }
+  const tot = P.length > 1, cols = P.length + (tot ? 1 : 0);
+  const gt = `grid-template-columns:minmax(0,1.5fr) repeat(${cols},minmax(0,1fr))`;
+  const cell = v => `<span class="ftc num">${v == null ? '<span class="ftz">—</span>' : nAmt(v)}</span>`;
+  const row = (it, vals, t) => `<button type="button" class="ftr" style="${gt}" data-fid="${it.id}"><span class="ftl">${esc(it.label || (it.kind === 'in' ? tl('Revenu', 'Income') : tl('Dépense', 'Expense')))}</span>${vals.map(cell).join('')}${tot ? `<span class="ftc ftt num">${nAmt(t)}</span>` : ''}</button>`;
+  const sec = (t) => `<div class="fts">${t}</div>`;
+  const ins = b.items.filter(i => i.kind === 'in'), com = b.items.filter(isShared).sort((a, c) => monthly(c) - monthly(a)), ind = b.items.filter(i => i.kind === 'out' && !isShared(i)).sort((a, c) => monthly(c) - monthly(a));
+  let h = `<div class="fth" style="${gt}"><span></span>${P.map(n => `<span class="ftn">${esc(n)}</span>`).join('')}${tot ? `<span class="ftn ftt">${tl('TOTAL', 'TOTAL')}</span>` : ''}</div>`;
+  if (ins.length) h += sec(tl('Revenus', 'Income')) + ins.map(it => row(it, P.map(n => it.who === n ? monthly(it) : null), monthly(it))).join('');
+  if (com.length) h += sec(tot ? tl('Communes · ', 'Shared · ') + P.map(n => Math.round(fp.share[n] * 100)).join(' / ') : tl('Communes', 'Shared')) + com.map(it => row(it, P.map(n => monthly(it) * fp.share[n]), monthly(it))).join('');
+  if (ind.length) h += sec(tl('Individuelles', 'Individual')) + ind.map(it => row(it, P.map(n => it.who === n ? monthly(it) : null), monthly(it))).join('');
+  const caps = fp.rows.map(r => r.cap), capT = caps.reduce((a, x) => a + x, 0);
+  const capCell = v => `<span class="ftc num ${v < 0 ? 'neg' : ''}">${v < 0 ? '−' : ''}${nAmt(Math.abs(v))}</span>`;
+  h += `<div class="ftf" style="${gt}"><span class="ftl">${tl('Épargne', 'Savings')}</span>${caps.map(capCell).join('')}${tot ? capCell(capT) : ''}</div>`;
+  h += `<div class="ftadd"><button type="button" data-fadd="in">+ ${tl('Revenu', 'Income')}</button><button type="button" data-fadd="out">+ ${tl('Dépense', 'Expense')}</button></div>`;
+  box.innerHTML = h;
 }
 function renderFin(){
   if (!S) return;
@@ -3077,6 +3106,7 @@ function renderFin(){
   $('finKeys').innerHTML = keys.length ? `<div class="fhead"><span>${tl('Repères', 'Benchmarks')}</span></div>` + keys.map(([a, b, c]) => `<div class="fkey"><div><div>${a}</div><small>${c}</small></div><b class="num">${b}</b></div>`).join('') : '';
   $('finKeys').classList.toggle('hidden', !keys.length);
   drawPeople();
+  $('finNote').textContent = tl(`Montants mensuels en ${S.base}. Information générale, pas un conseil personnalisé.`, `Monthly amounts in ${S.base}. General information, not personal advice.`);
 }
 let finEdit = null, finKindV = 'out', finPerV = 'm', finCatV = 'autre', finShareV = true, finWhoV = null;
 function finCatsHtml(){}
@@ -3161,6 +3191,7 @@ $('finDel').addEventListener('click', async () => {
   budget().items = budget().items.filter(x => x !== finEdit); hideSheet('finSheet'); await save(); renderFin(); drawAlerts(); drawLife();
 });
 $('vFin').addEventListener('click', e => {
+  if (e.target.closest('.ftr')){ openFin(e.target.closest('.ftr').dataset.fid); return; }
   const r = e.target.closest('[data-fid]'); if (r){ openFin(r.dataset.fid); return; }
   const a = e.target.closest('[data-fadd]'); if (a) openFin(null, a.dataset.fadd);
 });
