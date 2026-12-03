@@ -1062,6 +1062,8 @@ input,select,.pickbtn{border-radius:14px}
 #finReal .ftr .ftc{font-weight:500}
 #finReal .frend{cursor:default}
 #finReal .frend .ftc{font-weight:700;color:var(--ink)}
+#finReal .frsav{width:100%;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;color:inherit;text-align:left;cursor:pointer;padding-left:0;padding-right:0}
+#finReal .frsav .ftc.fest{font-weight:800!important}
 </style>
 </head>
 <body>
@@ -1077,7 +1079,7 @@ input,select,.pickbtn{border-radius:14px}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 2.4 · 4 Dec 2026</div>
+  <div class="ver">Version 2.5 · 4 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -3534,11 +3536,15 @@ function realData(k, depth = 0){
     if (!itemsFor(pk).length && !Object.keys(pm).length) return null;
     prevD ||= realData(pk, depth + 1); return prevD.rows.end[n].v; };
   rows.start = Object.fromEntries(P.map(n => m.start?.[n] != null ? [n, {v:m.start[n], est:false}] : [n, {v:prevFinal(n), est:true}]));
-  const sav = Object.fromEntries(P.map(n => [n, [rows.inc[n].v, rows.com[n].v, rows.ind[n].v].includes(null) ? null : rows.inc[n].v - rows.com[n].v - rows.ind[n].v]));
-  rows.end = Object.fromEntries(P.map(n => [n, {v:rows.start[n].v != null && sav[n] != null ? rows.start[n].v + sav[n] : null, est:rows.start[n].est}]));
+  // Épargne : saisie manuelle (virements mis de côté), sinon épargne prévue au budget.
+  rows.sav = Object.fromEntries(P.map(n => m.sav?.[n] != null ? [n, {v:m.sav[n], est:false}] : [n, {v:has ? base.cap[n] : null, est:true}]));
+  const sav = Object.fromEntries(P.map(n => [n, rows.sav[n].v]));
+  // Solde final = solde initial + revenus − dépenses − épargne.
+  rows.end = Object.fromEntries(P.map(n => { const parts = [rows.start[n].v, rows.inc[n].v, rows.com[n].v, rows.ind[n].v, sav[n]];
+    return [n, {v:parts.includes(null) ? null : rows.start[n].v + rows.inc[n].v - rows.com[n].v - rows.ind[n].v - sav[n], est:rows.start[n].est}]; }));
   return {P, base, rows, lines, sav, savT:P.some(n => sav[n] == null) ? null : P.reduce((a, n) => a + sav[n], 0), capT:P.reduce((a, n) => a + base.cap[n], 0), incT:P.reduce((a, n) => a + (rows.inc[n].v || 0), 0)};
 }
-const REAL_ROWS = {start:['Solde initial', 'Opening balance'], inc:['Revenus', 'Income'], com:['Dépenses communes', 'Shared expenses'], ind:['Dépenses individuelles', 'Individual expenses'], end:['Solde final', 'Closing balance']};
+const REAL_ROWS = {sav:['Épargne', 'Savings'], start:['Solde initial', 'Opening balance'], inc:['Revenus', 'Income'], com:['Dépenses communes', 'Shared expenses'], ind:['Dépenses individuelles', 'Individual expenses'], end:['Solde final', 'Closing balance']};
 function drawReal(){
   const on = finIsReal() && budget().people.length > 0;
   $('finMode').querySelectorAll('[data-fm]').forEach(b => b.classList.toggle('on', (b.dataset.fm === 'r') === finIsReal()));
@@ -3572,9 +3578,11 @@ function drawReal(){
     return `<div class="ovb ftb${o ? ' open' : ''}"><button type="button" class="ftsr" style="${gt}" data-rs="${r}" aria-expanded="${o}"><span class="ftl ftst">${CH}<span class="ftsn">${tl(...REAL_ROWS[r])}</span></span>${P.map(n => cell(d.rows[r][n])).join('')}${tot ? cell(sumC(r)) : ''}</button><div class="drill"><div class="ovin">${ls.map(lrow).join('') || `<p class="freh" style="padding:8px 0">${tl('Aucune ligne au budget.', 'No budget line.')}</p>`}</div></div></div>`; };
   h += `<div class="ovb fbb frb${ro ? ' open' : ''}"><div class="drill"><div class="ovin">${row('start')}${REAL_SECS.map(sec).join('')}</div></div></div>`;
   const capCell = (v, inc) => v == null ? '<span class="ftc num"><span class="ftz">—</span></span>' : `<span class="ftc num ${capCls(v, inc)}">${v < 0 ? '−' : ''}${nAmt(Math.abs(v))}</span>`;
-  h += `<div class="ftf" style="${gt}"><span class="ftl">${tl('Épargne', 'Savings')}</span>${P.map(n => capCell(d.sav[n], d.rows.inc[n].v)).join('')}${tot ? capCell(d.savT, d.incT) : ''}</div>`;
+  const savEst = P.every(n => d.rows.sav[n].est);
+  const savCell = (c, inc) => c.v == null ? '<span class="ftc num"><span class="ftz">—</span></span>' : c.est ? `<span class="ftc num fest">${c.v < 0 ? '−' : ''}${nAmt(Math.abs(c.v))}</span>` : capCell(c.v, inc);
+  h += `<button type="button" class="ftf frsav" style="${gt}" data-rr="sav"><span class="ftl">${tl('Épargne', 'Savings')}</span>${P.map(n => savCell(d.rows.sav[n], d.rows.inc[n].v)).join('')}${tot ? savCell({v:d.savT, est:savEst}, d.incT) : ''}</button>`;
   h += row('end').replace('<button type="button"', '<div').replace(/ data-rr="end"/, '').replace('</button>', '</div>').replace('ftsr frr', 'ftsr frr frend');
-  h += `<p class="freh">${tl('En gris : montants prévus, pas encore saisis. Touche une ligne pour la renseigner, ou + pour en ajouter une. Le solde final se calcule tout seul.', 'Grey: planned amounts not entered yet. Tap a row to fill it in, or + to add one. The closing balance is computed.')}</p>`;
+  h += `<p class="freh">${tl('En gris : montants prévus, pas encore saisis. Touche une ligne pour la renseigner, ou + pour en ajouter une. Le solde final se calcule tout seul : solde initial + revenus − dépenses − épargne.', 'Grey: planned amounts not entered yet. Tap a row to fill it in, or + to add one. Closing balance = opening + income − expenses − savings.')}</p>`;
   $('finReal').innerHTML = h;
 }
 let realRow = null;
@@ -3586,6 +3594,7 @@ function openReal(r){
   $('realTitle').textContent = `${isL ? line.label : tl(...REAL_ROWS[r])} · ${ymLabel(k).toLowerCase()}`;
   $('realSub').textContent = r === 'start' ? tl(`Solde de tes comptes au 1er ${ymLabel(k, {month:'long'}).toLowerCase()}.`, 'Account balance on the first day of the month.')
     : r === 'end' ? tl(`Solde de tes comptes au ${ymLast(k)} ${ymLabel(k, {month:'long'}).toLowerCase()}. L’épargne réelle en découle.`, 'Account balance on the last day of the month. Actual savings follow from it.')
+    : r === 'sav' ? tl('Montant réellement mis de côté ce mois-ci. Prérempli avec l’épargne prévue au budget.', 'Amount actually set aside this month. Prefilled with the budgeted savings.')
     : tl('Prérempli avec le budget : corrige seulement ce qui a changé.', 'Prefilled with the budget: only fix what changed.');
   $('realTab').innerHTML = d.P.map(n => { const c = cells[n], o = own[n];
     return `<div class="fptr"><span class="fptn"><span class="ppa" aria-hidden="true">${esc(n.slice(0, 1).toUpperCase())}</span>${esc(n)}</span><input class="amt fpti" data-rp="${esc(n)}" inputmode="decimal" autocomplete="off" placeholder="${c.v == null ? '0' : esc(fmtAmount(String(Math.round(c.v))))}" value="${o != null ? esc(fmtAmount(String(o))) : ''}"></div>`; }).join('');
