@@ -993,6 +993,24 @@ input,select,.pickbtn{border-radius:14px}
 #finKeys .fptg{min-height:52px}
 #finKeys .fkey{min-height:52px;padding:10px 0}
 .ftf{min-height:56px}
+#pad [data-k="del"]{transition:opacity .18s ease,transform .18s ease}
+#pad [data-k="del"].gone{opacity:0;transform:scale(.85);pointer-events:none}
+/* ===== Harmonisation typographique entre les pages (v1.2) =====
+   Étiquette grise 13.5/600 · titre de ligne 16/400 · valeur 15/700 · sous-texte 13/500
+   ligne secondaire : libellé 15/500 gris, valeur 14/500 · total mis en avant : 16/700 et 15/800 · pastilles 12/700 */
+.tlabel,.mh,.mh span,.fhead>span,.ftbud,.ftn{font-size:13.5px!important;font-weight:600!important;color:var(--mute)!important;letter-spacing:0!important;text-transform:none!important}
+.ovt,.row .nm>div,.legend .lg>span:not(.am):not(.pc),.zl,.lhead .ltx>b,.ftst,#finKeys .fptl,#finKeys .fkey>div:first-child>div:first-child,#finKeys .fph>div>div:first-child{font-family:var(--sans)!important;font-size:16px!important;font-weight:400!important;color:var(--ink)}
+.row .val,.ftsr .ftc,#finKeys .fkey b,#finKeys .fph>b,.legend .pc,.zcat .ztw,.ztw.zv{font-family:var(--sans)!important;font-size:15px!important;font-weight:700!important}
+.row small,.lhead .ltx>span,#lifeSub,#finKeys .fkey small,#zCalc .kv span small,.zsdrill .kv span small,#zCatDate,#lifeAge,.fsub{font-size:13px!important;font-weight:500!important;color:var(--mute)}
+.ftr .ftl,.zfoo{font-size:15px!important;font-weight:500!important;color:var(--mute)!important}
+.ftr .ftc,.legend .am,.zfoo2{font-size:14px!important;font-weight:500!important}
+.ftf .ftl,#finKeys .ffoot>div:first-child>div:first-child,#zCalc .kv.tot>span,.zsdrill .kv.tot>span{font-size:16px!important;font-weight:700!important;color:var(--ink)!important}
+.ftf .ftc,#finKeys .ffoot b,#zCalc .kv.tot b,.zsdrill .kv.tot b{font-size:15px!important;font-weight:800!important}
+.delta,#evoDelta,#zDelta,#precBadge,.fgoal,.lst{font-size:12px!important;font-weight:700!important}
+.ftp{font-size:11.5px!important;font-weight:500!important}
+#zCalc .kv>span,.zsdrill .kv>span{font-size:16px!important;font-weight:400!important;color:var(--ink)!important}
+#zCalc .kv>b,.zsdrill .kv>b{font-size:15px!important;font-weight:700!important}
+#finKeys .fptl{color:var(--ink)!important}
 </style>
 </head>
 <body>
@@ -1006,9 +1024,9 @@ input,select,.pickbtn{border-radius:14px}
     <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
     <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
-    <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
+    <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true">⌫</button>
   </div>
-  <div class="ver">Version 1.1 · 3 Dec 2026</div>
+  <div class="ver">Version 1.2 · 3 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1569,7 +1587,7 @@ function setLock(m, msg){
   $('lockMsg').textContent = msg || (m === 'setup' ? '6 chiffres. Il chiffre tes données : sans lui, elles sont perdues.' : '');
   $('lock').classList.remove('hidden', 'lk-out'); $('app').classList.add('hidden'); $('app').classList.remove('lk-enter'); document.documentElement.classList.add('locked');
 }
-function drawDots(){ [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i < entry.length)); }
+function drawDots(){ [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i < entry.length)); const del = document.querySelector('#pad [data-k="del"]'); if (del){ del.classList.toggle('gone', !entry.length); del.tabIndex = entry.length ? 0 : -1; del.setAttribute('aria-hidden', !entry.length); } }
 function fail(msg){ $('dots').classList.remove('err'); void $('dots').offsetWidth; $('dots').classList.add('err'); $('lockMsg').textContent = msg; entry = ''; drawDots(); }
 async function pinDone(){
   const pin = entry;
