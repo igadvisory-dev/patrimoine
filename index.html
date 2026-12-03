@@ -1068,7 +1068,7 @@ input,select,.pickbtn{border-radius:14px}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 2.1 · 4 Dec 2026</div>
+  <div class="ver">Version 2.2 · 4 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -3463,7 +3463,7 @@ function renderFin(){
 function finCommit(){ const b = budget(); b.byMonth ||= {}; b.byMonth[b.bm || realKey()] = b.items; }
 function budgetSource(k){
   const keys = Object.keys(budget().byMonth || {}).sort();
-  return keys.filter(x => x < k).pop() || keys.find(x => x > k) || null;
+  return keys.filter(x => x < k).pop() || null; // avant le premier mois enregistré : rien
 }
 function syncBudgetMonth(){
   const b = budget(); b.byMonth ||= {};
@@ -3498,12 +3498,12 @@ function realData(k){
     if (v != null) return {v, est:false};
     if (row === 'start'){ const pe = prev.end?.[n]; return pe != null ? {v:pe, est:true} : {v:null, est:true}; }
     if (row === 'end') return {v:null, est:true};
-    return {v:base[row][n], est:true};
+    return {v:budget().items.length ? base[row][n] : null, est:true};
   };
   const rows = {}; for (const r of ['start', 'inc', 'com', 'ind', 'end']) rows[r] = Object.fromEntries(P.map(n => [n, get(r, n)]));
   const sav = Object.fromEntries(P.map(n => { const a = rows.start[n].v, z = rows.end[n].v;
-    return [n, a != null && z != null ? z - a : rows.inc[n].v - rows.com[n].v - rows.ind[n].v]; }));
-  return {P, base, rows, sav, savT:P.reduce((a, n) => a + sav[n], 0), capT:P.reduce((a, n) => a + base.cap[n], 0), incT:P.reduce((a, n) => a + (rows.inc[n].v || 0), 0)};
+    return [n, a != null && z != null ? z - a : [rows.inc[n].v, rows.com[n].v, rows.ind[n].v].includes(null) ? null : rows.inc[n].v - rows.com[n].v - rows.ind[n].v]; }));
+  return {P, base, rows, sav, savT:P.some(n => sav[n] == null) ? null : P.reduce((a, n) => a + sav[n], 0), capT:P.reduce((a, n) => a + base.cap[n], 0), incT:P.reduce((a, n) => a + (rows.inc[n].v || 0), 0)};
 }
 const REAL_ROWS = {start:['Solde initial', 'Opening balance'], inc:['Revenus', 'Income'], com:['Dépenses communes', 'Shared expenses'], ind:['Dépenses individuelles', 'Individual expenses'], end:['Solde final', 'Closing balance']};
 function drawReal(){
@@ -3514,15 +3514,16 @@ function drawReal(){
   $('finMonth').classList.toggle('hidden', !hasP); $('finMonthL').textContent = ymLabel(k0); $('finReal').classList.toggle('hidden', !on);
   $('finMonthS').textContent = !finIsReal() && src ? tl(`Budget repris de ${ymLabel(src).toLowerCase()} : il deviendra propre à ce mois dès la première modification.`, `Budget carried over from ${ymLabel(src)}: it becomes specific to this month as soon as you change it.`) : '';
   $('finMonthS').classList.toggle('hidden', !$('finMonthS').textContent);
+  if (hasP && !finIsReal() && !budget().items.length){ $('finInCard').classList.add('hidden'); $('finOutCard').classList.add('hidden'); $('finKeys').classList.add('hidden'); $('finRate').classList.remove('hidden'); $('finRate').textContent = tl('Aucun budget pour ce mois.', 'No budget for this month.'); }
   if (finIsReal()){ $('finPeople').classList.add('hidden'); $('finKeys').classList.add('hidden'); $('finInCard').classList.add('hidden'); $('finOutCard').classList.add('hidden'); }
   if (!on){ $('finLbl').textContent = hasP ? tl(`Capacité d'épargne · ${ymLabel(k0, {month:'long'}).toLowerCase()}`, `Savings capacity · ${ymLabel(k0, {month:'long'})}`) : tl("Capacité d'épargne", 'Savings capacity'); $('finRateT').querySelector('small').textContent = tl('épargne', 'saved'); return; }
   const k = realKey(), d = realData(k), P = d.P, tot = P.length > 1, cols = P.length + (tot ? 1 : 0);
   $('finMonthL').textContent = ymLabel(k);
   // Héros : épargne réelle du mois et écart avec le budget.
   $('finLbl').textContent = tl(`Épargne réelle · ${ymLabel(k, {month:'long'}).toLowerCase()}`, `Actual savings · ${ymLabel(k, {month:'long'})}`);
-  $('finCap').innerHTML = (d.savT < 0 ? '−' : '') + money(Math.abs(d.savT)); fitEl($('finCap')); $('finCap').classList.toggle('neg', d.savT < 0);
-  const gap = d.savT - d.capT;
-  $('finRateT').classList.remove('hidden'); $('finRate').classList.add('hidden');
+  $('finCap').innerHTML = d.savT == null ? '—' : (d.savT < 0 ? '−' : '') + money(Math.abs(d.savT)); fitEl($('finCap')); $('finCap').classList.toggle('neg', d.savT < 0);
+  const gap = (d.savT || 0) - d.capT;
+  $('finRateT').classList.toggle('hidden', d.savT == null || !budget().items.length); $('finRate').classList.add('hidden');
   $('finRateV').innerHTML = (gap > 0 ? '+' : gap < 0 ? '−' : '') + nAmt(Math.abs(gap)); $('finRateT').querySelector('small').textContent = tl('vs budget', 'vs budget');
   const gt = `grid-template-columns:minmax(0,1.75fr) repeat(${cols},minmax(0,1fr))`;
   const cell = c => `<span class="ftc num${c.est ? ' fest' : ''}">${c.v == null ? '<span class="ftz">—</span>' : (c.v < 0 ? '−' : '') + nAmt(Math.abs(c.v))}</span>`;
@@ -3532,7 +3533,7 @@ function drawReal(){
   const ro = (S.ui || {}).freal !== false;
   let h = `<div class="fth" style="${gt}"><button type="button" class="ftbud" data-frb aria-expanded="${ro}"><svg class="ftch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>${tl('Réel', 'Actual')}</button>${P.map(n => `<span class="ftn">${esc(n)}</span>`).join('')}${tot ? `<span class="ftn ftt">${tl('Total', 'Total')}</span>` : ''}</div>`;
   h += `<div class="ovb fbb frb${ro ? ' open' : ''}"><div class="drill"><div class="ovin">${['start', 'inc', 'com', 'ind', 'end'].map(row).join('')}</div></div></div>`;
-  const capCell = (v, inc) => `<span class="ftc num ${capCls(v, inc)}">${v < 0 ? '−' : ''}${nAmt(Math.abs(v))}</span>`;
+  const capCell = (v, inc) => v == null ? '<span class="ftc num"><span class="ftz">—</span></span>' : `<span class="ftc num ${capCls(v, inc)}">${v < 0 ? '−' : ''}${nAmt(Math.abs(v))}</span>`;
   h += `<div class="ftf" style="${gt}"><span class="ftl">${tl('Épargne réelle', 'Actual savings')}</span>${P.map(n => capCell(d.sav[n], d.rows.inc[n].v)).join('')}${tot ? capCell(d.savT, d.incT) : ''}</div>`;
   h += `<p class="freh">${tl('En gris : montants prévus, pas encore saisis. Touche une ligne pour la renseigner.', 'Grey: planned amounts not entered yet. Tap a row to fill it in.')}</p>`;
   $('finReal').innerHTML = h;
