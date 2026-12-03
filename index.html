@@ -823,7 +823,7 @@ html.masked #finAmt:not(:focus)::placeholder{color:transparent}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 6.7 · 3 Dec 2026</div>
+  <div class="ver">Version 6.8 · 3 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1539,6 +1539,7 @@ function icon(a){
     const cb = curBadge(a.cur || S.base); if (cb) return `<span class="ico badge">${cb}</span>`;
   }
   if (a.cat === 'immo') return `<span class="ico badge">${HOUSE_BADGE}</span>`;
+  if (a.cat === 'societe') return `<span class="ico badge">${SOC_BADGE}</span>`;
   const logo = a.cat === 'crypto' && (S.logos[a.coinId] || a.logo);
   const letter = a.cat === 'crypto' && a.symbol ? esc(a.symbol.slice(0, 1).toUpperCase()) : CATS[a.cat].ini;
   const st = `background:color-mix(in srgb,${CATS[a.cat].hex} 16%,transparent);color:color-mix(in srgb,${CATS[a.cat].hex} 62%,var(--ink))`;
@@ -1591,8 +1592,10 @@ function assetRow(a){
 const sumOf = items => items.reduce((s, a) => s + (value(a) || 0), 0);
 const plural = (n, w) => n + '\u00a0' + w + (n > 1 ? 's' : ''); // espace insécable : les sous-titres ne passent à la ligne qu'entre deux « · »
 const HOUSE_BADGE = '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9A27F"/><stop offset="1" stop-color="#8A543C"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#hg)"/><path d="M32 15.5 48 29.2c.7.6.3 1.8-.7 1.8H45v14.5c0 1-.8 1.8-1.8 1.8H36.5V37.5h-9v9.8h-6.7c-1 0-1.8-.8-1.8-1.8V31h-2.3c-1 0-1.4-1.2-.7-1.8Z" fill="#fff"/><rect x="38.5" y="17.5" width="4" height="7" rx="1" fill="#fff"/><circle cx="32" cy="29" r="2.4" fill="#A86B4F"/></svg>';
+const SOC_BADGE = '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="sgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C9CC0"/><stop offset="1" stop-color="#2C4766"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#sgb)"/><rect x="19" y="17" width="19" height="31" rx="1.8" fill="#fff"/><rect x="38" y="27" width="8" height="21" rx="1.5" fill="#fff" fill-opacity=".82"/><g fill="#3E5F86"><rect x="22.5" y="21" width="4" height="4" rx=".8"/><rect x="30.5" y="21" width="4" height="4" rx=".8"/><rect x="22.5" y="28" width="4" height="4" rx=".8"/><rect x="30.5" y="28" width="4" height="4" rx=".8"/><rect x="22.5" y="35" width="4" height="4" rx=".8"/><rect x="30.5" y="35" width="4" height="4" rx=".8"/><rect x="26.2" y="42" width="4.6" height="6"/><rect x="40.2" y="31" width="3.6" height="3" rx=".6"/><rect x="40.2" y="37" width="3.6" height="3" rx=".6"/></g></svg>';
 const CAT_BADGE = {
   immo: HOUSE_BADGE,
+  societe: SOC_BADGE,
   crypto:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#F7931A"/><text x="32" y="45" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="38" font-weight="700" fill="#fff" transform="rotate(14 32 32)">₿</text></svg>'
 };
 const FONT = '-apple-system,Helvetica,Arial,sans-serif';
