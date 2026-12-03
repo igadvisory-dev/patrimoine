@@ -936,6 +936,16 @@ input,select,.pickbtn{border-radius:14px}
 /* Curseur de précaution */
 .frz{background:var(--sunsoft)!important}
 #precR::-webkit-slider-thumb{border-color:var(--gold)}
+.flist{margin:10px 0 2px;border-radius:var(--r-a,14px);background:var(--panel2);padding:4px 0;max-height:236px;overflow-y:auto}
+.flh{font-size:12px;color:var(--mute);padding:8px 14px 4px}
+.flrow{display:flex;align-items:center;gap:8px;padding:0 6px 0 0;border-top:1px solid var(--line)}
+.flh+.flrow{border-top:0}
+.flpick{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--ink);font:inherit;font-size:15px;padding:11px 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.flrow.on .flpick{color:var(--gold);font-weight:700}
+.flrow.on .flpick::after{content:" ✓"}
+.flu{font-size:12px;color:var(--mute);padding:0 10px}
+.flx{flex:none;width:34px;height:34px;display:grid;place-items:center;border:0;background:none;color:var(--mute);border-radius:50%;cursor:pointer}
+.flx:active{background:var(--line)}
 </style>
 </head>
 <body>
@@ -951,7 +961,7 @@ input,select,.pickbtn{border-radius:14px}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 9.0 · 3 Dec 2026</div>
+  <div class="ver">Version 9.1 · 3 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1152,7 +1162,7 @@ input,select,.pickbtn{border-radius:14px}
 <div class="sheet hidden" id="finSheet"><div class="fsheet">
   <header><div><h2 id="finTitle">Nouvelle dépense</h2></div><button class="iconbtn" data-close aria-label="Fermer">✕</button></header>
   <div class="seg4 gseg fkind" id="finKind"><button type="button" data-k="out" class="on">Dépense</button><button type="button" data-k="in">Revenu</button></div>
-  <label for="finLabel">Libellé</label><input id="finLabel" autocomplete="off" placeholder="Ex. Loyer"><div class="chips flab hidden" id="finLabs"></div>
+  <label for="finLabel">Libellé</label><input id="finLabel" autocomplete="off" placeholder="Ex. Loyer"><div class="flist hidden" id="finLabs"></div>
   <div id="finShareBox"><label>Partage</label><div class="seg4 gseg" id="finShare"><button type="button" data-s="1" class="on">Commune</button><button type="button" data-s="0">Individuelle</button></div></div>
   <div id="finAmtBox"><label for="finAmt">Montant par mois</label><input id="finAmt" class="amt" inputmode="decimal" autocomplete="off" placeholder="0"></div>
   <div id="finTabBox"><label id="finTabLbl">Montant par mois et par personne</label><div class="fpt" id="finTab"></div></div>
@@ -3332,9 +3342,12 @@ function finLabels(kind){
   for (const l of [...b.items.filter(i => i.kind === kind).map(i => i.label), ...b.labels[kind]]){ const k = (l || '').trim(); if (k && !seen.has(k.toLowerCase())){ seen.add(k.toLowerCase()); out.push(k); } }
   return out;
 }
+// Liste fixe des libellés (sans filtrage pendant la saisie) ; un libellé inutilisé peut être retiré.
 function finLabsHtml(){
-  const q = norm($('finLabel').value.trim()), L3 = finLabels(finKindV).filter(l => !q || (norm(l).includes(q) && norm(l) !== q)).slice(0, 12);
-  $('finLabs').innerHTML = L3.map(l => `<button type="button" class="chip" data-l="${esc(l)}">${esc(l)}</button>`).join('');
+  const L3 = finGroup.length ? [] : finLabels(finKindV), cur = $('finLabel').value.trim().toLowerCase();
+  const used = new Set(budget().items.filter(i => i.kind === finKindV).map(i => (i.label || '').trim().toLowerCase()));
+  $('finLabs').innerHTML = L3.length ? `<div class="flh">${tl('Libellés déjà saisis', 'Saved labels')}</div>` + L3.map(l => { const u = used.has(l.toLowerCase());
+    return `<div class="flrow${l.toLowerCase() === cur ? ' on' : ''}"><button type="button" class="flpick" data-l="${esc(l)}">${esc(l)}</button>${u ? `<span class="flu">${tl('Utilisé', 'In use')}</span>` : `<button type="button" class="flx" data-dl="${esc(l)}" aria-label="${tl('Retirer', 'Remove')} ${esc(l)}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}</div>`; }).join('') : '';
   $('finLabs').classList.toggle('hidden', !L3.length);
 }
 // Tableau de saisie : une ligne par personne (montant à saisir) ou, pour une dépense commune, l'aperçu du prorata.
@@ -3385,8 +3398,10 @@ const openFin = (id, kind) => { const it = id ? budget().items.find(x => x.id ==
 $('finKind').addEventListener('click', e => { const b = e.target.closest('button'); if (b) finSetKind(b.dataset.k); });
 $('finAmt').addEventListener('input', e => { amountInput(e); finTabHtml(); });
 $('finShare').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; finKeep(); finShareV = b.dataset.s === '1'; finTabHtml(); });
-$('finLabel').addEventListener('input', finLabsHtml);
-$('finLabs').addEventListener('click', e => {
+$('finLabel').addEventListener('input', () => { const cur = $('finLabel').value.trim().toLowerCase(); $('finLabs').querySelectorAll('.flrow').forEach(r => r.classList.toggle('on', r.querySelector('[data-l]').dataset.l.toLowerCase() === cur)); });
+$('finLabs').addEventListener('click', async e => {
+  const d = e.target.closest('[data-dl]');
+  if (d){ const b = budget(), l = d.dataset.dl.toLowerCase(); b.labels ||= {in:[], out:[]}; b.labels[finKindV] = b.labels[finKindV].filter(x => x.trim().toLowerCase() !== l); await save(); finLabsHtml(); return; }
   const b = e.target.closest('[data-l]'); if (!b) return;
   const l = b.dataset.l; $('finLabel').value = l;
   // Un libellé déjà présent : on ouvre la ligne existante plutôt que d'en créer un doublon.
