@@ -721,6 +721,22 @@ input,select{border-radius:12px}
 .fkey>div:first-child{min-width:0;flex:1}
 .fgoal{margin-left:auto;font-family:var(--sans);font-size:12.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--up);background:color-mix(in srgb,var(--up) 13%,transparent);padding:4px 10px;border-radius:7px}
 .fkey b.fmiss{color:light-dark(#8A5A00,#E3B65C)}
+.fprec{flex-direction:column;align-items:stretch;gap:8px}
+.fph{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.fph>span{font-size:15px}.fph>span b{font-weight:700}
+.fph>b{font-size:19px;font-weight:700}
+.frange{position:relative;height:30px}
+.frz{position:absolute;top:-3px;height:22px;border-radius:7px;left:calc(13px + (100% - 26px) * 2 / 11 - 11px);width:calc((100% - 26px) * 3 / 11 + 22px);background:light-dark(#D6E3EF,rgba(255,122,47,.18));pointer-events:none}
+#precR{-webkit-appearance:none;appearance:none;position:relative;z-index:1;width:100%;height:30px;margin:0;padding:0;border:0;background:transparent;box-shadow:none;min-height:0}
+#precR::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold) var(--p),color-mix(in srgb,var(--line) 80%,var(--mute) 20%) var(--p))}
+#precR::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold) var(--p),color-mix(in srgb,var(--line) 80%,var(--mute) 20%) var(--p))}
+#precR::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:13px;background:var(--panel);border:2px solid var(--gold);margin-top:-11px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+#precR::-moz-range-thumb{width:22px;height:22px;border-radius:13px;background:var(--panel);border:2px solid var(--gold)}
+#precR:active::-webkit-slider-thumb{transform:scale(1.08)}
+.fticks{position:relative;height:16px;margin-top:2px}
+.fticks span{position:absolute;transform:translateX(-50%);font-family:var(--mono);font-size:10.5px;color:var(--mute)}
+.fticks span.on{color:var(--ink);font-weight:400}
+.fprec small{font-size:12.5px}
 .fgoal.no{color:light-dark(#8A5A00,#E3B65C);background:light-dark(#FBF0DC,rgba(227,182,92,.14))}
 .fkey small.fko{color:light-dark(#8A5A00,#E3B65C)}.fkey small.fok{color:var(--up)}
 .fstep{display:flex;align-items:center;gap:4px;flex:none;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--panel2)}
@@ -826,7 +842,7 @@ html.masked #finAmt:not(:focus)::placeholder{color:transparent}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 7.7 · 3 Dec 2026</div>
+  <div class="ver">Version 7.8 · 3 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -3084,7 +3100,18 @@ const FIN_CATS = {
   out:{logement:'Logement', courses:'Courses', transport:'Transport', abonnements:'Abonnements', loisirs:'Loisirs', sante:'Santé', impots:'Impôts', autre:'Autre'},
   in:{salaire:'Salaire', loyers:'Loyers perçus', aides:'Aides', autre:'Autre'}
 };
-const precMonths = () => Math.min(24, Math.max(1, Math.round(+(S.budget && S.budget.prec) || 3)));
+const precMonths = () => Math.min(12, Math.max(1, Math.round(+(S.budget && S.budget.prec) || 3)));
+let finPrec = null;
+// Curseur : mise à jour en direct pendant le glissement (sans reconstruire la carte), sauvegarde au relâchement.
+function precLive(pm){
+  if (!finPrec) return; const {base, cash, cap} = finPrec, goal = pm * base, miss = Math.max(0, goal - cash);
+  $('precN').textContent = `${pm} ${tl('mois', pm > 1 ? 'months' : 'month')}`; $('precGoal').innerHTML = money(goal);
+  $('precMiss').innerHTML = money(miss); $('precMiss').classList.toggle('fmiss', miss > 0);
+  $('precMissS').textContent = miss <= 0 ? tl('Objectif couvert', 'Target covered') : cap > 0 ? tl(`Soit ${Math.ceil(miss / cap)} mois d\u2019épargne`, `${Math.ceil(miss / cap)} months of savings`) : tl('Aucune capacité d\u2019épargne pour le combler', 'No savings capacity to cover it');
+  $('precBadge')?.classList.toggle('no', miss > 0);
+  $('precR').style.setProperty('--p', (pm - 1) / 11 * 100 + '%');
+  $('finKeys').querySelectorAll('.fticks span').forEach((t, k) => t.classList.toggle('on', k + 1 === pm));
+}
 const budget = () => { const b = S.budget ||= {items:[]}; b.people ||= []; return b; };
 const monthly = it => (num(it.amount) || 0) / (it.per === 'y' ? 12 : 1);
 function finTotals(){
@@ -3171,14 +3198,17 @@ function renderFin(){
     const base = Math.round(f.ess / 100) * 100 || f.ess; // dépenses arrondies à la centaine : l'épargne de précaution est un ordre de grandeur
     const goal = pm * base, gap = goal - cash; reached = gap <= 0;
     keys.push(`<div class="fkey"><div><div>${tl('Dépenses mensuelles', 'Monthly expenses')}</div><small>${tl('Communes et individuelles', 'Shared and individual')}</small></div><b class="num">≈ ${money(base)}</b></div>`);
-    keys.push(`<div class="fkey"><div><div>${tl('Mois de précaution', 'Emergency months')}</div><small>${tl('En pratique : 3 à 6 mois', 'In practice: 3 to 6 months')}</small></div>
-      <div class="fstep" role="group" aria-label="${tl('Mois de précaution', 'Months of expenses')}"><button type="button" data-pm="-1" aria-label="${tl('Un mois de moins', 'One month less')}" ${pm <= 1 ? 'disabled' : ''}>−</button><span class="num">${pm} ${tl('mois', pm > 1 ? 'months' : 'month')}</span><button type="button" data-pm="1" aria-label="${tl('Un mois de plus', 'One month more')}" ${pm >= 24 ? 'disabled' : ''}>+</button></div></div>`);
-    keys.push(`<div class="fkey"><div><div>${tl('Objectif de précaution', 'Emergency fund target')}</div></div><b class="num">${money(goal)}</b></div>`);
+    // Objectif et nombre de mois fusionnés : un curseur de 1 à 12 mois, la zone 3 à 6 mois teintée.
+    keys.push(`<div class="fkey fprec"><div class="fph"><span>${tl('Objectif', 'Target')} · <b id="precN">${pm} ${tl('mois', pm > 1 ? 'months' : 'month')}</b></span><b class="num" id="precGoal">${money(goal)}</b></div>
+      <div class="frange"><input type="range" id="precR" min="1" max="12" step="1" value="${pm}" style="--p:${(pm - 1) / 11 * 100}%" aria-label="${tl('Mois de précaution', 'Emergency months')}"></div>
+      <div class="fticks" aria-hidden="true"><i class="frz"></i>${Array.from({length:12}, (_, k) => `<span style="left:calc(13px + (100% - 26px) * ${k} / 11)" class="${k + 1 === pm ? 'on' : ''}">${k + 1}</span>`).join('')}</div>
+      <small>${tl('Zone teintée : en pratique 3 à 6 mois', 'Shaded zone: 3 to 6 months in practice')}</small></div>`);
     // Cash manquant, et le temps qu'il faut pour le mettre de côté avec la capacité d'épargne du mois.
     const miss = Math.max(0, gap), capM = f.cap;
-    keys.push(`<div class="fkey"><div><div>${tl('Cash manquant', 'Cash shortfall')}</div><small>${miss <= 0 ? tl('Objectif couvert', 'Target covered') : capM > 0 ? tl(`Soit ${Math.ceil(miss / capM)} mois d\u2019épargne`, `${Math.ceil(miss / capM)} months of savings`) : tl('Aucune capacité d\u2019épargne pour le combler', 'No savings capacity to cover it')}</small></div><b class="num ${miss > 0 ? 'fmiss' : ''}">${money(miss)}</b></div>`);
+    finPrec = {base, cash, cap:f.cap};
+    keys.push(`<div class="fkey"><div><div>${tl('Cash manquant', 'Cash shortfall')}</div><small id="precMissS">${miss <= 0 ? tl('Objectif couvert', 'Target covered') : capM > 0 ? tl(`Soit ${Math.ceil(miss / capM)} mois d\u2019épargne`, `${Math.ceil(miss / capM)} months of savings`) : tl('Aucune capacité d\u2019épargne pour le combler', 'No savings capacity to cover it')}</small></div><b class="num ${miss > 0 ? 'fmiss' : ''}" id="precMiss">${money(miss)}</b></div>`);
   }
-  $('finKeys').innerHTML = keys.length ? `<div class="fhead"><span>${tl('Épargne de précaution', 'Emergency fund')}</span>${reached === null ? '' : `<span class="fgoal num${reached ? '' : ' no'}" title="${tl('Cash disponible', 'Available cash')}">${money(cash)}</span>`}</div>` + keys.join('') : '';
+  $('finKeys').innerHTML = keys.length ? `<div class="fhead"><span>${tl('Épargne de précaution', 'Emergency fund')}</span>${reached === null ? '' : `<span id="precBadge" class="fgoal num${reached ? '' : ' no'}" title="${tl('Cash disponible', 'Available cash')}">${money(cash)}</span>`}</div>` + keys.join('') : '';
   $('finKeys').classList.toggle('hidden', !keys.length);
   drawPeople();
   $('finNote').textContent = tl(`Montants mensuels en ${S.base}. Information générale, pas un conseil personnalisé.`, `Monthly amounts in ${S.base}. General information, not personal advice.`);
@@ -3313,6 +3343,8 @@ $('finDel').addEventListener('click', async () => {
   if (!finGroup.length || !(await ask(tl('Supprimer cette ligne ?', 'Delete this line?')))) return;
   budget().items = budget().items.filter(x => !finGroup.includes(x)); hideSheet('finSheet'); await save(); renderFin(); drawAlerts(); drawLife();
 });
+$('vFin').addEventListener('input', e => { if (e.target.id === 'precR'){ const v = +e.target.value; budget().prec = v; precLive(v); } });
+$('vFin').addEventListener('change', async e => { if (e.target.id === 'precR'){ await save(); drawAlerts(); drawLife(); } });
 $('vFin').addEventListener('click', async e => {
   const pmb = e.target.closest('[data-pm]');
   if (pmb){ budget().prec = Math.min(24, Math.max(1, precMonths() + +pmb.dataset.pm)); await save(); renderFin(); drawAlerts(); drawLife(); return; }
