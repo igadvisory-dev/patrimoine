@@ -835,6 +835,22 @@ html.masked .fpti:not(:focus)::placeholder{color:transparent}
 html.masked #finAmt:not(:focus){color:transparent;caret-color:var(--ink);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='8'%3E%3Crect width='48' height='8' rx='4' fill='%238a96a3' fill-opacity='.4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:48px 8px;background-position:14px center}
 html.masked #finAmt:not(:focus)::placeholder{color:transparent}
 #tabbar{left:0;right:0;max-width:none;padding:10px max(16px,calc((100% - 528px) / 2)) 0;background:var(--bg);box-shadow:0 48px 0 0 var(--bg)}
+
+/* Épargne de précaution : même grammaire visuelle que le tableau Budget */
+#finKeys{padding:0;overflow:hidden}
+#finKeys .fptg{padding:14px!important;min-height:52px;font-family:var(--sans);font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);border:0}
+#finKeys .fptl{gap:8px;font-family:var(--sans);font-size:15px;font-weight:700;letter-spacing:0;text-transform:none}
+#finKeys .fkey{padding:10px 14px;min-height:48px;border-top:1px solid var(--line)}
+#finKeys .fkey>div:first-child>div:first-child,#finKeys .fph>div>div:first-child{font-size:14px}
+#finKeys .fkey small{font-size:12px;margin-top:1px}
+#finKeys .fkey b,#finKeys .fph>b{font-family:var(--mono);font-size:12.5px;font-weight:400}
+#finKeys .fprec{padding-bottom:12px}
+#finKeys .ffoot{border-top:1.5px solid var(--ink);min-height:52px}
+#finKeys .ffoot>div:first-child>div:first-child{font-weight:700}
+#finKeys .ffoot b{font-size:13px}
+#finKeys .ffoot.ok{background:color-mix(in srgb,var(--up) 7%,transparent)}#finKeys .ffoot.ok b{color:var(--up)}
+#finKeys .ffoot.no{background:light-dark(rgba(217,164,65,.10),rgba(227,182,92,.08))}
+#finKeys .fgoal{font-family:var(--mono);font-weight:400;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -850,7 +866,7 @@ html.masked #finAmt:not(:focus)::placeholder{color:transparent}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 8.0 · 3 Dec 2026</div>
+  <div class="ver">Version 8.1 · 3 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -3113,10 +3129,11 @@ let finPrec = null;
 // Curseur : mise à jour en direct pendant le glissement (sans reconstruire la carte), sauvegarde au relâchement.
 function precLive(pm){
   if (!finPrec) return; const {base, cash, cap} = finPrec, goal = pm * base, miss = Math.max(0, goal - cash);
-  $('precN').textContent = `${pm} ${tl('mois', pm > 1 ? 'months' : 'month')}`; $('precGoal').innerHTML = money(goal);
-  $('precMiss').innerHTML = money(miss); $('precMiss').classList.toggle('fmiss', miss > 0);
+  $('precN').textContent = `${pm} ${tl('mois', pm > 1 ? 'months' : 'month')}`; $('precGoal').innerHTML = nAmt(goal);
+  $('precMiss').innerHTML = nAmt(miss); $('precMiss').classList.toggle('fmiss', miss > 0);
   $('precMissS').textContent = miss <= 0 ? tl('Objectif couvert', 'Target covered') : cap > 0 ? tl(`Environ ${Math.ceil(miss / cap)} mois d\u2019épargne`, `About ${Math.ceil(miss / cap)} months of savings`) : tl('Aucune capacité d\u2019épargne pour le combler', 'No savings capacity to cover it');
   $('precBadge')?.classList.toggle('no', miss > 0);
+  $('precFoot')?.classList.toggle('no', miss > 0); $('precFoot')?.classList.toggle('ok', miss <= 0);
   $('precR').style.setProperty('--p', (pm - 1) / 11 * 100 + '%');
   $('finKeys').querySelectorAll('.fticks span').forEach((t, k) => t.classList.toggle('on', k + 1 === pm));
 }
@@ -3172,7 +3189,7 @@ function drawPeople(){
   // Sections repliables (comme sur Patrimoine) : l'en-tête affiche les sous-totaux par personne.
   const ui = S.ui || {};
   const sec = (t, key, vals, total, rows, sub = '', pcts = null) => { const o = !!ui['f' + key];
-    return `<div class="ovb ftb${o ? ' open' : ''}"><button type="button" class="ftsr" style="${gt}" data-fs="${key}" aria-expanded="${o}"><span class="ftl ftst"><svg class="ftch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="ftsn">${t}${sub ? `<small>${sub}</small>` : ''}</span></span>${vals.map((v, i) => `<span class="ftc num">${v ? nAmt(v) : '<span class="ftz">—</span>'}${pcts ? `<small class="ftp">${pcts[i]}</small>` : ''}</span>`).join('')}${tot ? `<span class="ftc ftt num">${nAmt(total)}${pcts ? '<small class="ftp" aria-hidden="true">\u00a0</small>' : ''}</span>` : ''}</button><div class="drill"><div class="ovin">${rows}</div></div></div>`; };
+    return `<div class="ovb ftb${o ? ' open' : ''}"><button type="button" class="ftsr" style="${gt}" data-fs="${key}" aria-expanded="${o}"><span class="ftl ftst"><svg class="ftch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="ftsn">${t}${sub ? `<small>${sub}</small>` : ''}</span></span>${vals.map((v, i) => `<span class="ftc num">${v ? nAmt(v) : '<span class="ftz">—</span>'}${pcts ? `<small class="ftp">${pcts[i]}</small>` : ''}</span>`).join('')}${tot ? `<span class="ftc ftt num">${nAmt(total)}</span>` : ''}</button><div class="drill"><div class="ovin">${rows}</div></div></div>`; };
   const ins = b.items.filter(i => i.kind === 'in'), com = b.items.filter(isShared).sort((a, c) => monthly(c) - monthly(a)), ind = b.items.filter(i => i.kind === 'out' && !isShared(i)).sort((a, c) => monthly(c) - monthly(a));
   let h = `<div class="fth" style="${gt}"><span class="ftbud">${tl('Budget', 'Budget')}</span>${P.map(n => `<button type="button" class="ftn" data-pn="${esc(n)}">${esc(n)}</button>`).join('')}${tot ? `<span class="ftn ftt">${tl('Total', 'Total')}</span>` : ''}</div>`;
   const byTot = (a, c) => sumG(c) - sumG(a);
@@ -3205,15 +3222,15 @@ function renderFin(){
   if (f.exp > 0){
     const base = Math.round(f.ess / 100) * 100 || f.ess; // dépenses arrondies à la centaine : l'épargne de précaution est un ordre de grandeur
     const goal = pm * base, gap = goal - cash; reached = gap <= 0;
-    keys.push(`<div class="fkey"><div><div>${tl('Dépenses mensuelles', 'Monthly expenses')}</div><small>${tl('Communes et individuelles', 'Shared and individual')}</small></div><b class="num">≈ ${money(base)}</b></div>`);
+    keys.push(`<div class="fkey"><div><div>${tl('Dépenses mensuelles', 'Monthly expenses')}</div><small>${tl('Communes et individuelles', 'Shared and individual')}</small></div><b class="num">≈ ${nAmt(base)}</b></div>`);
     // Objectif et nombre de mois fusionnés : un curseur de 1 à 12 mois, la zone 3 à 6 mois teintée.
-    keys.push(`<div class="fkey fprec"><div class="fph"><div><div>${tl('Objectif', 'Target')} · <span id="precN">${pm} ${tl('mois', pm > 1 ? 'months' : 'month')}</span></div></div><b class="num" id="precGoal">${money(goal)}</b></div>
+    keys.push(`<div class="fkey fprec"><div class="fph"><div><div>${tl('Objectif', 'Target')} · <span id="precN">${pm} ${tl('mois', pm > 1 ? 'months' : 'month')}</span></div></div><b class="num" id="precGoal">${nAmt(goal)}</b></div>
       <div class="frange"><input type="range" id="precR" min="1" max="12" step="1" value="${pm}" style="--p:${(pm - 1) / 11 * 100}%" aria-label="${tl('Mois de précaution', 'Emergency months')}"></div>
       <div class="fticks" aria-hidden="true"><i class="frz"></i>${Array.from({length:12}, (_, k) => `<span style="left:calc(13px + (100% - 26px) * ${k} / 11)" class="${k + 1 === pm ? 'on' : ''}">${k + 1}</span>`).join('')}</div></div>`);
     // Cash manquant, et le temps qu'il faut pour le mettre de côté avec la capacité d'épargne du mois.
     const miss = Math.max(0, gap), capM = f.cap;
     finPrec = {base, cash, cap:f.cap};
-    keys.push(`<div class="fkey"><div><div>${tl('Cash restant à épargner', 'Cash left to save')}</div><small id="precMissS">${miss <= 0 ? tl('Objectif couvert', 'Target covered') : capM > 0 ? tl(`Environ ${Math.ceil(miss / capM)} mois d\u2019épargne`, `About ${Math.ceil(miss / capM)} months of savings`) : tl('Aucune capacité d\u2019épargne pour le combler', 'No savings capacity to cover it')}</small></div><b class="num ${miss > 0 ? 'fmiss' : ''}" id="precMiss">${money(miss)}</b></div>`);
+    keys.push(`<div class="fkey ffoot ${miss > 0 ? 'no' : 'ok'}" id="precFoot"><div><div>${tl('Cash restant à épargner', 'Cash left to save')}</div><small id="precMissS">${miss <= 0 ? tl('Objectif couvert', 'Target covered') : capM > 0 ? tl(`Environ ${Math.ceil(miss / capM)} mois d\u2019épargne`, `About ${Math.ceil(miss / capM)} months of savings`) : tl('Aucune capacité d\u2019épargne pour le combler', 'No savings capacity to cover it')}</small></div><b class="num ${miss > 0 ? 'fmiss' : ''}" id="precMiss">${nAmt(miss)}</b></div>`);
   }
   const po = !!(S.ui || {}).fprec, last = keys.pop() || '';
   $('finKeys').innerHTML = (keys.length || last) ? `<div class="ovb fpb${po ? ' open' : ''}"><button type="button" class="fhead fptg" data-fp aria-expanded="${po}"><span class="fptl"><svg class="ftch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>${tl('Épargne de précaution', 'Emergency fund')}</span>${reached === null ? '' : `<span id="precBadge" class="fgoal num${reached ? '' : ' no'}" title="${tl('Cash disponible', 'Available cash')}">${money(cash)}</span>`}</button><div class="drill"><div class="ovin">${keys.join('')}</div></div></div>` + last : '';
