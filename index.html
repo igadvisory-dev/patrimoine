@@ -936,7 +936,11 @@ input,select,.pickbtn{border-radius:14px}
 /* Curseur de précaution */
 .frz{background:var(--sunsoft)!important}
 #precR::-webkit-slider-thumb{border-color:var(--gold)}
-.flist{margin:10px 0 2px;border-radius:var(--r-a,14px);background:var(--panel2);padding:4px 0;max-height:236px;overflow-y:auto}
+.flbox{position:relative}
+.flbox input{padding-right:52px}
+.flt{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;background:none;color:var(--mute);border-radius:50%;cursor:pointer;transition:transform .2s}
+.flbox.open .flt{transform:translateY(-50%) rotate(180deg);color:var(--gold)}
+.flist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;border-radius:var(--r-b,14px);background:var(--panel);box-shadow:0 12px 32px rgba(14,26,74,.18),0 0 0 1px var(--line);padding:4px 0;max-height:236px;overflow-y:auto}
 .flh{font-size:12px;color:var(--mute);padding:8px 14px 4px}
 .flrow{display:flex;align-items:center;gap:8px;padding:0 6px 0 0;border-top:1px solid var(--line)}
 .flh+.flrow{border-top:0}
@@ -961,7 +965,7 @@ input,select,.pickbtn{border-radius:14px}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 9.1 · 3 Dec 2026</div>
+  <div class="ver">Version 9.2 · 3 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1162,7 +1166,7 @@ input,select,.pickbtn{border-radius:14px}
 <div class="sheet hidden" id="finSheet"><div class="fsheet">
   <header><div><h2 id="finTitle">Nouvelle dépense</h2></div><button class="iconbtn" data-close aria-label="Fermer">✕</button></header>
   <div class="seg4 gseg fkind" id="finKind"><button type="button" data-k="out" class="on">Dépense</button><button type="button" data-k="in">Revenu</button></div>
-  <label for="finLabel">Libellé</label><input id="finLabel" autocomplete="off" placeholder="Ex. Loyer"><div class="flist hidden" id="finLabs"></div>
+  <label for="finLabel">Libellé</label><div class="flbox" id="finLabBox"><input id="finLabel" autocomplete="off" placeholder="Ex. Loyer"><button type="button" class="flt hidden" id="finLabT" aria-label="Libellés déjà saisis" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="flist hidden" id="finLabs"></div></div>
   <div id="finShareBox"><label>Partage</label><div class="seg4 gseg" id="finShare"><button type="button" data-s="1" class="on">Commune</button><button type="button" data-s="0">Individuelle</button></div></div>
   <div id="finAmtBox"><label for="finAmt">Montant par mois</label><input id="finAmt" class="amt" inputmode="decimal" autocomplete="off" placeholder="0"></div>
   <div id="finTabBox"><label id="finTabLbl">Montant par mois et par personne</label><div class="fpt" id="finTab"></div></div>
@@ -3348,8 +3352,12 @@ function finLabsHtml(){
   const used = new Set(budget().items.filter(i => i.kind === finKindV).map(i => (i.label || '').trim().toLowerCase()));
   $('finLabs').innerHTML = L3.length ? `<div class="flh">${tl('Libellés déjà saisis', 'Saved labels')}</div>` + L3.map(l => { const u = used.has(l.toLowerCase());
     return `<div class="flrow${l.toLowerCase() === cur ? ' on' : ''}"><button type="button" class="flpick" data-l="${esc(l)}">${esc(l)}</button>${u ? `<span class="flu">${tl('Utilisé', 'In use')}</span>` : `<button type="button" class="flx" data-dl="${esc(l)}" aria-label="${tl('Retirer', 'Remove')} ${esc(l)}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}</div>`; }).join('') : '';
-  $('finLabs').classList.toggle('hidden', !L3.length);
+  $('finLabT').classList.toggle('hidden', !L3.length);
+  if (!L3.length) finLabOpen(false);
 }
+function finLabOpen(o){ $('finLabs').classList.toggle('hidden', !o); $('finLabBox').classList.toggle('open', o); $('finLabT').setAttribute('aria-expanded', o); }
+$('finLabT').addEventListener('click', () => finLabOpen($('finLabs').classList.contains('hidden')));
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#finLabBox')) finLabOpen(false); });
 // Tableau de saisie : une ligne par personne (montant à saisir) ou, pour une dépense commune, l'aperçu du prorata.
 function finKeep(){ $('finTab').querySelectorAll('input[data-p]').forEach(i => { finVals[i.dataset.p] = i.value; }); }
 function finTabHtml(){
@@ -3391,7 +3399,7 @@ function openFinGroup(key, kind = 'out'){
   const group = key ? budget().items.filter(x => finKey(x) === key) : [];
   finGroup = []; finVals = {}; $('finLabel').value = ''; $('finAmt').value = ''; $('finTab').innerHTML = '';
   finKindV = group[0] ? group[0].kind : kind; finLoad(group);
-  finSetKind(finKindV); show('finSheet');
+  finSetKind(finKindV); finLabOpen(false); show('finSheet');
   if (!group.length && !matchMedia('(pointer:coarse)').matches) setTimeout(() => $('finLabel').focus(), 300);
 }
 const openFin = (id, kind) => { const it = id ? budget().items.find(x => x.id === id) : null; openFinGroup(it ? finKey(it) : null, kind); };
@@ -3409,7 +3417,7 @@ $('finLabs').addEventListener('click', async e => {
     const ex = budget().items.filter(i => i.kind === finKindV && (i.label || '').trim().toLowerCase() === l.toLowerCase());
     if (ex.length){ const key = finKey(ex[0]); finLoad(budget().items.filter(x => finKey(x) === key)); finTabHtml(); }
   }
-  finLabsHtml();
+  finLabsHtml(); finLabOpen(false);
 });
 $('finTab').addEventListener('input', e => {
   if (!e.target.matches('.fpti')) return; amountInput(e); finVals[e.target.dataset.p] = e.target.value;
