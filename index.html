@@ -1053,6 +1053,13 @@ input,select,.pickbtn{border-radius:14px}
 #finReal .frb .ftsr:first-child{border-top:0}
 .freh{font-size:12px;color:var(--mute);margin:0;padding:2px 0 12px}
 .fmonths{font-size:12.5px;color:var(--mute);margin:-4px 2px 12px;line-height:1.35}
+#finReal .ftb .ftsr{cursor:pointer}
+#finReal .frr{margin-bottom:0!important}
+#finReal .frr .ftst{padding-left:19px}
+#finReal .frr .ftsn{white-space:nowrap!important}
+#finReal .ftf .ftl{white-space:nowrap}
+#finReal .frb .ovin>.ftb+.ftb>.ftsr,#finReal .frb .ovin>.ftsr+.ftb>.ftsr,#finReal .frb .ovin>.ftb+.ftsr{border-top:1px solid var(--line)!important}
+#finReal .ftr .ftc{font-weight:500}
 </style>
 </head>
 <body>
@@ -1068,7 +1075,7 @@ input,select,.pickbtn{border-radius:14px}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 2.2 · 4 Dec 2026</div>
+  <div class="ver">Version 2.3 · 4 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1409,7 +1416,7 @@ const EN = {
   'Impossible de joindre les services de prix':'Couldn’t reach the price services', 'Prix crypto indisponibles pour le moment':'Crypto prices unavailable right now',
   'Taux de change indisponibles pour le moment':'Exchange rates unavailable right now',
   // Zakat
-  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'Zakat arrondie':'Rounded zakat', 'Historique':'History', 'Enregistrer':'Save', 'Supprimer ce relevé':'Delete this record', 'Enregistre le calcul pour en garder une trace datée.':'Save the calculation to keep a dated record.', 'Relevé supprimé':'Record deleted', 'Calcul enregistré':'Calculation saved', 'Finances':'Finances', "Capacité d'épargne":'Savings capacity', 'Revenus':'Income', 'Dépenses':'Expenses', '+ Ajouter un revenu':'+ Add income', '+ Ajouter une dépense':'+ Add an expense', 'Montants mensuels. Information générale, pas un conseil personnalisé.':'Monthly amounts. General information, not personal advice.', 'Nouvelle dépense':'New expense', 'Nouveau revenu':'New income', 'Modifier le revenu':'Edit income', 'Modifier la dépense':'Edit expense', 'Dépense':'Expense', 'Revenu':'Income', 'Libellé':'Label', 'Montant':'Amount', 'Montant par mois':'Monthly amount', 'Montant par mois et par personne':'Monthly amount per person', 'Répartition au prorata des revenus':'Split in proportion to income', 'Partage':'Split', 'Commune':'Shared', 'Individuelle':'Individual', 'Personne concernée':'Person', 'Prénom':'First name', 'Par mois':'Monthly', 'Par an':'Yearly', 'Catégorie':'Category', 'Logement':'Housing', 'Courses':'Groceries', 'Transport':'Transport', 'Abonnements':'Subscriptions', 'Loisirs':'Leisure', 'Santé':'Health', 'Impôts':'Taxes', 'Salaire':'Salary', 'Loyers perçus':'Rental income', 'Aides':'Benefits', 'Ex. Loyer':'E.g. Rent', "Points d'attention":'Points of attention', 'Étapes de vie':'Life stages', 'Défis':'Challenges', 'Défis relevés':'Challenges completed', 'Réel':'Actual', 'Reprendre les montants prévus':'Use planned amounts', 'épargne':'saved', "Taux d'épargne":'Savings rate', 'Renseigne ton année de naissance':'Enter your year of birth', 'Année de naissance':'Year of birth', 'Elle reste chiffrée sur ton téléphone, comme le reste.':'It stays encrypted on your phone, like everything else.', 'Rechercher (Ledger, Binance…)':'Search (Ledger, Binance…)', 'Rechercher (BNP, Revolut…)':'Search (Revolut, HSBC…)', 'Rechercher…':'Search…', 'Mes wallets':'My wallets', 'Mes banques':'My banks', 'Tous les wallets':'All wallets', 'Toutes les banques':'All banks', 'Autre wallet…':'Other wallet…', 'Autre banque…':'Other bank…', 'Enregistré':'Saved', 'Calcul indisponible':'Calculation unavailable', 'Un relevé existe déjà aujourd’hui. Le remplacer ?':'A record already exists for today. Replace it?', 'Nisab':'Nisab', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
+  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'Zakat arrondie':'Rounded zakat', 'Historique':'History', 'Enregistrer':'Save', 'Supprimer ce relevé':'Delete this record', 'Enregistre le calcul pour en garder une trace datée.':'Save the calculation to keep a dated record.', 'Relevé supprimé':'Record deleted', 'Calcul enregistré':'Calculation saved', 'Finances':'Finances', "Capacité d'épargne":'Savings capacity', 'Revenus':'Income', 'Dépenses':'Expenses', '+ Ajouter un revenu':'+ Add income', '+ Ajouter une dépense':'+ Add an expense', 'Montants mensuels. Information générale, pas un conseil personnalisé.':'Monthly amounts. General information, not personal advice.', 'Nouvelle dépense':'New expense', 'Nouveau revenu':'New income', 'Modifier le revenu':'Edit income', 'Modifier la dépense':'Edit expense', 'Dépense':'Expense', 'Revenu':'Income', 'Libellé':'Label', 'Montant':'Amount', 'Montant par mois':'Monthly amount', 'Montant par mois et par personne':'Monthly amount per person', 'Répartition au prorata des revenus':'Split in proportion to income', 'Partage':'Split', 'Commune':'Shared', 'Individuelle':'Individual', 'Personne concernée':'Person', 'Prénom':'First name', 'Par mois':'Monthly', 'Par an':'Yearly', 'Catégorie':'Category', 'Logement':'Housing', 'Courses':'Groceries', 'Transport':'Transport', 'Abonnements':'Subscriptions', 'Loisirs':'Leisure', 'Santé':'Health', 'Impôts':'Taxes', 'Salaire':'Salary', 'Loyers perçus':'Rental income', 'Aides':'Benefits', 'Ex. Loyer':'E.g. Rent', "Points d'attention":'Points of attention', 'Étapes de vie':'Life stages', 'Défis':'Challenges', 'Défis relevés':'Challenges completed', 'Réel':'Actual', 'Aucune ligne au budget.':'No budget line.', 'Reprendre les montants prévus':'Use planned amounts', 'épargne':'saved', "Taux d'épargne":'Savings rate', 'Renseigne ton année de naissance':'Enter your year of birth', 'Année de naissance':'Year of birth', 'Elle reste chiffrée sur ton téléphone, comme le reste.':'It stays encrypted on your phone, like everything else.', 'Rechercher (Ledger, Binance…)':'Search (Ledger, Binance…)', 'Rechercher (BNP, Revolut…)':'Search (Revolut, HSBC…)', 'Rechercher…':'Search…', 'Mes wallets':'My wallets', 'Mes banques':'My banks', 'Tous les wallets':'All wallets', 'Toutes les banques':'All banks', 'Autre wallet…':'Other wallet…', 'Autre banque…':'Other bank…', 'Enregistré':'Saved', 'Calcul indisponible':'Calculation unavailable', 'Un relevé existe déjà aujourd’hui. Le remplacer ?':'A record already exists for today. Replace it?', 'Nisab':'Nisab', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
   'Taux':'Rate', 'atteint':'reached', 'non atteint':'not reached', 'cours saisi':'manual price', 'cours actuel':'current price', 'cours de l’or indisponible':'gold price unavailable',
   'Actifs pris en compte':'Assets included', 'Période':'Period', 'Année hégirienne':'Hijri year', '12 mois':'12 months', 'Or / g':'Gold / g',
   'Nisab non atteint : pas de zakat due sur cette période':'Nisab not reached: no zakat due for this period', '2,5 % de':'2.5% of', '2,5 %':'2.5%',
@@ -3490,20 +3497,32 @@ function finBase(){
   const cap = Object.fromEntries(P.map(n => [n, inc[n] - comP[n] - ind[n]]));
   return {P, inc, com:comP, ind, cap};
 }
-// Valeurs du mois : saisies si elles existent, sinon montants prévus (marqués « est ») ; solde initial repris du solde final du mois précédent.
+// Valeurs du mois : soldes saisis (solde initial repris du mois précédent) ; revenus et dépenses ligne par ligne,
+// montant réel saisi sinon montant prévu au budget (marqué « est »).
+const REAL_SECS = ['inc', 'com', 'ind'];
+function realLines(){
+  const b = budget(), fp = finPeople(), sumG = g => g.items.reduce((a, it) => a + monthly(it), 0);
+  const perP = (g, n) => g.items.filter(it => it.who === n).reduce((a, it) => a + monthly(it), 0);
+  const byTot = (x, y) => sumG(y) - sumG(x);
+  const lists = {inc:b.items.filter(i => i.kind === 'in'), com:b.items.filter(isShared), ind:b.items.filter(i => i.kind === 'out' && !isShared(i))};
+  const out = {};
+  for (const sec of REAL_SECS) out[sec] = finGroups(lists[sec]).sort(byTot).map(g => ({key:sec + '|' + g.k, label:g.label || (sec === 'inc' ? tl('Revenu', 'Income') : tl('Dépense', 'Expense')),
+    base:Object.fromEntries(fp.P.map(n => [n, sec === 'com' ? r10(sumG(g) * fp.share[n]) : perP(g, n)]))}));
+  return out;
+}
 function realData(k){
-  const base = finBase(), P = base.P, m = realMonth(k), prev = realMonth(ymShift(k, -1));
-  const get = (row, n) => {
-    const v = m[row]?.[n];
-    if (v != null) return {v, est:false};
-    if (row === 'start'){ const pe = prev.end?.[n]; return pe != null ? {v:pe, est:true} : {v:null, est:true}; }
-    if (row === 'end') return {v:null, est:true};
-    return {v:budget().items.length ? base[row][n] : null, est:true};
-  };
-  const rows = {}; for (const r of ['start', 'inc', 'com', 'ind', 'end']) rows[r] = Object.fromEntries(P.map(n => [n, get(r, n)]));
+  const base = finBase(), P = base.P, m = realMonth(k), prev = realMonth(ymShift(k, -1)), has = budget().items.length > 0;
+  const rows = {}, lines = {}, L = realLines(), ml = m.lines || {};
+  rows.start = Object.fromEntries(P.map(n => { const v = m.start?.[n]; if (v != null) return [n, {v, est:false}]; const pe = prev.end?.[n]; return [n, {v:pe ?? null, est:true}]; }));
+  rows.end = Object.fromEntries(P.map(n => [n, {v:m.end?.[n] ?? null, est:m.end?.[n] == null}]));
+  for (const sec of REAL_SECS){
+    lines[sec] = L[sec].map(l => ({...l, cells:Object.fromEntries(P.map(n => { const v = ml[l.key]?.[n]; return [n, v != null ? {v, est:false} : {v:l.base[n], est:true}]; }))}));
+    rows[sec] = Object.fromEntries(P.map(n => { const cs = lines[sec].map(l => l.cells[n]);
+      return [n, has ? {v:cs.reduce((a, c) => a + c.v, 0), est:cs.every(c => c.est)} : {v:null, est:true}]; }));
+  }
   const sav = Object.fromEntries(P.map(n => { const a = rows.start[n].v, z = rows.end[n].v;
     return [n, a != null && z != null ? z - a : [rows.inc[n].v, rows.com[n].v, rows.ind[n].v].includes(null) ? null : rows.inc[n].v - rows.com[n].v - rows.ind[n].v]; }));
-  return {P, base, rows, sav, savT:P.some(n => sav[n] == null) ? null : P.reduce((a, n) => a + sav[n], 0), capT:P.reduce((a, n) => a + base.cap[n], 0), incT:P.reduce((a, n) => a + (rows.inc[n].v || 0), 0)};
+  return {P, base, rows, lines, sav, savT:P.some(n => sav[n] == null) ? null : P.reduce((a, n) => a + sav[n], 0), capT:P.reduce((a, n) => a + base.cap[n], 0), incT:P.reduce((a, n) => a + (rows.inc[n].v || 0), 0)};
 }
 const REAL_ROWS = {start:['Solde initial', 'Opening balance'], inc:['Revenus', 'Income'], com:['Dépenses communes', 'Shared expenses'], ind:['Dépenses individuelles', 'Individual expenses'], end:['Solde final', 'Closing balance']};
 function drawReal(){
@@ -3525,29 +3544,37 @@ function drawReal(){
   const gap = (d.savT || 0) - d.capT;
   $('finRateT').classList.toggle('hidden', d.savT == null || !budget().items.length); $('finRate').classList.add('hidden');
   $('finRateV').innerHTML = (gap > 0 ? '+' : gap < 0 ? '−' : '') + nAmt(Math.abs(gap)); $('finRateT').querySelector('small').textContent = tl('vs budget', 'vs budget');
-  const gt = `grid-template-columns:minmax(0,1.75fr) repeat(${cols},minmax(0,1fr))`;
+  const gt = `grid-template-columns:minmax(0,1.95fr) repeat(${cols},minmax(0,1fr))`;
   const cell = c => `<span class="ftc num${c.est ? ' fest' : ''}">${c.v == null ? '<span class="ftz">—</span>' : (c.v < 0 ? '−' : '') + nAmt(Math.abs(c.v))}</span>`;
   const sumC = r => { const vs = P.map(n => d.rows[r][n]); return {v:vs.some(c => c.v == null) ? null : vs.reduce((a, c) => a + c.v, 0), est:vs.every(c => c.est)}; };
   const day = (r) => r === 'start' ? tl(`1er ${ymLabel(k, {month:'short'}).toLowerCase().replace('.', '')}`, `${ymLabel(k, {month:'short'})} 1`) : r === 'end' ? `${ymLast(k)} ${ymLabel(k, {month:'short'}).toLowerCase().replace('.', '')}` : '';
   const row = r => `<button type="button" class="ftsr frr" style="${gt}" data-rr="${r}"><span class="ftl ftst"><span class="ftsn">${tl(...REAL_ROWS[r])}${day(r) ? `<small>${day(r)}</small>` : ''}</span></span>${P.map(n => cell(d.rows[r][n])).join('')}${tot ? cell(sumC(r)) : ''}</button>`;
   const ro = (S.ui || {}).freal !== false;
   let h = `<div class="fth" style="${gt}"><button type="button" class="ftbud" data-frb aria-expanded="${ro}"><svg class="ftch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>${tl('Réel', 'Actual')}</button>${P.map(n => `<span class="ftn">${esc(n)}</span>`).join('')}${tot ? `<span class="ftn ftt">${tl('Total', 'Total')}</span>` : ''}</div>`;
-  h += `<div class="ovb fbb frb${ro ? ' open' : ''}"><div class="drill"><div class="ovin">${['start', 'inc', 'com', 'ind', 'end'].map(row).join('')}</div></div></div>`;
+  const CH = '<svg class="ftch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  const lsum = l => { const vs = P.map(n => l.cells[n]); return {v:vs.reduce((a, c) => a + c.v, 0), est:vs.every(c => c.est)}; };
+  const lrow = l => `<button type="button" class="ftr" style="${gt}" data-rl="${esc(l.key)}"><span class="ftl">${esc(l.label)}</span>${P.map(n => cell(l.cells[n])).join('')}${tot ? cell(lsum(l)) : ''}</button>`;
+  const sec = r => { const o = !!(S.ui || {})['r' + r], ls = d.lines[r];
+    return `<div class="ovb ftb${o ? ' open' : ''}"><button type="button" class="ftsr" style="${gt}" data-rs="${r}" aria-expanded="${o}"><span class="ftl ftst">${CH}<span class="ftsn">${tl(...REAL_ROWS[r])}</span></span>${P.map(n => cell(d.rows[r][n])).join('')}${tot ? cell(sumC(r)) : ''}</button><div class="drill"><div class="ovin">${ls.map(lrow).join('') || `<p class="freh" style="padding:8px 0">${tl('Aucune ligne au budget.', 'No budget line.')}</p>`}</div></div></div>`; };
+  h += `<div class="ovb fbb frb${ro ? ' open' : ''}"><div class="drill"><div class="ovin">${row('start')}${REAL_SECS.map(sec).join('')}${row('end')}</div></div></div>`;
   const capCell = (v, inc) => v == null ? '<span class="ftc num"><span class="ftz">—</span></span>' : `<span class="ftc num ${capCls(v, inc)}">${v < 0 ? '−' : ''}${nAmt(Math.abs(v))}</span>`;
-  h += `<div class="ftf" style="${gt}"><span class="ftl">${tl('Épargne réelle', 'Actual savings')}</span>${P.map(n => capCell(d.sav[n], d.rows.inc[n].v)).join('')}${tot ? capCell(d.savT, d.incT) : ''}</div>`;
+  h += `<div class="ftf" style="${gt}"><span class="ftl">${tl('Épargne', 'Savings')}</span>${P.map(n => capCell(d.sav[n], d.rows.inc[n].v)).join('')}${tot ? capCell(d.savT, d.incT) : ''}</div>`;
   h += `<p class="freh">${tl('En gris : montants prévus, pas encore saisis. Touche une ligne pour la renseigner.', 'Grey: planned amounts not entered yet. Tap a row to fill it in.')}</p>`;
   $('finReal').innerHTML = h;
 }
 let realRow = null;
 function openReal(r){
   realRow = r; const k = realKey(), d = realData(k), m = realMonth(k);
-  $('realTitle').textContent = `${tl(...REAL_ROWS[r])} · ${ymLabel(k).toLowerCase()}`;
+  const isL = r.startsWith('L:'), lk = isL ? r.slice(2) : null, line = isL ? REAL_SECS.flatMap(x => d.lines[x]).find(l => l.key === lk) : null;
+  if (isL && !line) return;
+  const own = isL ? (m.lines?.[lk] || {}) : (m[r] || {}), cells = isL ? line.cells : d.rows[r];
+  $('realTitle').textContent = `${isL ? line.label : tl(...REAL_ROWS[r])} · ${ymLabel(k).toLowerCase()}`;
   $('realSub').textContent = r === 'start' ? tl(`Solde de tes comptes au 1er ${ymLabel(k, {month:'long'}).toLowerCase()}.`, 'Account balance on the first day of the month.')
     : r === 'end' ? tl(`Solde de tes comptes au ${ymLast(k)} ${ymLabel(k, {month:'long'}).toLowerCase()}. L’épargne réelle en découle.`, 'Account balance on the last day of the month. Actual savings follow from it.')
     : tl('Prérempli avec le budget : corrige seulement ce qui a changé.', 'Prefilled with the budget: only fix what changed.');
-  $('realTab').innerHTML = d.P.map(n => { const c = d.rows[r][n], own = m[r]?.[n];
-    return `<div class="fptr"><span class="fptn"><span class="ppa" aria-hidden="true">${esc(n.slice(0, 1).toUpperCase())}</span>${esc(n)}</span><input class="amt fpti" data-rp="${esc(n)}" inputmode="decimal" autocomplete="off" placeholder="${c.v == null ? '0' : esc(fmtAmount(String(Math.round(c.v))))}" value="${own != null ? esc(fmtAmount(String(own))) : ''}"></div>`; }).join('');
-  $('realReset').classList.toggle('hidden', !(m[r] && Object.keys(m[r]).length));
+  $('realTab').innerHTML = d.P.map(n => { const c = cells[n], o = own[n];
+    return `<div class="fptr"><span class="fptn"><span class="ppa" aria-hidden="true">${esc(n.slice(0, 1).toUpperCase())}</span>${esc(n)}</span><input class="amt fpti" data-rp="${esc(n)}" inputmode="decimal" autocomplete="off" placeholder="${c.v == null ? '0' : esc(fmtAmount(String(Math.round(c.v))))}" value="${o != null ? esc(fmtAmount(String(o))) : ''}"></div>`; }).join('');
+  $('realReset').classList.toggle('hidden', !Object.keys(own).length);
   show('realSheet');
 }
 $('realTab').addEventListener('input', e => { if (e.target.matches('.fpti')) amountInput(e); });
@@ -3555,10 +3582,11 @@ $('realSave').addEventListener('click', async () => {
   const k = realKey(), m = realMonth(k, true), o = {};
   // Un champ vide reprend la valeur prévue (ou le solde du mois précédent).
   $('realTab').querySelectorAll('[data-rp]').forEach(i => { const v = num(i.value); if (v != null) o[i.dataset.rp] = v; });
-  if (Object.keys(o).length) m[realRow] = o; else delete m[realRow];
+  if (realRow.startsWith('L:')){ m.lines ||= {}; const lk = realRow.slice(2); if (Object.keys(o).length) m.lines[lk] = o; else delete m.lines[lk]; }
+  else if (Object.keys(o).length) m[realRow] = o; else delete m[realRow];
   hideSheet('realSheet'); await save(); renderFin();
 });
-$('realReset').addEventListener('click', async () => { const m = realMonth(realKey(), true); delete m[realRow]; hideSheet('realSheet'); await save(); renderFin(); });
+$('realReset').addEventListener('click', async () => { const m = realMonth(realKey(), true); if (realRow.startsWith('L:')) delete m.lines?.[realRow.slice(2)]; else delete m[realRow]; hideSheet('realSheet'); await save(); renderFin(); });
 let finGroup = [], finKindV = 'out', finShareV = true, finVals = {};
 function finCatsHtml(){}
 // Libellés déjà saisis (gardés même après suppression d'une ligne), filtrés au fil de la saisie.
@@ -3708,6 +3736,9 @@ $('vFin').addEventListener('click', async e => {
   const frb = e.target.closest('[data-frb]');
   if (frb){ const bx = $('finReal').querySelector('.frb'), o = !bx.classList.contains('open'); bx.classList.toggle('open', o); frb.setAttribute('aria-expanded', o); S.ui = Object.assign({}, S.ui, {freal:o}); save().catch(() => {}); return; }
   const rr = e.target.closest('[data-rr]'); if (rr){ openReal(rr.dataset.rr); return; }
+  const rs = e.target.closest('[data-rs]');
+  if (rs){ const bx = rs.closest('.ftb'), o = !bx.classList.contains('open'); bx.classList.toggle('open', o); rs.setAttribute('aria-expanded', o); S.ui = Object.assign({}, S.ui, {['r' + rs.dataset.rs]: o}); save().catch(() => {}); return; }
+  const rl = e.target.closest('[data-rl]'); if (rl){ openReal('L:' + rl.dataset.rl); return; }
   const fbb = e.target.closest('[data-fb]');
   if (fbb){ const bx = $('finPeople').querySelector('.fbb'), o = !bx.classList.contains('open'); bx.classList.toggle('open', o); fbb.setAttribute('aria-expanded', o); S.ui = Object.assign({}, S.ui, {fbud:o}); save().catch(() => {}); return; }
   const fpb = e.target.closest('[data-fp]');
