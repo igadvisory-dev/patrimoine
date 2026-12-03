@@ -1073,6 +1073,9 @@ input,select,.pickbtn{border-radius:14px}
 #finReal .frsav .ftl{font-size:16px!important;font-weight:400!important;color:var(--ink)!important}
 #finReal .frsav .ftc{font-size:15px!important;font-weight:700!important;color:var(--ink)!important}
 #finReal .frsav .ftc.fest{font-weight:500!important;color:var(--mute)!important}
+#finReal .frb .ovin>.ftb:first-child>.ftsr{border-top:1px solid var(--line)!important}
+#finReal .frb .frsav{border-top:1px solid var(--line);margin:0!important}
+#finReal .frend{border-top:1px solid var(--line)!important}
 </style>
 </head>
 <body>
@@ -1088,7 +1091,7 @@ input,select,.pickbtn{border-radius:14px}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 2.7 · 4 Dec 2026</div>
+  <div class="ver">Version 2.8 · 4 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -3585,11 +3588,14 @@ function drawReal(){
   const lrow = l => `<button type="button" class="ftr" style="${gt}" data-rl="${esc(l.key)}"><span class="ftl">${esc(l.label)}</span>${P.map(n => cell(l.cells[n])).join('')}${tot ? cell(lsum(l)) : ''}</button>`;
   const sec = r => { const o = !!(S.ui || {})['r' + r], ls = d.lines[r];
     return `<div class="ovb ftb${o ? ' open' : ''}"><button type="button" class="ftsr" style="${gt}" data-rs="${r}" aria-expanded="${o}"><span class="ftl ftst">${CH}<span class="ftsn">${tl(...REAL_ROWS[r])}</span></span>${P.map(n => cell(d.rows[r][n])).join('')}${tot ? cell(sumC(r)) : ''}</button><div class="drill"><div class="ovin">${ls.map(lrow).join('') || `<p class="freh" style="padding:8px 0">${tl('Aucune ligne au budget.', 'No budget line.')}</p>`}</div></div></div>`; };
-  h += `<div class="ovb fbb frb${ro ? ' open' : ''}"><div class="drill"><div class="ovin">${row('start')}${REAL_SECS.map(sec).join('')}</div></div></div>`;
+  // Replié : seuls le solde initial et le solde final restent visibles.
+  h += row('start');
+  h += `<div class="ovb fbb frb${ro ? ' open' : ''}"><div class="drill"><div class="ovin">${REAL_SECS.map(sec).join('')}`;
   const capCell = (v, inc) => v == null ? '<span class="ftc num"><span class="ftz">—</span></span>' : `<span class="ftc num ${capCls(v, inc)}">${v < 0 ? '−' : ''}${nAmt(Math.abs(v))}</span>`;
   const savEst = P.every(n => d.rows.sav[n].est);
   const savCell = c => cell(c); // même style que les autres lignes : ni gras ni couleur
   h += `<button type="button" class="ftf frsav" style="${gt}" data-rr="sav"><span class="ftl">${tl('Épargne', 'Savings')}</span>${P.map(n => savCell(d.rows.sav[n], d.rows.inc[n].v)).join('')}${tot ? savCell({v:d.savT, est:savEst}, d.incT) : ''}</button>`;
+  h += `</div></div></div>`;
   h += row('end').replace('<button type="button"', '<div').replace(/ data-rr="end"/, '').replace('</button>', '</div>').replace('ftsr frr', 'ftsr frr frend');
   $('finReal').innerHTML = h;
 }
