@@ -746,9 +746,11 @@ html.masked .fpti:not(:focus)::placeholder{color:transparent}
 .fth,.ftr,.ftf{display:grid;gap:6px;align-items:center;padding:0 14px}
 .fth{padding-top:14px;padding-bottom:10px}
 .ftn{text-align:right;font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ftn.ftt{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--mute);letter-spacing:.06em}
+.ftn.ftt{font-size:13.5px;font-weight:400;color:var(--mute)}
 .ftsr{display:grid;gap:6px;align-items:center;padding:0 14px;width:100%;text-align:left;min-height:46px;border-top:1px solid var(--line);background:light-dark(#FAF9F6,#202327)}
-.ftst{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--mute)}
+.ftst{display:flex;align-items:center;gap:6px;font-family:var(--sans);font-size:14px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);line-height:1.2;padding:4px 0}
+.ftst .ftsn{white-space:normal}
+.ftbud{font-weight:700;font-size:15px}
 .ftsn{display:flex;flex-direction:column;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ftp{display:block;font-size:10px;color:var(--mute);margin-top:1px;letter-spacing:.02em}
 .ftsr{padding-top:6px;padding-bottom:6px}
@@ -814,7 +816,7 @@ html.masked #finAmt:not(:focus)::placeholder{color:transparent}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 6.4 · 3 Dec 2026</div>
+  <div class="ver">Version 6.5 · 3 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -3123,13 +3125,13 @@ function drawPeople(){
   const sec = (t, key, vals, total, rows, sub = '', pcts = null) => { const o = !!ui['f' + key];
     return `<div class="ovb ftb${o ? ' open' : ''}"><button type="button" class="ftsr" style="${gt}" data-fs="${key}" aria-expanded="${o}"><span class="ftl ftst"><svg class="ftch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="ftsn">${t}${sub ? `<small>${sub}</small>` : ''}</span></span>${vals.map((v, i) => `<span class="ftc num">${v ? nAmt(v) : '<span class="ftz">—</span>'}${pcts ? `<small class="ftp">${pcts[i]}</small>` : ''}</span>`).join('')}${tot ? `<span class="ftc ftt num">${nAmt(total)}</span>` : ''}</button><div class="drill"><div class="ovin">${rows}</div></div></div>`; };
   const ins = b.items.filter(i => i.kind === 'in'), com = b.items.filter(isShared).sort((a, c) => monthly(c) - monthly(a)), ind = b.items.filter(i => i.kind === 'out' && !isShared(i)).sort((a, c) => monthly(c) - monthly(a));
-  let h = `<div class="fth" style="${gt}"><span></span>${P.map(n => `<button type="button" class="ftn" data-pn="${esc(n)}">${esc(n)}</button>`).join('')}${tot ? `<span class="ftn ftt">${tl('TOTAL', 'TOTAL')}</span>` : ''}</div>`;
+  let h = `<div class="fth" style="${gt}"><span class="ftbud">${tl('Budget', 'Budget')}</span>${P.map(n => `<button type="button" class="ftn" data-pn="${esc(n)}">${esc(n)}</button>`).join('')}${tot ? `<span class="ftn ftt">${tl('Total', 'Total')}</span>` : ''}</div>`;
   const byTot = (a, c) => sumG(c) - sumG(a);
   const sumL = l => l.reduce((a, it) => a + monthly(it), 0);
   if (ins.length) h += sec(tl('Revenus', 'Income'), 'in', P.map(n => fp.inc[n]), sumL(ins), finGroups(ins).sort(byTot).map(g => row(g, P.map(n => perP(g, n)), sumG(g))).join(''), '', tot ? P.map(n => pctTxt(fp.share[n])) : null);
   const cg = finGroups(com).sort(byTot), comP = Object.fromEntries(P.map(n => [n, cg.reduce((a, g) => a + r10(sumG(g) * fp.share[n]), 0)]));
-  if (com.length) h += sec(tl('Communes', 'Shared'), 'com', P.map(n => comP[n]), fp.common, cg.map(g => row(g, P.map(n => r10(sumG(g) * fp.share[n])), sumG(g))).join(''), '', tot ? P.map(n => pctTxt(fp.share[n])) : null);
-  if (ind.length) h += sec(tl('Perso', 'Personal'), 'ind', P.map(n => fp.ind[n]), sumL(ind), finGroups(ind).sort(byTot).map(g => row(g, P.map(n => perP(g, n)), sumG(g))).join(''));
+  if (com.length) h += sec(tl('Dépenses communes', 'Shared expenses'), 'com', P.map(n => comP[n]), fp.common, cg.map(g => row(g, P.map(n => r10(sumG(g) * fp.share[n])), sumG(g))).join(''), '', tot ? P.map(n => pctTxt(fp.share[n])) : null);
+  if (ind.length) h += sec(tl('Dépenses individuelles', 'Individual expenses'), 'ind', P.map(n => fp.ind[n]), sumL(ind), finGroups(ind).sort(byTot).map(g => row(g, P.map(n => perP(g, n)), sumG(g))).join(''));
   const caps = fp.rows.map(r => r.inc - (comP[r.n] || 0) - r.ind), capT = caps.reduce((a, x) => a + x, 0);
   $('finCap').innerHTML = (capT < 0 ? '−' : '') + money(Math.abs(capT)); fitEl($('finCap')); $('finCap').classList.toggle('neg', capT < 0);
   const capCell = v => `<span class="ftc num ${v < 0 ? 'neg' : ''}">${v < 0 ? '−' : ''}${nAmt(Math.abs(v))}</span>`;
