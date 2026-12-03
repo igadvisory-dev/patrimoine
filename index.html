@@ -842,7 +842,7 @@ html.masked #finAmt:not(:focus)::placeholder{color:transparent}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 7.8 · 3 Dec 2026</div>
+  <div class="ver">Version 7.9 · 3 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -3107,7 +3107,7 @@ function precLive(pm){
   if (!finPrec) return; const {base, cash, cap} = finPrec, goal = pm * base, miss = Math.max(0, goal - cash);
   $('precN').textContent = `${pm} ${tl('mois', pm > 1 ? 'months' : 'month')}`; $('precGoal').innerHTML = money(goal);
   $('precMiss').innerHTML = money(miss); $('precMiss').classList.toggle('fmiss', miss > 0);
-  $('precMissS').textContent = miss <= 0 ? tl('Objectif couvert', 'Target covered') : cap > 0 ? tl(`Soit ${Math.ceil(miss / cap)} mois d\u2019épargne`, `${Math.ceil(miss / cap)} months of savings`) : tl('Aucune capacité d\u2019épargne pour le combler', 'No savings capacity to cover it');
+  $('precMissS').textContent = miss <= 0 ? tl('Objectif couvert', 'Target covered') : cap > 0 ? tl(`Environ ${Math.ceil(miss / cap)} mois d\u2019épargne`, `About ${Math.ceil(miss / cap)} months of savings`) : tl('Aucune capacité d\u2019épargne pour le combler', 'No savings capacity to cover it');
   $('precBadge')?.classList.toggle('no', miss > 0);
   $('precR').style.setProperty('--p', (pm - 1) / 11 * 100 + '%');
   $('finKeys').querySelectorAll('.fticks span').forEach((t, k) => t.classList.toggle('on', k + 1 === pm));
@@ -3201,12 +3201,11 @@ function renderFin(){
     // Objectif et nombre de mois fusionnés : un curseur de 1 à 12 mois, la zone 3 à 6 mois teintée.
     keys.push(`<div class="fkey fprec"><div class="fph"><span>${tl('Objectif', 'Target')} · <b id="precN">${pm} ${tl('mois', pm > 1 ? 'months' : 'month')}</b></span><b class="num" id="precGoal">${money(goal)}</b></div>
       <div class="frange"><input type="range" id="precR" min="1" max="12" step="1" value="${pm}" style="--p:${(pm - 1) / 11 * 100}%" aria-label="${tl('Mois de précaution', 'Emergency months')}"></div>
-      <div class="fticks" aria-hidden="true"><i class="frz"></i>${Array.from({length:12}, (_, k) => `<span style="left:calc(13px + (100% - 26px) * ${k} / 11)" class="${k + 1 === pm ? 'on' : ''}">${k + 1}</span>`).join('')}</div>
-      <small>${tl('Zone teintée : en pratique 3 à 6 mois', 'Shaded zone: 3 to 6 months in practice')}</small></div>`);
+      <div class="fticks" aria-hidden="true"><i class="frz"></i>${Array.from({length:12}, (_, k) => `<span style="left:calc(13px + (100% - 26px) * ${k} / 11)" class="${k + 1 === pm ? 'on' : ''}">${k + 1}</span>`).join('')}</div></div>`);
     // Cash manquant, et le temps qu'il faut pour le mettre de côté avec la capacité d'épargne du mois.
     const miss = Math.max(0, gap), capM = f.cap;
     finPrec = {base, cash, cap:f.cap};
-    keys.push(`<div class="fkey"><div><div>${tl('Cash manquant', 'Cash shortfall')}</div><small id="precMissS">${miss <= 0 ? tl('Objectif couvert', 'Target covered') : capM > 0 ? tl(`Soit ${Math.ceil(miss / capM)} mois d\u2019épargne`, `${Math.ceil(miss / capM)} months of savings`) : tl('Aucune capacité d\u2019épargne pour le combler', 'No savings capacity to cover it')}</small></div><b class="num ${miss > 0 ? 'fmiss' : ''}" id="precMiss">${money(miss)}</b></div>`);
+    keys.push(`<div class="fkey"><div><div>${tl('Cash restant à épargner', 'Cash left to save')}</div><small id="precMissS">${miss <= 0 ? tl('Objectif couvert', 'Target covered') : capM > 0 ? tl(`Environ ${Math.ceil(miss / capM)} mois d\u2019épargne`, `About ${Math.ceil(miss / capM)} months of savings`) : tl('Aucune capacité d\u2019épargne pour le combler', 'No savings capacity to cover it')}</small></div><b class="num ${miss > 0 ? 'fmiss' : ''}" id="precMiss">${money(miss)}</b></div>`);
   }
   $('finKeys').innerHTML = keys.length ? `<div class="fhead"><span>${tl('Épargne de précaution', 'Emergency fund')}</span>${reached === null ? '' : `<span id="precBadge" class="fgoal num${reached ? '' : ' no'}" title="${tl('Cash disponible', 'Available cash')}">${money(cash)}</span>`}</div>` + keys.join('') : '';
   $('finKeys').classList.toggle('hidden', !keys.length);
