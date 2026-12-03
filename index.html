@@ -812,7 +812,7 @@ html.masked #finAmt:not(:focus)::placeholder{color:transparent}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 6.0 · 3 Dec 2026</div>
+  <div class="ver">Version 6.1 · 3 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -3098,13 +3098,12 @@ const pctTxt = x => Math.round(x * 100) + (LANG === 'en' ? '%' : ' %');
 function finRow(it){
   const lab = it.label || (it.kind === 'in' ? tl('Revenu', 'Income') : tl('Dépense', 'Expense')), multi = budget().people.length > 1;
   const tag = it.kind === 'in' ? (it.who || '') : isShared(it) ? (multi ? tl('Commune', 'Shared') : '') : (it.who || '');
-  return `<button class="row frow2" type="button" data-fid="${it.id}"><span class="fico" aria-hidden="true">${esc(lab.slice(0, 1).toUpperCase())}</span><div class="nm"><div>${esc(lab)}</div>${tag ? `<small>${esc(tag)}</small>` : ''}</div><div class="val num">${m10(monthly(it))}</div></button>`;
+  return `<button class="row frow2" type="button" data-fid="${it.id}"><span class="fico" aria-hidden="true">${esc(lab.slice(0, 1).toUpperCase())}</span><div class="nm"><div>${esc(lab)}</div>${tag ? `<small>${esc(tag)}</small>` : ''}</div><div class="val num">${money(monthly(it))}</div></button>`;
 }
 // Tableau par personne : une ligne par revenu ou dépense, une colonne par personne et le total.
-// Finances : montants affichés arrondis à la dizaine (les saisies restent exactes).
+// Les parts des dépenses communes sont arrondies à la dizaine ; le reste est affiché tel quel.
 const r10 = v => Math.round((+v || 0) / 10) * 10;
-const m10 = (v, cur) => money(r10(v), cur);
-const nAmt = v => hideAmounts ? HBAR : new Intl.NumberFormat(LOC, {maximumFractionDigits:0}).format(r10(v));
+const nAmt = v => hideAmounts ? HBAR : new Intl.NumberFormat(LOC, {maximumFractionDigits:0}).format(Math.round(v));
 function drawPeople(){
   const b = budget(), fp = finPeople(), P = fp.P, box = $('finPeople');
   const on = P.length >= 1 && b.items.length > 0;
@@ -3113,22 +3112,22 @@ function drawPeople(){
   const tot = P.length > 1, cols = P.length + (tot ? 1 : 0);
   const gt = `grid-template-columns:minmax(0,1.75fr) repeat(${cols},minmax(0,1fr))`;
   const cell = v => `<span class="ftc num">${v == null ? '<span class="ftz">—</span>' : nAmt(v)}</span>`;
-  const row = (g, vals, t) => `<button type="button" class="ftr" style="${gt}" data-fg="${esc(g.k)}"><span class="ftl">${esc(g.label || (g.items[0].kind === 'in' ? tl('Revenu', 'Income') : tl('Dépense', 'Expense')))}</span>${vals.map(cell).join('')}${tot ? `<span class="ftc ftt num">${nAmt(sumR(vals, t))}</span>` : ''}</button>`;
+  const row = (g, vals, t) => `<button type="button" class="ftr" style="${gt}" data-fg="${esc(g.k)}"><span class="ftl">${esc(g.label || (g.items[0].kind === 'in' ? tl('Revenu', 'Income') : tl('Dépense', 'Expense')))}</span>${vals.map(cell).join('')}${tot ? `<span class="ftc ftt num">${nAmt(t)}</span>` : ''}</button>`;
   const sumG = g => g.items.reduce((a, it) => a + monthly(it), 0);
-  const sumR = (vals, t) => vals.some(v => v != null) && vals.every(v => v != null || true) ? vals.reduce((a, v) => a + (v == null ? 0 : r10(v)), 0) + (t - vals.reduce((a, v) => a + (v || 0), 0) > 0.5 ? r10(t - vals.reduce((a, v) => a + (v || 0), 0)) : 0) : t;
   const perP = (g, n) => { const v = g.items.filter(it => it.who === n).reduce((a, it) => a + monthly(it), 0); return v ? v : null; };
   // Sections repliables (comme sur Patrimoine) : l'en-tête affiche les sous-totaux par personne.
   const ui = S.ui || {};
   const sec = (t, key, vals, total, rows, sub = '') => { const o = !!ui['f' + key];
-    return `<div class="ovb ftb${o ? ' open' : ''}"><button type="button" class="ftsr" style="${gt}" data-fs="${key}" aria-expanded="${o}"><span class="ftl ftst"><svg class="ftch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="ftsn">${t}${sub ? `<small>${sub}</small>` : ''}</span></span>${vals.map(v => `<span class="ftc num">${v ? nAmt(v) : '<span class="ftz">—</span>'}</span>`).join('')}${tot ? `<span class="ftc ftt num">${nAmt(sumR(vals, total))}</span>` : ''}</button><div class="drill"><div class="ovin">${rows}</div></div></div>`; };
+    return `<div class="ovb ftb${o ? ' open' : ''}"><button type="button" class="ftsr" style="${gt}" data-fs="${key}" aria-expanded="${o}"><span class="ftl ftst"><svg class="ftch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="ftsn">${t}${sub ? `<small>${sub}</small>` : ''}</span></span>${vals.map(v => `<span class="ftc num">${v ? nAmt(v) : '<span class="ftz">—</span>'}</span>`).join('')}${tot ? `<span class="ftc ftt num">${nAmt(total)}</span>` : ''}</button><div class="drill"><div class="ovin">${rows}</div></div></div>`; };
   const ins = b.items.filter(i => i.kind === 'in'), com = b.items.filter(isShared).sort((a, c) => monthly(c) - monthly(a)), ind = b.items.filter(i => i.kind === 'out' && !isShared(i)).sort((a, c) => monthly(c) - monthly(a));
   let h = `<div class="fth" style="${gt}"><span></span>${P.map(n => `<button type="button" class="ftn" data-pn="${esc(n)}">${esc(n)}</button>`).join('')}${tot ? `<span class="ftn ftt">${tl('TOTAL', 'TOTAL')}</span>` : ''}</div>`;
   const byTot = (a, c) => sumG(c) - sumG(a);
   const sumL = l => l.reduce((a, it) => a + monthly(it), 0);
   if (ins.length) h += sec(tl('Revenus', 'Income'), 'in', P.map(n => fp.inc[n]), sumL(ins), finGroups(ins).sort(byTot).map(g => row(g, P.map(n => perP(g, n)), sumG(g))).join(''));
-  if (com.length) h += sec(tl('Communes', 'Shared'), 'com', P.map(n => fp.common * fp.share[n]), fp.common, finGroups(com).sort(byTot).map(g => row(g, P.map(n => sumG(g) * fp.share[n]), sumG(g))).join(''), tot ? P.map(n => Math.round(fp.share[n] * 100)).join(' / ') + ' %' : '');
+  const cg = finGroups(com).sort(byTot), comP = Object.fromEntries(P.map(n => [n, cg.reduce((a, g) => a + r10(sumG(g) * fp.share[n]), 0)]));
+  if (com.length) h += sec(tl('Communes', 'Shared'), 'com', P.map(n => comP[n]), fp.common, cg.map(g => row(g, P.map(n => r10(sumG(g) * fp.share[n])), sumG(g))).join(''), tot ? P.map(n => Math.round(fp.share[n] * 100)).join(' / ') + ' %' : '');
   if (ind.length) h += sec(tl('Perso', 'Personal'), 'ind', P.map(n => fp.ind[n]), sumL(ind), finGroups(ind).sort(byTot).map(g => row(g, P.map(n => perP(g, n)), sumG(g))).join(''));
-  const caps = fp.rows.map(r => r.cap), capT = caps.reduce((a, x) => a + r10(x), 0);
+  const caps = fp.rows.map(r => r.inc - (comP[r.n] || 0) - r.ind), capT = caps.reduce((a, x) => a + x, 0);
   $('finCap').innerHTML = (capT < 0 ? '−' : '') + money(Math.abs(capT)); fitEl($('finCap')); $('finCap').classList.toggle('neg', capT < 0);
   const capCell = v => `<span class="ftc num ${v < 0 ? 'neg' : ''}">${v < 0 ? '−' : ''}${nAmt(Math.abs(v))}</span>`;
   h += `<div class="ftf" style="${gt}"><span class="ftl">${tl('Épargne', 'Savings')}</span>${caps.map(capCell).join('')}${tot ? capCell(capT) : ''}</div>`;
@@ -3138,19 +3137,19 @@ function drawPeople(){
 function renderFin(){
   if (!S) return;
   const f = finTotals(), its = budget().items, cash = totals().by.compte;
-  $('finCap').innerHTML = its.length ? (f.cap < 0 ? '−' : '') + m10(Math.abs(f.cap)) : '—'; fitEl($('finCap'));
+  $('finCap').innerHTML = its.length ? (f.cap < 0 ? '−' : '') + money(Math.abs(f.cap)) : '—'; fitEl($('finCap'));
   $('finCap').classList.toggle('neg', f.cap < 0);
   $('finRate').innerHTML = !its.length ? tl('Renseigne tes revenus et tes dépenses pour voir ce que tu peux épargner chaque mois.', 'Add your income and expenses to see what you can save each month.')
     : f.inc > 0 ? tl(`Taux d'épargne <b>${Math.round(f.cap / f.inc * 100)} %</b> · par mois`, `Savings rate <b>${Math.round(f.cap / f.inc * 100)}%</b> · per month`) : tl('Ajoute tes revenus pour calculer ton taux d’épargne.', 'Add your income to compute your savings rate.');
   const ins = its.filter(i => i.kind === 'in'), outs = its.filter(i => i.kind === 'out').sort((a, b) => monthly(b) - monthly(a));
   $('finIn').innerHTML = ins.map(finRow).join('') || `<p class="fempty">${tl('Aucun revenu.', 'No income yet.')}</p>`;
   $('finOut').innerHTML = outs.map(finRow).join('') || `<p class="fempty">${tl('Aucune dépense.', 'No expenses yet.')}</p>`;
-  $('finInSum').innerHTML = ins.length ? m10(f.inc) : ''; $('finOutSum').innerHTML = outs.length ? m10(f.exp) : '';
+  $('finInSum').innerHTML = ins.length ? money(f.inc) : ''; $('finOutSum').innerHTML = outs.length ? money(f.exp) : '';
   $('finStack').innerHTML = f.exp > 0 && outs.length > 1 ? outs.map((it, i) => `<i style="flex:${monthly(it)};background:${FIN_COL[i % FIN_COL.length]}" title="${esc(it.label || '')}"></i>`).join('') : '';
   $('finStack').classList.toggle('hidden', !(f.exp > 0 && outs.length > 1));
   const keys = [];
-  if (f.exp > 0) keys.push([tl('Cash disponible', 'Available cash'), m10(cash), tl(`soit ${(cash / f.exp).toLocaleString(LOC, {maximumFractionDigits:1})} mois de dépenses · repère courant : 3 à 6 mois`, `${(cash / f.exp).toLocaleString(LOC, {maximumFractionDigits:1})} months of expenses · common guideline: 3 to 6 months`)]);
-  if (f.cap > 0) keys.push([tl('Sur un an', 'Over a year'), m10(f.cap * 12), tl('si cette capacité est épargnée chaque mois', 'if this amount is saved every month')]);
+  if (f.exp > 0) keys.push([tl('Cash disponible', 'Available cash'), money(cash), tl(`soit ${(cash / f.exp).toLocaleString(LOC, {maximumFractionDigits:1})} mois de dépenses · repère courant : 3 à 6 mois`, `${(cash / f.exp).toLocaleString(LOC, {maximumFractionDigits:1})} months of expenses · common guideline: 3 to 6 months`)]);
+  if (f.cap > 0) keys.push([tl('Sur un an', 'Over a year'), money(f.cap * 12), tl('si cette capacité est épargnée chaque mois', 'if this amount is saved every month')]);
   $('finKeys').innerHTML = keys.length ? `<div class="fhead"><span>${tl('Repères', 'Benchmarks')}</span></div>` + keys.map(([a, b, c]) => `<div class="fkey"><div><div>${a}</div><small>${c}</small></div><b class="num">${b}</b></div>`).join('') : '';
   $('finKeys').classList.toggle('hidden', !keys.length);
   drawPeople();
@@ -3180,7 +3179,7 @@ function finTabHtml(){
   let h = '';
   if (shared){
     const a = num($('finAmt').value) || 0;
-    h = P.length ? P.map(n => `<div class="fptr"><span class="fptn"><span class="ppa" aria-hidden="true">${esc(n.slice(0, 1).toUpperCase())}</span>${esc(n)}</span><span class="fptp num">${pctTxt(fp.share[n])}</span><span class="fptv num">${nAmt(a * fp.share[n])}</span></div>`).join('')
+    h = P.length ? P.map(n => `<div class="fptr"><span class="fptn"><span class="ppa" aria-hidden="true">${esc(n.slice(0, 1).toUpperCase())}</span>${esc(n)}</span><span class="fptp num">${pctTxt(fp.share[n])}</span><span class="fptv num">${nAmt(r10(a * fp.share[n]))}</span></div>`).join('')
       : `<p class="hint fpte">${tl('Ajoute les revenus de chaque personne pour répartir les dépenses communes.', 'Add each person’s income to split shared expenses.')}</p>`;
   } else {
     h = P.map(n => `<div class="fptr"><span class="fptn"><span class="ppa" aria-hidden="true">${esc(n.slice(0, 1).toUpperCase())}</span>${esc(n)}</span><input class="amt fpti" data-p="${esc(n)}" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(finVals[n] || '')}"><button type="button" class="fptx" data-rmp="${esc(n)}" aria-label="${tl('Supprimer', 'Delete')} ${esc(n)}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join('');
@@ -3316,9 +3315,9 @@ function alertsList(){
   if (f.exp > 0){
     const m = t.by.compte / f.exp;
     if (m < 3 || m > 12) out.push({ico:'cash', t:tl(`Cash : ${m.toLocaleString(LOC, {maximumFractionDigits:1})} mois de dépenses`, `Cash: ${m.toLocaleString(LOC, {maximumFractionDigits:1})} months of expenses`),
-      d:tl(`${money(t.by.compte)} pour ${m10(f.exp)} de dépenses par mois. Repère courant : 3 à 6 mois.`, `${money(t.by.compte)} for ${m10(f.exp)} of monthly expenses. Common guideline: 3 to 6 months.`), a:'vFin', l:tl('Voir mes finances', 'See my finances')});
+      d:tl(`${money(t.by.compte)} pour ${money(f.exp)} de dépenses par mois. Repère courant : 3 à 6 mois.`, `${money(t.by.compte)} for ${money(f.exp)} of monthly expenses. Common guideline: 3 to 6 months.`), a:'vFin', l:tl('Voir mes finances', 'See my finances')});
   } else if (t.total > 0) out.push({ico:'cash', t:tl('Dépenses non renseignées', 'Expenses not entered'), d:tl('Renseigne-les pour savoir combien de mois ton cash couvre et ce que tu peux épargner.', 'Add them to see how many months your cash covers and what you can save.'), a:'vFin', l:tl('Renseigner', 'Add them')});
-  if (hasFin && f.inc > 0 && f.cap < 0) out.push({ico:'minus', t:tl('Dépenses supérieures aux revenus', 'Spending above income'), d:tl(`Écart de ${m10(-f.cap)} par mois.`, `A gap of ${m10(-f.cap)} a month.`), a:'vFin', l:tl('Voir mes finances', 'See my finances')});
+  if (hasFin && f.inc > 0 && f.cap < 0) out.push({ico:'minus', t:tl('Dépenses supérieures aux revenus', 'Spending above income'), d:tl(`Écart de ${money(-f.cap)} par mois.`, `A gap of ${money(-f.cap)} a month.`), a:'vFin', l:tl('Voir mes finances', 'See my finances')});
   const zs = (S.zakatSnaps || []).map(x => x.t).sort().pop();
   if (zs){
     const due = new Date(zs + 'T12:00:00'); due.setDate(due.getDate() + (zCfg().days || 354));
