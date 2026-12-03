@@ -826,7 +826,7 @@ html.masked #finAmt:not(:focus)::placeholder{color:transparent}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 7.5 · 3 Dec 2026</div>
+  <div class="ver">Version 7.6 · 3 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -3166,7 +3166,7 @@ function renderFin(){
   $('finStack').innerHTML = f.exp > 0 && outs.length > 1 ? outs.map((it, i) => `<i style="flex:${monthly(it)};background:${FIN_COL[i % FIN_COL.length]}" title="${esc(it.label || '')}"></i>`).join('') : '';
   $('finStack').classList.toggle('hidden', !(f.exp > 0 && outs.length > 1));
   // Objectifs : dépenses du mois, épargne de précaution (nombre de mois choisi), cash, projection sur un an.
-  const keys = [], pm = precMonths(), mo = v => v.toLocaleString(LOC, {maximumFractionDigits:1}); let reached = null;
+  const keys = [], pm = precMonths(), mo = v => v.toLocaleString(LOC, {maximumFractionDigits:0}); let reached = null;
   if (f.exp > 0){
     const base = Math.round(f.ess / 100) * 100 || f.ess; // dépenses arrondies à la centaine : l'épargne de précaution est un ordre de grandeur
     const goal = pm * base, gap = goal - cash; reached = gap <= 0;
@@ -3174,12 +3174,11 @@ function renderFin(){
     keys.push(`<div class="fkey"><div><div>${tl('Mois de précaution', 'Emergency months')}</div><small>${tl('En pratique : 3 à 6 mois', 'In practice: 3 to 6 months')}</small></div>
       <div class="fstep" role="group" aria-label="${tl('Mois de précaution', 'Months of expenses')}"><button type="button" data-pm="-1" aria-label="${tl('Un mois de moins', 'One month less')}" ${pm <= 1 ? 'disabled' : ''}>−</button><span class="num">${pm} ${tl('mois', pm > 1 ? 'months' : 'month')}</span><button type="button" data-pm="1" aria-label="${tl('Un mois de plus', 'One month more')}" ${pm >= 24 ? 'disabled' : ''}>+</button></div></div>`);
     keys.push(`<div class="fkey"><div><div>${tl('Objectif de précaution', 'Emergency fund target')}</div><small>${tl(`${pm} mois de dépenses`, `${pm} months of expenses`)}</small></div><b class="num">${money(goal)}</b></div>`);
-    keys.push(`<div class="fkey"><div><div>${tl('Cash disponible', 'Available cash')}</div><small>${f.ess > 0 ? tl(`Soit ${mo(cash / f.ess)} mois de dépenses`, `${mo(cash / f.ess)} months of expenses`) : ''}</small></div><b class="num">${money(cash)}</b></div>`);
     // Cash manquant, et le temps qu'il faut pour le mettre de côté avec la capacité d'épargne du mois.
     const miss = Math.max(0, gap), capM = f.cap;
-    keys.push(`<div class="fkey"><div><div>${tl('Cash manquant', 'Cash shortfall')}</div><small>${miss <= 0 ? tl('Objectif couvert', 'Target covered') : capM > 0 ? tl(`Soit ${mo(miss / capM)} mois d\u2019épargne`, `${mo(miss / capM)} months of savings`) : tl('Aucune capacité d\u2019épargne pour le combler', 'No savings capacity to cover it')}</small></div><b class="num ${miss > 0 ? 'fmiss' : ''}">${money(miss)}</b></div>`);
+    keys.push(`<div class="fkey"><div><div>${tl('Cash manquant', 'Cash shortfall')}</div><small>${miss <= 0 ? tl('Objectif couvert', 'Target covered') : capM > 0 ? tl(`Soit ${Math.ceil(miss / capM)} mois d\u2019épargne`, `${Math.ceil(miss / capM)} months of savings`) : tl('Aucune capacité d\u2019épargne pour le combler', 'No savings capacity to cover it')}</small></div><b class="num ${miss > 0 ? 'fmiss' : ''}">${money(miss)}</b></div>`);
   }
-  $('finKeys').innerHTML = keys.length ? `<div class="fhead"><span>${tl('Épargne de précaution', 'Emergency fund')}</span>${reached === null ? '' : reached ? `<span class="fgoal">${tl('Atteint', 'Reached')}</span>` : `<span class="fgoal no">${tl('Non atteint', 'Not reached')}</span>`}</div>` + keys.join('') : '';
+  $('finKeys').innerHTML = keys.length ? `<div class="fhead"><span>${tl('Épargne de précaution', 'Emergency fund')}</span>${reached === null ? '' : `<span class="fgoal num${reached ? '' : ' no'}" title="${tl('Cash disponible', 'Available cash')}">${money(cash)}</span>`}</div>` + keys.join('') : '';
   $('finKeys').classList.toggle('hidden', !keys.length);
   drawPeople();
   $('finNote').textContent = tl(`Montants mensuels en ${S.base}. Information générale, pas un conseil personnalisé.`, `Monthly amounts in ${S.base}. General information, not personal advice.`);
@@ -3345,7 +3344,7 @@ function alertsList(){
   }
   if (f.ess > 0){
     const m = t.by.compte / f.ess;
-    if (m < precMonths() || m > Math.max(12, precMonths() * 2)) out.push({ico:'cash', t:tl(`Cash : ${m.toLocaleString(LOC, {maximumFractionDigits:1})} mois de dépenses`, `Cash: ${m.toLocaleString(LOC, {maximumFractionDigits:1})} months of expenses`),
+    if (m < precMonths() || m > Math.max(12, precMonths() * 2)) out.push({ico:'cash', t:tl(`Cash : ${m.toLocaleString(LOC, {maximumFractionDigits:0})} mois de dépenses`, `Cash: ${m.toLocaleString(LOC, {maximumFractionDigits:0})} months of expenses`),
       d:tl(`${money(t.by.compte)} pour ${money(f.ess)} de dépenses par mois. Ton objectif : ${precMonths()} mois.`, `${money(t.by.compte)} for ${money(f.ess)} of monthly expenses. Your goal: ${precMonths()} months.`), a:'vFin', l:tl('Voir mes finances', 'See my finances')});
   } else if (t.total > 0 && !(f.exp > 0)) out.push({ico:'cash', t:tl('Dépenses non renseignées', 'Expenses not entered'), d:tl('Renseigne-les pour savoir combien de mois ton cash couvre et ce que tu peux épargner.', 'Add them to see how many months your cash covers and what you can save.'), a:'vFin', l:tl('Renseigner', 'Add them')});
   if (hasFin && f.inc > 0 && f.cap < 0) out.push({ico:'minus', t:tl('Dépenses supérieures aux revenus', 'Spending above income'), d:tl(`Écart de ${money(-f.cap)} par mois.`, `A gap of ${money(-f.cap)} a month.`), a:'vFin', l:tl('Voir mes finances', 'See my finances')});
@@ -3389,7 +3388,7 @@ function lifeSteps(age){
     let st = 'check', d = '';
     switch (s.k){
       case 'prec': st = m != null && m >= precMonths() ? 'done' : 'check';
-        d = m != null ? tl(`Cash : ${money(cash)}, soit ${m.toLocaleString(LOC, {maximumFractionDigits:1})} mois de dépenses. Ton objectif : ${precMonths()} mois.`, `Cash: ${money(cash)}, i.e. ${m.toLocaleString(LOC, {maximumFractionDigits:1})} months of expenses. Your goal: ${precMonths()} months.`)
+        d = m != null ? tl(`Cash : ${money(cash)}, soit ${m.toLocaleString(LOC, {maximumFractionDigits:0})} mois de dépenses. Ton objectif : ${precMonths()} mois.`, `Cash: ${money(cash)}, i.e. ${m.toLocaleString(LOC, {maximumFractionDigits:0})} months of expenses. Your goal: ${precMonths()} months.`)
           : tl('Repère courant : 3 à 6 mois de dépenses. Renseigne-les dans Finances.', 'Common guideline: 3 to 6 months of expenses. Add them in Finances.'); break;
       case 'div': st = ncat >= 3 ? 'done' : 'check'; d = tl(`Patrimoine réparti sur ${ncat} catégorie${ncat > 1 ? 's' : ''}.`, `Wealth spread over ${ncat} categor${ncat > 1 ? 'ies' : 'y'}.`); break;
       case 'av': st = /assurance[\s-]?vie|\bAV\b/i.test(names) ? 'done' : 'check'; d = tl('La fiscalité s’allège après 8 ans de détention : la date d’ouverture compte.', 'Taxation eases after 8 years: the opening date matters.'); break;
