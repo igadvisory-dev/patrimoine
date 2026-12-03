@@ -775,7 +775,6 @@ html.masked .fpti:not(:focus)::placeholder{color:transparent}
 .ftc{text-align:right;font-family:var(--mono);font-size:12.5px;white-space:nowrap}
 .ftc.ftt{color:var(--mute)}
 .ftz{color:var(--mute);opacity:.6}
-.ftcomp{display:block;font-family:var(--mono);font-size:10px;color:var(--mute);margin-top:1px;letter-spacing:.02em}
 .ftf{min-height:48px;border-top:1.5px solid var(--ink);background:color-mix(in srgb,var(--up) 7%,transparent)}
 .ftf .ftl{font-weight:700}
 .ftf .ftc{color:var(--up);font-weight:400;font-size:13px}
@@ -824,7 +823,7 @@ html.masked #finAmt:not(:focus)::placeholder{color:transparent}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 7.0 · 3 Dec 2026</div>
+  <div class="ver">Version 7.1 · 3 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1027,7 +1026,6 @@ html.masked #finAmt:not(:focus)::placeholder{color:transparent}
   <div class="seg4 gseg fkind" id="finKind"><button type="button" data-k="out" class="on">Dépense</button><button type="button" data-k="in">Revenu</button></div>
   <label for="finLabel">Libellé</label><input id="finLabel" autocomplete="off" placeholder="Ex. Loyer"><div class="chips flab hidden" id="finLabs"></div>
   <div id="finShareBox"><label>Partage</label><div class="seg4 gseg" id="finShare"><button type="button" data-s="1" class="on">Commune</button><button type="button" data-s="0">Individuelle</button></div></div>
-  <div id="finEssBox"><label>Type de dépense</label><div class="seg4 gseg" id="finEss"><button type="button" data-e="1" class="on">Incompressible</button><button type="button" data-e="0">Compressible</button></div><p class="hint" id="finEssHint"></p></div>
   <div id="finAmtBox"><label for="finAmt">Montant par mois</label><input id="finAmt" class="amt" inputmode="decimal" autocomplete="off" placeholder="0"></div>
   <div id="finTabBox"><label id="finTabLbl">Montant par mois et par personne</label><div class="fpt" id="finTab"></div></div>
   <button class="btn" type="button" id="finSave">Enregistrer</button>
@@ -1150,7 +1148,7 @@ const EN = {
   'Impossible de joindre les services de prix':'Couldn’t reach the price services', 'Prix crypto indisponibles pour le moment':'Crypto prices unavailable right now',
   'Taux de change indisponibles pour le moment':'Exchange rates unavailable right now',
   // Zakat
-  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'Zakat arrondie':'Rounded zakat', 'Historique':'History', 'Enregistrer':'Save', 'Supprimer ce relevé':'Delete this record', 'Enregistre le calcul pour en garder une trace datée.':'Save the calculation to keep a dated record.', 'Relevé supprimé':'Record deleted', 'Calcul enregistré':'Calculation saved', 'Finances':'Finances', "Capacité d'épargne":'Savings capacity', 'Revenus':'Income', 'Dépenses':'Expenses', '+ Ajouter un revenu':'+ Add income', '+ Ajouter une dépense':'+ Add an expense', 'Montants mensuels. Information générale, pas un conseil personnalisé.':'Monthly amounts. General information, not personal advice.', 'Nouvelle dépense':'New expense', 'Nouveau revenu':'New income', 'Modifier le revenu':'Edit income', 'Modifier la dépense':'Edit expense', 'Dépense':'Expense', 'Revenu':'Income', 'Libellé':'Label', 'Montant':'Amount', 'Montant par mois':'Monthly amount', 'Type de dépense':'Expense type', 'Incompressible':'Essential', 'Compressible':'Non-essential', 'Montant par mois et par personne':'Monthly amount per person', 'Répartition au prorata des revenus':'Split in proportion to income', 'Partage':'Split', 'Commune':'Shared', 'Individuelle':'Individual', 'Personne concernée':'Person', 'Prénom':'First name', 'Par mois':'Monthly', 'Par an':'Yearly', 'Catégorie':'Category', 'Logement':'Housing', 'Courses':'Groceries', 'Transport':'Transport', 'Abonnements':'Subscriptions', 'Loisirs':'Leisure', 'Santé':'Health', 'Impôts':'Taxes', 'Salaire':'Salary', 'Loyers perçus':'Rental income', 'Aides':'Benefits', 'Ex. Loyer':'E.g. Rent', "Points d'attention":'Points of attention', 'Étapes de vie':'Life stages', 'Renseigne ton année de naissance':'Enter your year of birth', 'Année de naissance':'Year of birth', 'Elle reste chiffrée sur ton téléphone, comme le reste.':'It stays encrypted on your phone, like everything else.', 'Rechercher (Ledger, Binance…)':'Search (Ledger, Binance…)', 'Rechercher (BNP, Revolut…)':'Search (Revolut, HSBC…)', 'Rechercher…':'Search…', 'Mes wallets':'My wallets', 'Mes banques':'My banks', 'Tous les wallets':'All wallets', 'Toutes les banques':'All banks', 'Autre wallet…':'Other wallet…', 'Autre banque…':'Other bank…', 'Enregistré':'Saved', 'Calcul indisponible':'Calculation unavailable', 'Un relevé existe déjà aujourd’hui. Le remplacer ?':'A record already exists for today. Replace it?', 'Nisab':'Nisab', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
+  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'Zakat arrondie':'Rounded zakat', 'Historique':'History', 'Enregistrer':'Save', 'Supprimer ce relevé':'Delete this record', 'Enregistre le calcul pour en garder une trace datée.':'Save the calculation to keep a dated record.', 'Relevé supprimé':'Record deleted', 'Calcul enregistré':'Calculation saved', 'Finances':'Finances', "Capacité d'épargne":'Savings capacity', 'Revenus':'Income', 'Dépenses':'Expenses', '+ Ajouter un revenu':'+ Add income', '+ Ajouter une dépense':'+ Add an expense', 'Montants mensuels. Information générale, pas un conseil personnalisé.':'Monthly amounts. General information, not personal advice.', 'Nouvelle dépense':'New expense', 'Nouveau revenu':'New income', 'Modifier le revenu':'Edit income', 'Modifier la dépense':'Edit expense', 'Dépense':'Expense', 'Revenu':'Income', 'Libellé':'Label', 'Montant':'Amount', 'Montant par mois':'Monthly amount', 'Montant par mois et par personne':'Monthly amount per person', 'Répartition au prorata des revenus':'Split in proportion to income', 'Partage':'Split', 'Commune':'Shared', 'Individuelle':'Individual', 'Personne concernée':'Person', 'Prénom':'First name', 'Par mois':'Monthly', 'Par an':'Yearly', 'Catégorie':'Category', 'Logement':'Housing', 'Courses':'Groceries', 'Transport':'Transport', 'Abonnements':'Subscriptions', 'Loisirs':'Leisure', 'Santé':'Health', 'Impôts':'Taxes', 'Salaire':'Salary', 'Loyers perçus':'Rental income', 'Aides':'Benefits', 'Ex. Loyer':'E.g. Rent', "Points d'attention":'Points of attention', 'Étapes de vie':'Life stages', 'Renseigne ton année de naissance':'Enter your year of birth', 'Année de naissance':'Year of birth', 'Elle reste chiffrée sur ton téléphone, comme le reste.':'It stays encrypted on your phone, like everything else.', 'Rechercher (Ledger, Binance…)':'Search (Ledger, Binance…)', 'Rechercher (BNP, Revolut…)':'Search (Revolut, HSBC…)', 'Rechercher…':'Search…', 'Mes wallets':'My wallets', 'Mes banques':'My banks', 'Tous les wallets':'All wallets', 'Toutes les banques':'All banks', 'Autre wallet…':'Other wallet…', 'Autre banque…':'Other bank…', 'Enregistré':'Saved', 'Calcul indisponible':'Calculation unavailable', 'Un relevé existe déjà aujourd’hui. Le remplacer ?':'A record already exists for today. Replace it?', 'Nisab':'Nisab', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
   'Taux':'Rate', 'atteint':'reached', 'non atteint':'not reached', 'cours saisi':'manual price', 'cours actuel':'current price', 'cours de l’or indisponible':'gold price unavailable',
   'Actifs pris en compte':'Assets included', 'Période':'Period', 'Année hégirienne':'Hijri year', '12 mois':'12 months', 'Or / g':'Gold / g',
   'Nisab non atteint : pas de zakat due sur cette période':'Nisab not reached: no zakat due for this period', '2,5 % de':'2.5% of', '2,5 %':'2.5%',
@@ -3086,15 +3084,10 @@ const FIN_CATS = {
 const precMonths = () => Math.min(24, Math.max(1, Math.round(+(S.budget && S.budget.prec) || 3)));
 const budget = () => { const b = S.budget ||= {items:[]}; b.people ||= []; return b; };
 const monthly = it => (num(it.amount) || 0) / (it.per === 'y' ? 12 : 1);
-// Dépense incompressible (par défaut) : ce qui reste à payer même en cas de coup dur ; sert au calcul de l'épargne de précaution.
-const COMP_CUT = .4;
-const isEss = it => it.kind === 'out' && it.essential !== false;
 function finTotals(){
-  const its = budget().items; let inc = 0, exp = 0, inco = 0; const byCat = {};
-  for (const it of its){ const v = monthly(it); if (it.kind === 'in') inc += v; else { exp += v; if (isEss(it)) inco += v; byCat[it.cat] = (byCat[it.cat] || 0) + v; } }
-  // Base de l'épargne de précaution : incompressibles + compressibles réduites de 40 %.
-  const comp = exp - inco, ess = inco + comp * (1 - COMP_CUT);
-  return {inc, exp, inco, comp, ess, cap:inc - exp, byCat};
+  const its = budget().items; let inc = 0, exp = 0; const byCat = {};
+  for (const it of its){ const v = monthly(it); if (it.kind === 'in') inc += v; else { exp += v; byCat[it.cat] = (byCat[it.cat] || 0) + v; } }
+  return {inc, exp, ess:exp, cap:inc - exp, byCat}; // épargne de précaution : sur toutes les dépenses
 }
 const FIN_COL = ['#0F2A44', '#4A6D8F', '#8E99A6', '#C3CBD4', '#6B7078', '#2F4A66', '#A9B6C3', '#D6DCE2'];
 // Répartition par personne : chaque revenu a sa personne ; une dépense commune est partagée
@@ -3135,7 +3128,7 @@ function drawPeople(){
   const tot = P.length > 1, cols = P.length + (tot ? 1 : 0);
   const gt = `grid-template-columns:minmax(0,1.75fr) repeat(${cols},minmax(0,1fr))`;
   const cell = v => `<span class="ftc num">${v == null ? '<span class="ftz">—</span>' : nAmt(v)}</span>`;
-  const row = (g, vals, t) => `<button type="button" class="ftr" style="${gt}" data-fg="${esc(g.k)}"><span class="ftl">${esc(g.label || (g.items[0].kind === 'in' ? tl('Revenu', 'Income') : tl('Dépense', 'Expense')))}${g.items[0].kind === 'out' && !isEss(g.items[0]) ? `<small class="ftcomp">${tl('compressible', 'non-essential')}</small>` : ''}</span>${vals.map(cell).join('')}${tot ? `<span class="ftc ftt num">${nAmt(t)}</span>` : ''}</button>`;
+  const row = (g, vals, t) => `<button type="button" class="ftr" style="${gt}" data-fg="${esc(g.k)}"><span class="ftl">${esc(g.label || (g.items[0].kind === 'in' ? tl('Revenu', 'Income') : tl('Dépense', 'Expense')))}</span>${vals.map(cell).join('')}${tot ? `<span class="ftc ftt num">${nAmt(t)}</span>` : ''}</button>`;
   const sumG = g => g.items.reduce((a, it) => a + monthly(it), 0);
   const perP = (g, n) => { const v = g.items.filter(it => it.who === n).reduce((a, it) => a + monthly(it), 0); return v ? v : null; };
   // Sections repliables (comme sur Patrimoine) : l'en-tête affiche les sous-totaux par personne.
@@ -3174,11 +3167,10 @@ function renderFin(){
   if (f.exp > 0){
     const goal = pm * f.ess, gap = goal - cash;
     keys.push(`<div class="fkey"><div><div>${tl('Dépenses mensuelles', 'Monthly expenses')}</div><small>${tl('communes et individuelles', 'shared and individual')}</small></div><b class="num">${money(f.exp)}</b></div>`);
-    keys.push(`<div class="fkey"><div><div>${tl('Base de précaution', 'Emergency fund basis')}</div><small>${f.comp > 0 ? tl(`incompressibles ${money(f.inco)} + compressibles ${money(f.comp)} − 40 %`, `essential ${money(f.inco)} + non-essential ${money(f.comp)} − 40%`) : tl('dépenses incompressibles', 'essential expenses')}</small></div><b class="num">${money(f.ess)}</b></div>`);
     keys.push(`<div class="fkey"><div><div>${tl('Mois de précaution', 'Emergency months')}</div><small>${tl('repère courant : 3 à 6', 'common guideline: 3 to 6')}</small></div>
       <div class="fstep" role="group" aria-label="${tl('Mois de précaution', 'Months of expenses')}"><button type="button" data-pm="-1" aria-label="${tl('Un mois de moins', 'One month less')}" ${pm <= 1 ? 'disabled' : ''}>−</button><span class="num">${pm} ${tl('mois', pm > 1 ? 'months' : 'month')}</span><button type="button" data-pm="1" aria-label="${tl('Un mois de plus', 'One month more')}" ${pm >= 24 ? 'disabled' : ''}>+</button></div></div>`);
     keys.push(`<div class="fkey"><div><div>${tl('Objectif de précaution', 'Emergency fund target')}</div><small class="${gap > 0 ? 'fko' : 'fok'}">${gap > 0 ? tl(`il manque ${money(gap)}`, `${money(gap)} to go`) : tl('atteint avec le cash disponible', 'reached with available cash')}</small></div><b class="num">${money(goal)}</b></div>`);
-    keys.push(`<div class="fkey"><div><div>${tl('Cash disponible', 'Available cash')}</div><small>${f.ess > 0 ? tl(`soit ${mo(cash / f.ess)} mois de la base de précaution`, `${mo(cash / f.ess)} months of the emergency basis`) : ''}</small></div><b class="num">${money(cash)}</b></div>`);
+    keys.push(`<div class="fkey"><div><div>${tl('Cash disponible', 'Available cash')}</div><small>${f.ess > 0 ? tl(`soit ${mo(cash / f.ess)} mois de dépenses`, `${mo(cash / f.ess)} months of expenses`) : ''}</small></div><b class="num">${money(cash)}</b></div>`);
   }
   if (f.cap > 0) keys.push(`<div class="fkey"><div><div>${tl('Sur un an', 'Over a year')}</div><small>${tl('si cette capacité est épargnée chaque mois', 'if this amount is saved every month')}</small></div><b class="num">${money(f.cap * 12)}</b></div>`);
   $('finKeys').innerHTML = keys.length ? `<div class="fhead"><span>${tl('Objectifs', 'Goals')}</span></div>` + keys.join('') : '';
@@ -3186,7 +3178,7 @@ function renderFin(){
   drawPeople();
   $('finNote').textContent = tl(`Montants mensuels en ${S.base}. Information générale, pas un conseil personnalisé.`, `Monthly amounts in ${S.base}. General information, not personal advice.`);
 }
-let finGroup = [], finKindV = 'out', finShareV = true, finEssV = true, finVals = {};
+let finGroup = [], finKindV = 'out', finShareV = true, finVals = {};
 function finCatsHtml(){}
 // Libellés déjà saisis (gardés même après suppression d'une ligne), filtrés au fil de la saisie.
 function finLabels(kind){
@@ -3206,10 +3198,6 @@ function finTabHtml(){
   const P = budget().people, shared = finKindV === 'out' && finShareV, fp = finPeople();
   $('finAmtBox').classList.toggle('hidden', !shared);
   $('finShareBox').classList.toggle('hidden', finKindV !== 'out');
-  $('finEssBox').classList.toggle('hidden', finKindV !== 'out');
-  $('finEss').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.e === '1') === finEssV));
-  $('finEssHint').textContent = finEssV ? tl('À payer même en cas de coup dur (loyer, crédit, énergie, assurances, courses…) : compte dans l\u2019épargne de précaution.', 'Must be paid even in hard times (rent, loan, energy, insurance, groceries…): counts toward the emergency fund.')
-    : tl('Peut être réduite (loisirs, sorties, abonnements…) : comptée à 60 % dans l\u2019épargne de précaution.', 'Can be cut back (leisure, outings, subscriptions…): counted at 60% in the emergency fund.');
   $('finTabLbl').textContent = shared ? tl('Répartition au prorata des revenus', 'Split in proportion to income') : tl('Montant par mois et par personne', 'Monthly amount per person');
   let h = '';
   if (shared){
@@ -3234,7 +3222,7 @@ function finSetKind(k){
 function finLoad(group){
   finGroup = group; finVals = {};
   const f = group[0];
-  finShareV = f ? isShared(f) : true; finEssV = f ? f.essential !== false : true;
+  finShareV = f ? isShared(f) : true;
   for (const it of group) if (it.who) finVals[it.who] = fmtAmount(String(Math.round(monthly(it) * 100) / 100));
   $('finAmt').value = f && isShared(f) ? fmtAmount(String(Math.round(group.reduce((a, it) => a + monthly(it), 0) * 100) / 100)) : '';
   if (f) $('finLabel').value = f.label || '';
@@ -3251,7 +3239,6 @@ function openFinGroup(key, kind = 'out'){
 const openFin = (id, kind) => { const it = id ? budget().items.find(x => x.id === id) : null; openFinGroup(it ? finKey(it) : null, kind); };
 $('finKind').addEventListener('click', e => { const b = e.target.closest('button'); if (b) finSetKind(b.dataset.k); });
 $('finAmt').addEventListener('input', e => { amountInput(e); finTabHtml(); });
-$('finEss').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; finKeep(); finEssV = b.dataset.e === '1'; finTabHtml(); });
 $('finShare').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; finKeep(); finShareV = b.dataset.s === '1'; finTabHtml(); });
 $('finLabel').addEventListener('input', finLabsHtml);
 $('finLabs').addEventListener('click', e => {
@@ -3296,13 +3283,13 @@ $('finSave').addEventListener('click', async () => {
   if (shared){
     const amt = num($('finAmt').value); if (!(amt > 0)){ toast(tl('Indique un montant', 'Enter an amount')); return; }
     const it = finGroup.find(x => isShared(x)) || {id:uid()};
-    Object.assign(it, {kind:'out', shared:true, essential:finEssV, label, amount:amt, per:'m'}); delete it.who;
+    Object.assign(it, {kind:'out', shared:true, label, amount:amt, per:'m'}); delete it.who; delete it.essential;
     (finGroup.includes(it) ? keep : add).push(it);
   } else {
     for (const n of b.people){
       const amt = num(finVals[n]); if (!(amt > 0)) continue;
       const it = finGroup.find(x => x.who === n && !keep.includes(x)) || {id:uid()};
-      Object.assign(it, {kind:finKindV, shared:finKindV === 'out' ? false : undefined, essential:finKindV === 'out' ? finEssV : undefined, who:n, label, amount:amt, per:'m'});
+      Object.assign(it, {kind:finKindV, shared:finKindV === 'out' ? false : undefined, who:n, label, amount:amt, per:'m'});
       (finGroup.includes(it) ? keep : add).push(it);
     }
     if (!keep.length && !add.length){ toast(b.people.length ? tl('Indique au moins un montant', 'Enter at least one amount') : tl('Ajoute une personne', 'Add a person')); return; }
@@ -3353,7 +3340,7 @@ function alertsList(){
   if (f.ess > 0){
     const m = t.by.compte / f.ess;
     if (m < precMonths() || m > Math.max(12, precMonths() * 2)) out.push({ico:'cash', t:tl(`Cash : ${m.toLocaleString(LOC, {maximumFractionDigits:1})} mois de dépenses`, `Cash: ${m.toLocaleString(LOC, {maximumFractionDigits:1})} months of expenses`),
-      d:tl(`${money(t.by.compte)} pour ${money(f.ess)} de base de précaution par mois. Ton objectif : ${precMonths()} mois.`, `${money(t.by.compte)} for ${money(f.ess)} of monthly emergency basis. Your goal: ${precMonths()} months.`), a:'vFin', l:tl('Voir mes finances', 'See my finances')});
+      d:tl(`${money(t.by.compte)} pour ${money(f.ess)} de dépenses par mois. Ton objectif : ${precMonths()} mois.`, `${money(t.by.compte)} for ${money(f.ess)} of monthly expenses. Your goal: ${precMonths()} months.`), a:'vFin', l:tl('Voir mes finances', 'See my finances')});
   } else if (t.total > 0 && !(f.exp > 0)) out.push({ico:'cash', t:tl('Dépenses non renseignées', 'Expenses not entered'), d:tl('Renseigne-les pour savoir combien de mois ton cash couvre et ce que tu peux épargner.', 'Add them to see how many months your cash covers and what you can save.'), a:'vFin', l:tl('Renseigner', 'Add them')});
   if (hasFin && f.inc > 0 && f.cap < 0) out.push({ico:'minus', t:tl('Dépenses supérieures aux revenus', 'Spending above income'), d:tl(`Écart de ${money(-f.cap)} par mois.`, `A gap of ${money(-f.cap)} a month.`), a:'vFin', l:tl('Voir mes finances', 'See my finances')});
   const zs = (S.zakatSnaps || []).map(x => x.t).sort().pop();
@@ -3396,7 +3383,7 @@ function lifeSteps(age){
     let st = 'check', d = '';
     switch (s.k){
       case 'prec': st = m != null && m >= precMonths() ? 'done' : 'check';
-        d = m != null ? tl(`Cash : ${money(cash)}, soit ${m.toLocaleString(LOC, {maximumFractionDigits:1})} mois de la base de précaution. Ton objectif : ${precMonths()} mois.`, `Cash: ${money(cash)}, i.e. ${m.toLocaleString(LOC, {maximumFractionDigits:1})} months of expenses. Your goal: ${precMonths()} months.`)
+        d = m != null ? tl(`Cash : ${money(cash)}, soit ${m.toLocaleString(LOC, {maximumFractionDigits:1})} mois de dépenses. Ton objectif : ${precMonths()} mois.`, `Cash: ${money(cash)}, i.e. ${m.toLocaleString(LOC, {maximumFractionDigits:1})} months of expenses. Your goal: ${precMonths()} months.`)
           : tl('Repère courant : 3 à 6 mois de dépenses. Renseigne-les dans Finances.', 'Common guideline: 3 to 6 months of expenses. Add them in Finances.'); break;
       case 'div': st = ncat >= 3 ? 'done' : 'check'; d = tl(`Patrimoine réparti sur ${ncat} catégorie${ncat > 1 ? 's' : ''}.`, `Wealth spread over ${ncat} categor${ncat > 1 ? 'ies' : 'y'}.`); break;
       case 'av': st = /assurance[\s-]?vie|\bAV\b/i.test(names) ? 'done' : 'check'; d = tl('La fiscalité s’allège après 8 ans de détention : la date d’ouverture compte.', 'Taxation eases after 8 years: the opening date matters.'); break;
