@@ -1001,7 +1001,7 @@ input,select,.pickbtn{border-radius:14px}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
-  <div class="ver">Version 9.4 · 3 Dec 2026</div>
+  <div class="ver">Version 9.5 · 3 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1104,7 +1104,7 @@ input,select,.pickbtn{border-radius:14px}
       </div>
     </section>
     <section class="card fcard" id="zHist">
-      <div class="fhead"><span>Historique</span><button class="sbtn zsave" type="button" id="zSave"><span class="zs-a">Enregistrer</span><span class="zs-b" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Enregistré</span></span></button></div>
+      <div class="fhead"><span>Historique</span></div>
       <div id="zHistList"></div>
     </section>
    </div>
@@ -2507,7 +2507,7 @@ function openAsset(a){
   setCat(a?.cat || cat); show('assetSheet'); requestAnimationFrame(() => moveSind(false));
 }
 $('btnAdd').addEventListener('click', () => openAsset(null));
-$('tabAdd').addEventListener('click', () => curView === 'vFin' ? openFin(null, 'out') : openAsset(null));
+$('tabAdd').addEventListener('click', () => curView === 'vFin' ? openFin(null, 'out') : curView === 'vZak' ? zSaveNow() : openAsset(null));
 $('list').addEventListener('click', e => {
   const c = e.target.closest('.catrow'); if (c) return toggleCat(c.dataset.cat);
   const ir = e.target.closest('.instrow'); if (ir) return toggleInst(ir.closest('.instb'));
@@ -3042,7 +3042,7 @@ function drawZHist(){
   $('zHistList').innerHTML = list.length ? list.map(sn => `<div class="zsitem${zHOpen.has(sn.id) ? ' xopen' : ''}" data-zs="${sn.id}"><div class="zsw2"><button type="button" class="zsdel" aria-label="Supprimer">Supprimer</button>
       <button type="button" class="row zsfront" aria-expanded="${zHOpen.has(sn.id)}"><div class="nm"><div>${zDate(sn.t)}</div><small class="num">Base ${money(sn.base, sn.cur)}${sn.nisab != null ? ' · nisab ' + money(sn.nisab, sn.cur) : ''}</small></div><div class="val num">${money(sn.pay, sn.cur)}</div>${ZCHEV}</button></div>
       <div class="zsdrill"><div>${sn.cats && Object.values(sn.cats)[0] && 'rows' in Object.values(sn.cats)[0] ? zSnapDetail(sn) : ''}</div></div></div>`).join('')
-    : '<div class="hint zsempty">Enregistre le calcul pour en garder une trace datée.</div>';
+    : `<div class="hint zsempty">${tl('Touche + pour enregistrer le calcul et en garder une trace datée.', 'Tap + to save the calculation and keep a dated record.')}</div>`;
 }
 async function zDelete(id){
   const sn = zSnaps().find(x => x.id === id); if (!sn) return false;
@@ -3069,12 +3069,13 @@ function openZSnap(id){
   $('zsDel').onclick = async () => { if (await zDelete(id)) hideSheet($('zsSheet')); };
   show('zsSheet');
 }
-$('zSave').addEventListener('click', async () => {
+async function zSaveNow(){
   const sn = zSnapshot(); if (!sn){ toast('Calcul indisponible'); return; }
   const same = zSnaps().find(x => x.t === sn.t);
   if (same && !await ask('Un relevé existe déjà aujourd’hui. Le remplacer ?')) return;
   S.zakatSnaps = zSnaps().filter(x => x.t !== sn.t).concat(sn); await save();
-  zSavedBtn();
+  toast(tl('Calcul enregistré dans l’historique', 'Calculation saved to history'));
+  $('zHistList').closest('.card').scrollIntoView({behavior:'smooth', block:'start'});
   const prev = same && $('zHistList').querySelector(`.zsitem[data-zs="${same.id}"]`);
   if (prev){ zHOpen.delete(same.id); await zCollapse(prev); }
   const empty = $('zHistList').querySelector('.zsempty');
@@ -3082,7 +3083,7 @@ $('zSave').addEventListener('click', async () => {
   drawZHist();
   const it = $('zHistList').querySelector(`.zsitem[data-zs="${sn.id}"]`);
   if (it){ zExpand(it); it.querySelector('.zsfront').classList.add('zflash'); setTimeout(() => it.querySelector('.zsfront')?.classList.remove('zflash'), 1600); }
-});
+}
 // Transitions de l'historique : une ligne s'ouvre en hauteur à l'ajout, se replie à la suppression.
 const ZEASE = 'cubic-bezier(.2,.8,.2,1)';
 function zExpand(el){
@@ -3092,13 +3093,6 @@ function zExpand(el){
 function zCollapse(el){
   const h = el.offsetHeight; el.style.overflow = 'hidden';
   return el.animate([{height:h + 'px', opacity:1}, {height:'0px', opacity:0, borderTopColor:'transparent'}], {duration:300, easing:ZEASE, fill:'forwards'}).finished;
-}
-// Le bouton confirme l'enregistrement (coche + « Enregistré ») puis revient en douceur.
-let zSavedT = 0;
-function zSavedBtn(){
-  // Les deux libellés occupent la même cellule : le bouton garde la largeur du plus long, rien n'est coupé.
-  const b = $('zSave'); b.classList.remove('done'); void b.offsetWidth; b.classList.add('done');
-  clearTimeout(zSavedT); zSavedT = setTimeout(() => b.classList.remove('done'), 1700);
 }
 // Fermer un niveau referme ceux du dessous (comme sur la page Patrimoine).
 function zHClose(box, pre, cat){
@@ -3614,6 +3608,7 @@ function showView(v, anim = true){
   tabs.forEach(t => { t.classList.toggle('on', t.dataset.v === v); t.toggleAttribute('aria-current', t.dataset.v === v); if (t.dataset.v === v) t.setAttribute('aria-current', 'page'); });
   document.querySelector('#tabbar .tind').style.transform = `translateX(${idx * 104}px)`;
   curView = v; try { localStorage.setItem('patrimony.tab', v); } catch(e){}
+  $('tabAdd').setAttribute('aria-label', v === 'vZak' ? tl('Enregistrer le calcul', 'Save the calculation') : v === 'vFin' ? tl('Ajouter un revenu ou une dépense', 'Add income or an expense') : tl('Ajouter un actif', 'Add an asset'));
   const swap = () => { old.classList.add('hidden'); old.classList.remove('vout'); nw.classList.remove('hidden'); nw.style.setProperty('--vx', 16 * dir + 'px'); nw.classList.remove('vin'); void nw.offsetWidth; nw.classList.add('vin'); $('app').scrollTo(0, 0); if (v === 'vPat') fitTotal(); else if (v === 'vFin') renderFin(); else if (v === 'vDef') drawLife(); else renderZakat(); };
   if (!anim){ swap(); return; }
   old.style.setProperty('--vx', 16 * dir + 'px'); old.classList.add('vout'); setTimeout(swap, 150);
