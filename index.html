@@ -1055,7 +1055,6 @@ input,select,.pickbtn{border-radius:14px}
 .fmonths{font-size:12.5px;color:var(--mute);margin:-4px 2px 12px;line-height:1.35}
 #finReal .ftb .ftsr{cursor:pointer}
 #finReal .frr{margin-bottom:0!important}
-#finReal .frr .ftst{padding-left:19px}
 #finReal .frr .ftsn{white-space:nowrap!important}
 #finReal .ftf .ftl{white-space:nowrap}
 #finReal .frb .ovin>.ftb+.ftb>.ftsr,#finReal .frb .ovin>.ftsr+.ftb>.ftsr,#finReal .frb .ovin>.ftb+.ftsr{border-top:1px solid var(--line)!important}
@@ -1064,6 +1063,13 @@ input,select,.pickbtn{border-radius:14px}
 #finReal .frend .ftc{font-weight:700;color:var(--ink)}
 #finReal .frsav{width:100%;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;color:inherit;text-align:left;cursor:pointer;padding-left:0;padding-right:0}
 #finReal .frsav .ftc.fest{font-weight:800!important}
+/* Tableau Réel : même mise en forme que le tableau Budget */
+#finReal{padding:6px 16px!important;overflow:hidden;border-radius:var(--r-b)}
+#finReal .fth,#finReal .ftr,#finReal .ftf,#finReal .ftsr,#finReal .fts{padding-left:0!important;padding-right:0!important}
+#finReal .fth{min-height:56px;padding-top:0!important;padding-bottom:0!important;align-items:center}
+#finReal .ftbud{font-size:16px!important;font-weight:400!important;color:var(--ink)!important;gap:0}
+#finReal .ftbud .ftch{width:13px;margin-right:12px;color:var(--mute)}
+#finReal .frr .ftst{padding-left:20px!important}
 </style>
 </head>
 <body>
@@ -1079,7 +1085,7 @@ input,select,.pickbtn{border-radius:14px}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 2.5 · 4 Dec 2026</div>
+  <div class="ver">Version 2.6 · 4 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -3555,17 +3561,17 @@ function drawReal(){
   $('finMonthS').classList.toggle('hidden', !$('finMonthS').textContent);
   if (hasP && !finIsReal() && !budget().items.length){ $('finInCard').classList.add('hidden'); $('finOutCard').classList.add('hidden'); $('finKeys').classList.add('hidden'); $('finRate').classList.remove('hidden'); $('finRate').textContent = tl('Aucun budget pour ce mois.', 'No budget for this month.'); }
   if (finIsReal()){ $('finPeople').classList.add('hidden'); $('finKeys').classList.add('hidden'); $('finInCard').classList.add('hidden'); $('finOutCard').classList.add('hidden'); }
-  if (!on){ $('finLbl').textContent = hasP ? tl(`Capacité d'épargne · ${ymLabel(k0, {month:'long'}).toLowerCase()}`, `Savings capacity · ${ymLabel(k0, {month:'long'})}`) : tl("Capacité d'épargne", 'Savings capacity'); $('finRateT').querySelector('small').textContent = tl('épargne', 'saved'); return; }
+  if (!on){ $('finLbl').textContent = tl("Capacité d'épargne", 'Savings capacity'); $('finRateT').querySelector('small').textContent = tl('épargne', 'saved'); return; }
   const k = realKey(), d = realData(k), P = d.P, tot = P.length > 1, cols = P.length + (tot ? 1 : 0);
   $('finMonthL').textContent = ymLabel(k);
   // Héros : épargne réelle du mois et écart avec le budget.
-  $('finLbl').textContent = tl(`Épargne réelle · ${ymLabel(k, {month:'long'}).toLowerCase()}`, `Actual savings · ${ymLabel(k, {month:'long'})}`);
+  $('finLbl').textContent = tl('Épargne réelle', 'Actual savings');
   $('finCap').innerHTML = d.savT == null ? '—' : (d.savT < 0 ? '−' : '') + money(Math.abs(d.savT)); fitEl($('finCap')); $('finCap').classList.toggle('neg', d.savT < 0);
   const gap = (d.savT || 0) - d.capT;
   $('finRateT').classList.toggle('hidden', d.savT == null || !budget().items.length); $('finRate').classList.add('hidden');
   $('finRateV').innerHTML = (gap > 0 ? '+' : gap < 0 ? '−' : '') + nAmt(Math.abs(gap)); $('finRateT').querySelector('small').textContent = tl('vs budget', 'vs budget');
-  const gt = `grid-template-columns:minmax(0,1.95fr) repeat(${cols},minmax(0,1fr))`;
-  const cell = c => `<span class="ftc num${c.est ? ' fest' : ''}">${c.v == null ? '<span class="ftz">—</span>' : (c.v < 0 ? '−' : '') + nAmt(Math.abs(c.v))}</span>`;
+  const gt = `grid-template-columns:minmax(0,1.75fr) repeat(${cols},minmax(0,1fr))`;
+  const cell = c => `<span class="ftc num${c.est ? ' fest' : ''}">${c.v == null || (c.v === 0 && c.est) ? '<span class="ftz">—</span>' : (c.v < 0 ? '−' : '') + nAmt(Math.abs(c.v))}</span>`;
   const sumC = r => { const vs = P.map(n => d.rows[r][n]); return {v:vs.some(c => c.v == null) ? null : vs.reduce((a, c) => a + c.v, 0), est:vs.every(c => c.est)}; };
   const day = (r) => r === 'start' ? tl(`1er ${ymLabel(k, {month:'short'}).toLowerCase().replace('.', '')}`, `${ymLabel(k, {month:'short'})} 1`) : r === 'end' ? `${ymLast(k)} ${ymLabel(k, {month:'short'}).toLowerCase().replace('.', '')}` : '';
   const row = r => `<button type="button" class="ftsr frr" style="${gt}" data-rr="${r}"><span class="ftl ftst"><span class="ftsn">${tl(...REAL_ROWS[r])}${day(r) ? `<small>${day(r)}</small>` : ''}</span></span>${P.map(n => cell(d.rows[r][n])).join('')}${tot ? cell(sumC(r)) : ''}</button>`;
@@ -3582,7 +3588,6 @@ function drawReal(){
   const savCell = (c, inc) => c.v == null ? '<span class="ftc num"><span class="ftz">—</span></span>' : c.est ? `<span class="ftc num fest">${c.v < 0 ? '−' : ''}${nAmt(Math.abs(c.v))}</span>` : capCell(c.v, inc);
   h += `<button type="button" class="ftf frsav" style="${gt}" data-rr="sav"><span class="ftl">${tl('Épargne', 'Savings')}</span>${P.map(n => savCell(d.rows.sav[n], d.rows.inc[n].v)).join('')}${tot ? savCell({v:d.savT, est:savEst}, d.incT) : ''}</button>`;
   h += row('end').replace('<button type="button"', '<div').replace(/ data-rr="end"/, '').replace('</button>', '</div>').replace('ftsr frr', 'ftsr frr frend');
-  h += `<p class="freh">${tl('En gris : montants prévus, pas encore saisis. Touche une ligne pour la renseigner, ou + pour en ajouter une. Le solde final se calcule tout seul : solde initial + revenus − dépenses − épargne.', 'Grey: planned amounts not entered yet. Tap a row to fill it in, or + to add one. Closing balance = opening + income − expenses − savings.')}</p>`;
   $('finReal').innerHTML = h;
 }
 let realRow = null;
