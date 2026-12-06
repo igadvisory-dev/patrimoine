@@ -1235,7 +1235,12 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
 #precPSub .lst{margin-right:6px;vertical-align:1px}
 #precPage{padding:14px 16px!important;margin-top:14px}
 #precPage .lpring{width:130px;height:130px}
-[data-lk="prec"] .lhead::after{content:"›";margin-left:8px;color:var(--mute);font-size:20px;line-height:1}
+.lsti{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center}
+.lsti.done{color:var(--up);background:color-mix(in srgb,var(--up) 16%,transparent)}
+.lsti.check{color:light-dark(#9A6B00,#FFD54A);background:rgba(255,213,74,.15)}
+.lsti.na,.lsti.later{color:var(--mute);background:var(--panel2)}
+#precPSub .lsti{display:inline-grid;width:24px;height:24px;vertical-align:-6px;margin-right:6px}
+#precPSub .lsti svg{width:13px;height:13px}
 </style>
 </head>
 <body>
@@ -1251,7 +1256,7 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 6.4 · 7 Dec 2026</div>
+  <div class="ver">Version 6.5 · 7 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -4290,8 +4295,7 @@ function lifeSteps(age){
     let st = 'check', d = '';
     switch (s.k){
       case 'prec': st = m != null && m >= precMonths() ? 'done' : 'check';
-        d = m != null ? tl(`Cash : ${money(cash)}, soit ${m.toLocaleString(LOC, {maximumFractionDigits:0})} mois de dépenses. Ton objectif : ${precMonths()} mois.`, `Cash: ${money(cash)}, i.e. ${m.toLocaleString(LOC, {maximumFractionDigits:0})} months of expenses. Your goal: ${precMonths()} months.`)
-          : tl('Repère courant : 3 à 6 mois de dépenses. Renseigne-les dans Finances.', 'Common guideline: 3 to 6 months of expenses. Add them in Finances.'); break;
+        d = tl('Faire face aux imprévus', 'Handle the unexpected'); break;
       case 'div': st = ncat >= 3 ? 'done' : 'check'; d = tl(`Patrimoine réparti sur ${ncat} catégorie${ncat > 1 ? 's' : ''}.`, `Wealth spread over ${ncat} categor${ncat > 1 ? 'ies' : 'y'}.`); break;
       case 'av': st = /assurance[\s-]?vie|\bAV\b/i.test(names) ? 'done' : 'check'; d = tl('La fiscalité s’allège après 8 ans de détention : la date d’ouverture compte.', 'Taxation eases after 8 years: the opening date matters.'); break;
       case 'home': st = hasImmo ? 'done' : 'check'; d = hasImmo ? tl('Un bien immobilier est enregistré.', 'A property is recorded.') : tl('Acheter ou rester locataire : un choix qui dépend de ta situation.', 'Buying or renting: a choice that depends on your situation.'); break;
@@ -4337,12 +4341,14 @@ $('precPage').addEventListener('change', async e => { if (e.target.id === 'lifeP
 // Page dédiée de l'épargne de précaution (ouverte depuis le défi).
 function drawPrecPage(){
   const d = lifePrecData(), st = d.base && d.cash >= d.goal ? 'done' : 'check';
-  $('precPSub').innerHTML = `<span class="lst ${st}">${tl(...LST[st])}</span> ${tl('De quoi tenir plusieurs mois sans revenu. Calculé à partir de ton cash et de tes dépenses.', 'Enough to live several months without income. Computed from your cash and expenses.')}`;
+  $('precPSub').innerHTML = `${lstIco(st)} ${tl('De quoi tenir plusieurs mois sans revenu. Calculé à partir de ton cash et de tes dépenses.', 'Enough to live several months without income. Computed from your cash and expenses.')}`;
   $('precPage').innerHTML = lifePrecHtml();
 }
 function openPrecPage(){ drawPrecPage(); $('vDef').classList.add('hidden'); const v = $('vPrec'); v.classList.remove('hidden'); v.style.setProperty('--vx', '16px'); v.classList.remove('vin'); void v.offsetWidth; v.classList.add('vin'); $('app').scrollTo(0, 0); }
 function closePrecPage(){ if ($('vPrec').classList.contains('hidden')) return; $('vPrec').classList.add('hidden'); const v = $('vDef'); v.classList.remove('hidden'); v.style.setProperty('--vx', '-16px'); v.classList.remove('vin'); void v.offsetWidth; v.classList.add('vin'); drawLife(); }
 $('precBack').addEventListener('click', closePrecPage);
+// Statut d'un défi : coche verte (fait), croix jaune (à vérifier), tiret gris (non concerné).
+const lstIco = st => `<span class="lsti ${st}" role="img" aria-label="${tl(...LST[st])}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${st === 'done' ? '<path d="m5 12.5 4.5 4.5L19 7.5"/>' : st === 'na' || st === 'later' ? '<path d="M6 12h12"/>' : '<path d="M7 7l10 10M17 7 7 17"/>'}</svg></span>`;
 const LST = {done:['Fait', 'Done'], check:['À vérifier', 'To check'], later:['Plus tard', 'Later'], na:['Non concerné', 'Not relevant']};
 let lifeOpen = null;
 function drawLife(){
@@ -4354,7 +4360,7 @@ function drawLife(){
   const bo = {done:0, check:1, later:2};
   $('lifeBar').innerHTML = [...act].sort((a, b) => bo[a.st] - bo[b.st]).map(s => `<i class="${s.st}"></i>`).join('');
   $('lifeList').innerHTML = st.map(s => `<div class="lstep ${s.st}${lifeOpen === s.k ? ' open' : ''}" data-lk="${s.k}">
-      <button type="button" class="lhead" aria-expanded="${lifeOpen === s.k}"><span class="ltx"><b>${tl(s.t, s.te)}</b><span>${s.d}</span></span><span class="lst ${s.st}">${tl(...LST[s.st])}</span></button>
+      <button type="button" class="lhead" aria-expanded="${lifeOpen === s.k}"><span class="ltx"><b>${tl(s.t, s.te)}</b><span>${s.d}</span></span>${lstIco(s.st)}</button>
       <div class="lacts">${s.autoOnly ? '' : s.st !== 'done' ? `<button type="button" data-lm="done">${tl('Marquer comme fait', 'Mark as done')}</button>` : ''}${!s.autoOnly && s.st !== 'na' ? `<button type="button" data-lm="na">${tl('Ne me concerne pas', 'Not relevant')}</button>` : ''}${s.mark ? `<button type="button" data-lm="">${tl('Rétablir', 'Reset')}</button>` : ''}</div></div>`).join('');
 }
 $('lifeList').addEventListener('click', async e => {
