@@ -1207,6 +1207,28 @@ header.top{position:sticky;top:0;z-index:12;background:var(--bg);padding-top:cal
 header.top::after{content:"";position:absolute;left:-100vmax;right:-100vmax;top:100%;height:18px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
 button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-align:right;justify-self:stretch;display:block;width:100%}
 .lauto{font-size:12.5px;color:var(--mute);margin:0;line-height:1.4}
+/* Épargne de précaution dans Défis (anneau) */
+.lprec{padding:4px 0 6px}
+.lpr-top{display:flex;align-items:center;gap:16px;margin:6px 0 4px}
+.lpring{width:110px;height:110px;flex:none}
+.lpr-bg{fill:none;stroke:var(--panel2);stroke-width:12}
+.lpr-fg{fill:none;stroke:var(--sun);stroke-width:12;stroke-linecap:round;transition:stroke-dasharray .4s ease}
+.lpr-fg.ok{stroke:var(--up)}
+.lpr-n{font-family:var(--disp);font-weight:800;font-size:20px;fill:var(--ink)}
+.lpr-s{font-size:9.5px;fill:var(--mute)}
+.lpr-kv{flex:1;font-size:13.5px;line-height:1.85}
+.lpr-kv>div{display:flex;justify-content:space-between;color:var(--mute)}
+.lpr-kv b{color:var(--ink);font-weight:700}
+.lpr-kv b.miss{color:light-dark(#9A6B00,#FFD54A)} .lpr-kv b.ok{color:var(--up)}
+.lpr-kv small{font-size:12px;color:var(--mute)}
+.lpr-obj{display:flex;justify-content:space-between;font-size:13.5px;color:var(--mute);margin-top:8px}
+.lpr-obj b{color:var(--ink)}
+#lifePrecR{-webkit-appearance:none;appearance:none;position:relative;z-index:1;width:100%;height:30px;margin:0;padding:0;border:0;background:transparent;box-shadow:none;min-height:0}
+#lifePrecR::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold) var(--p),color-mix(in srgb,var(--line) 80%,var(--mute) 20%) var(--p))}
+#lifePrecR::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold) var(--p),color-mix(in srgb,var(--line) 80%,var(--mute) 20%) var(--p))}
+#lifePrecR::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:13px;background:var(--panel);border:2px solid var(--gold);margin-top:-11px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+#lifePrecR::-moz-range-thumb{width:22px;height:22px;border-radius:13px;background:var(--panel);border:2px solid var(--gold)}
+.lprec .lauto{margin-top:8px}
 </style>
 </head>
 <body>
@@ -1222,7 +1244,7 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 6.2 · 7 Dec 2026</div>
+  <div class="ver">Version 6.3 · 7 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -3651,7 +3673,7 @@ function renderFin(){
   }
   const po = !!(S.ui || {}).fprec, last = keys.pop() || '';
   $('finKeys').innerHTML = (keys.length || last) ? `<div class="ovb fpb${po ? ' open' : ''}"><button type="button" class="fhead fptg" data-fp aria-expanded="${po}"><span class="fptl"><svg class="ftch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>${tl('Épargne de précaution', 'Emergency fund')}</span>${reached === null ? '' : `<span id="precBadge" class="fgoal num${reached ? '' : ' no'}" title="${tl('Cash disponible', 'Available cash')}">${money(cash)}</span>`}</button><div class="drill"><div class="ovin">${keys.join('')}</div></div></div>` + last : '';
-  $('finKeys').classList.toggle('hidden', !keys.length);
+  $('finKeys').classList.add('hidden'); // l'épargne de précaution se trouve maintenant dans Défis
   drawPeople();
   drawReal();
 }
@@ -4271,6 +4293,36 @@ function lifeSteps(age){
     return {...s, st:mark === 'done' ? 'done' : mark === 'na' ? 'na' : st, auto:st, mark, d, autoOnly};
   });
 }
+// Épargne de précaution (défi) : anneau des mois couverts, chiffres clés et curseur du nombre de mois.
+function lifePrecData(pm = precMonths()){
+  const f = finTotals(), cash = totals().by.compte || 0, base = f.exp > 0 ? (Math.round(f.ess / 100) * 100 || f.ess) : 0;
+  const goal = pm * base, miss = Math.max(0, goal - cash), cov = base > 0 ? cash / base : 0;
+  return {pm, base, cash, goal, miss, cov, cap:f.cap, r:goal > 0 ? Math.min(1, cash / goal) : 0};
+}
+function lifePrecHtml(){
+  const d = lifePrecData();
+  if (!d.base) return `<p class="lauto">${tl('Renseigne tes dépenses dans Finances pour calculer ton épargne de précaution.', 'Add your expenses in Finances to compute your emergency savings.')}</p>`;
+  const C = 2 * Math.PI * 46, ticks = Array.from({length:12}, (_, k) => `<span style="left:calc(13px + (100% - 26px) * ${k} / 11)" class="${k + 1 === d.pm ? 'on' : ''}">${k + 1}</span>`).join('');
+  return `<div class="lprec">
+    <div class="lpr-top"><svg class="lpring" viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="46" class="lpr-bg"/><circle cx="55" cy="55" r="46" class="lpr-fg${d.r >= 1 ? ' ok' : ''}" id="lpArc" stroke-dasharray="${(d.r * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 55 55)"/><text x="55" y="54" text-anchor="middle" class="lpr-n" id="lpRing">${Math.min(d.pm, Math.floor(d.cov))}/${d.pm}</text><text x="55" y="71" text-anchor="middle" class="lpr-s">${tl('mois couverts', 'months covered')}</text></svg>
+      <div class="lpr-kv"><div><span>${tl('Cash', 'Cash')}</span><b class="num">${nAmt(d.cash)}</b></div><div><span>${tl('Objectif', 'Target')}</span><b class="num" id="lpGoal">${nAmt(d.goal)}</b></div><div><span>${tl('Reste', 'Left')}</span><b class="num${d.miss > 0 ? ' miss' : ' ok'}" id="lpMiss">${nAmt(d.miss)}</b></div><small id="lpMissS">${lifePrecLeft(d)}</small></div></div>
+    <div class="lpr-obj"><span>${tl('Objectif', 'Target')}</span><b id="lpN">${d.pm} ${tl('mois', d.pm > 1 ? 'months' : 'month')}</b></div>
+    <div class="frange"><input type="range" id="lifePrecR" min="1" max="12" step="1" value="${d.pm}" style="--p:${(d.pm - 1) / 11 * 100}%" aria-label="${tl('Mois de précaution', 'Emergency months')}"></div>
+    <div class="fticks" aria-hidden="true"><i class="frz"></i>${ticks}</div>
+    <p class="lauto">${tl(`Dépenses mensuelles ≈ ${nAmt(d.base)} (communes et individuelles). En pratique : 3 à 6 mois.`, `Monthly expenses ≈ ${nAmt(d.base)} (shared and individual). Common guideline: 3 to 6 months.`)}</p></div>`;
+}
+const lifePrecLeft = d => d.miss <= 0 ? tl('Objectif couvert', 'Target covered') : d.cap > 0 ? tl(`≈ ${Math.ceil(d.miss / d.cap)} mois d’épargne`, `≈ ${Math.ceil(d.miss / d.cap)} months of savings`) : '';
+function lifePrecLive(pm){
+  const d = lifePrecData(pm), C = 2 * Math.PI * 46;
+  $('lpN').textContent = `${pm} ${tl('mois', pm > 1 ? 'months' : 'month')}`; $('lpGoal').innerHTML = nAmt(d.goal);
+  $('lpMiss').innerHTML = nAmt(d.miss); $('lpMiss').classList.toggle('miss', d.miss > 0); $('lpMiss').classList.toggle('ok', d.miss <= 0);
+  $('lpMissS').textContent = lifePrecLeft(d); $('lpRing').textContent = `${Math.min(pm, Math.floor(d.cov))}/${pm}`;
+  $('lpArc').setAttribute('stroke-dasharray', `${(d.r * C).toFixed(1)} ${C.toFixed(1)}`); $('lpArc').classList.toggle('ok', d.r >= 1);
+  $('lifePrecR').style.setProperty('--p', (pm - 1) / 11 * 100 + '%');
+  document.querySelectorAll('.lprec .fticks span').forEach((t, k) => t.classList.toggle('on', k + 1 === pm));
+}
+$('lifeList').addEventListener('input', e => { if (e.target.id === 'lifePrecR'){ const v = +e.target.value; budget().prec = v; lifePrecLive(v); } });
+$('lifeList').addEventListener('change', async e => { if (e.target.id === 'lifePrecR'){ await save(); drawLife(); } });
 const LST = {done:['Fait', 'Done'], check:['À vérifier', 'To check'], later:['Plus tard', 'Later'], na:['Non concerné', 'Not relevant']};
 let lifeOpen = null;
 function drawLife(){
@@ -4283,7 +4335,7 @@ function drawLife(){
   $('lifeBar').innerHTML = [...act].sort((a, b) => bo[a.st] - bo[b.st]).map(s => `<i class="${s.st}"></i>`).join('');
   $('lifeList').innerHTML = st.map(s => `<div class="lstep ${s.st}${lifeOpen === s.k ? ' open' : ''}" data-lk="${s.k}">
       <button type="button" class="lhead" aria-expanded="${lifeOpen === s.k}"><span class="ltx"><b>${tl(s.t, s.te)}</b><span>${s.d}</span></span><span class="lst ${s.st}">${tl(...LST[s.st])}</span></button>
-      <div class="lacts">${s.autoOnly ? `<p class="lauto">${tl('Calculé automatiquement à partir de ton cash et de tes dépenses (page Finances).', 'Computed automatically from your cash and expenses (Finances page).')}</p>` : ''}${s.autoOnly ? '' : s.st !== 'done' ? `<button type="button" data-lm="done">${tl('Marquer comme fait', 'Mark as done')}</button>` : ''}${!s.autoOnly && s.st !== 'na' ? `<button type="button" data-lm="na">${tl('Ne me concerne pas', 'Not relevant')}</button>` : ''}${s.mark ? `<button type="button" data-lm="">${tl('Rétablir', 'Reset')}</button>` : ''}</div></div>`).join('');
+      <div class="lacts">${s.autoOnly ? lifePrecHtml() : ''}${s.autoOnly ? '' : s.st !== 'done' ? `<button type="button" data-lm="done">${tl('Marquer comme fait', 'Mark as done')}</button>` : ''}${!s.autoOnly && s.st !== 'na' ? `<button type="button" data-lm="na">${tl('Ne me concerne pas', 'Not relevant')}</button>` : ''}${s.mark ? `<button type="button" data-lm="">${tl('Rétablir', 'Reset')}</button>` : ''}</div></div>`).join('');
 }
 $('lifeList').addEventListener('click', async e => {
   if (e.target.closest('#lifeOk')){
