@@ -1158,6 +1158,8 @@ button.frtile{cursor:pointer}
 #txSheet select.txsel,#txSheet .txwho select{width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:4px 10px!important;border:0!important;border-radius:8px!important;font-size:12.5px!important;line-height:1.3!important;box-shadow:none!important}
 #txSheet .txi{min-height:60px}
 .txh>span{line-height:1.35}
+.txbtns{display:flex;gap:6px}
+#finReal .frro{cursor:default}
 </style>
 </head>
 <body>
@@ -1173,7 +1175,7 @@ button.frtile{cursor:pointer}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 4.1 · 6 Dec 2026</div>
+  <div class="ver">Version 4.2 · 6 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1385,6 +1387,7 @@ button.frtile{cursor:pointer}
   <div class="seg4 gseg fkind" id="finKind"><button type="button" data-k="out" class="on">Dépense</button><button type="button" data-k="in">Revenu</button></div>
   <label for="finLabel">Libellé</label><div class="flbox" id="finLabBox"><input id="finLabel" autocomplete="off" placeholder="Ex. Loyer"><button type="button" class="flt hidden" id="finLabT" aria-label="Libellés déjà saisis" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="flist hidden" id="finLabs"></div></div>
   <div id="finShareBox"><label>Partage</label><div class="seg4 gseg" id="finShare"><button type="button" data-s="1" class="on">Commune</button><button type="button" data-s="0">Individuelle</button></div></div>
+  <div id="finDateBox" class="hidden"><label for="finDate">Date de l’opération</label><input id="finDate" type="date"></div>
   <div id="finAmtBox"><label for="finAmt">Montant par mois</label><input id="finAmt" class="amt" inputmode="decimal" autocomplete="off" placeholder="0"></div>
   <div id="finTabBox"><label id="finTabLbl">Montant par mois et par personne</label><div class="fpt" id="finTab"></div></div>
   <button class="btn" type="button" id="finSave">Enregistrer</button>
@@ -1538,7 +1541,7 @@ const EN = {
   'Impossible de joindre les services de prix':'Couldn’t reach the price services', 'Prix crypto indisponibles pour le moment':'Crypto prices unavailable right now',
   'Taux de change indisponibles pour le moment':'Exchange rates unavailable right now',
   // Zakat
-  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'Zakat arrondie':'Rounded zakat', 'Historique':'History', 'Enregistrer':'Save', 'Supprimer ce relevé':'Delete this record', 'Enregistre le calcul pour en garder une trace datée.':'Save the calculation to keep a dated record.', 'Relevé supprimé':'Record deleted', 'Calcul enregistré':'Calculation saved', 'Finances':'Finances', "Capacité d'épargne":'Savings capacity', 'Revenus':'Income', 'Dépenses':'Expenses', '+ Ajouter un revenu':'+ Add income', '+ Ajouter une dépense':'+ Add an expense', 'Montants mensuels. Information générale, pas un conseil personnalisé.':'Monthly amounts. General information, not personal advice.', 'Nouvelle dépense':'New expense', 'Nouveau revenu':'New income', 'Modifier le revenu':'Edit income', 'Modifier la dépense':'Edit expense', 'Dépense':'Expense', 'Revenu':'Income', 'Libellé':'Label', 'Montant':'Amount', 'Montant par mois':'Monthly amount', 'Montant par mois et par personne':'Monthly amount per person', 'Répartition au prorata des revenus':'Split in proportion to income', 'Partage':'Split', 'Commune':'Shared', 'Individuelle':'Individual', 'Personne concernée':'Person', 'Prénom':'First name', 'Par mois':'Monthly', 'Par an':'Yearly', 'Catégorie':'Category', 'Logement':'Housing', 'Courses':'Groceries', 'Transport':'Transport', 'Abonnements':'Subscriptions', 'Loisirs':'Leisure', 'Santé':'Health', 'Impôts':'Taxes', 'Salaire':'Salary', 'Loyers perçus':'Rental income', 'Aides':'Benefits', 'Ex. Loyer':'E.g. Rent', "Points d'attention":'Points of attention', 'Étapes de vie':'Life stages', 'Défis':'Challenges', 'Défis relevés':'Challenges completed', 'Réel':'Actual', 'Importer un relevé':'Import a statement', 'Rattacher à une ligne':'File under a line', 'Personne':'Person', 'Classer':'File', 'Supprimer l’opération':'Delete transaction', 'Compte de':'Account of', 'Les deux':'Both', 'Partir de zéro':'Start from scratch', 'Aucune ligne au budget.':'No budget line.', 'Supprimer la ligne':'Delete line', 'Reprendre les montants prévus':'Use planned amounts', 'épargne':'saved', "Taux d'épargne":'Savings rate', 'Renseigne ton année de naissance':'Enter your year of birth', 'Année de naissance':'Year of birth', 'Elle reste chiffrée sur ton téléphone, comme le reste.':'It stays encrypted on your phone, like everything else.', 'Rechercher (Ledger, Binance…)':'Search (Ledger, Binance…)', 'Rechercher (BNP, Revolut…)':'Search (Revolut, HSBC…)', 'Rechercher…':'Search…', 'Mes wallets':'My wallets', 'Mes banques':'My banks', 'Tous les wallets':'All wallets', 'Toutes les banques':'All banks', 'Autre wallet…':'Other wallet…', 'Autre banque…':'Other bank…', 'Enregistré':'Saved', 'Calcul indisponible':'Calculation unavailable', 'Un relevé existe déjà aujourd’hui. Le remplacer ?':'A record already exists for today. Replace it?', 'Nisab':'Nisab', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
+  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'Zakat arrondie':'Rounded zakat', 'Historique':'History', 'Enregistrer':'Save', 'Supprimer ce relevé':'Delete this record', 'Enregistre le calcul pour en garder une trace datée.':'Save the calculation to keep a dated record.', 'Relevé supprimé':'Record deleted', 'Calcul enregistré':'Calculation saved', 'Finances':'Finances', "Capacité d'épargne":'Savings capacity', 'Revenus':'Income', 'Dépenses':'Expenses', '+ Ajouter un revenu':'+ Add income', '+ Ajouter une dépense':'+ Add an expense', 'Montants mensuels. Information générale, pas un conseil personnalisé.':'Monthly amounts. General information, not personal advice.', 'Nouvelle dépense':'New expense', 'Nouveau revenu':'New income', 'Modifier le revenu':'Edit income', 'Modifier la dépense':'Edit expense', 'Dépense':'Expense', 'Revenu':'Income', 'Libellé':'Label', 'Montant':'Amount', 'Montant par mois':'Monthly amount', 'Montant par mois et par personne':'Monthly amount per person', 'Répartition au prorata des revenus':'Split in proportion to income', 'Partage':'Split', 'Commune':'Shared', 'Individuelle':'Individual', 'Personne concernée':'Person', 'Prénom':'First name', 'Par mois':'Monthly', 'Par an':'Yearly', 'Catégorie':'Category', 'Logement':'Housing', 'Courses':'Groceries', 'Transport':'Transport', 'Abonnements':'Subscriptions', 'Loisirs':'Leisure', 'Santé':'Health', 'Impôts':'Taxes', 'Salaire':'Salary', 'Loyers perçus':'Rental income', 'Aides':'Benefits', 'Ex. Loyer':'E.g. Rent', "Points d'attention":'Points of attention', 'Étapes de vie':'Life stages', 'Défis':'Challenges', 'Défis relevés':'Challenges completed', 'Réel':'Actual', 'Date de l’opération':'Transaction date', 'Importer un relevé':'Import a statement', 'Rattacher à une ligne':'File under a line', 'Personne':'Person', 'Classer':'File', 'Supprimer l’opération':'Delete transaction', 'Compte de':'Account of', 'Les deux':'Both', 'Partir de zéro':'Start from scratch', 'Aucune ligne au budget.':'No budget line.', 'Supprimer la ligne':'Delete line', 'Reprendre les montants prévus':'Use planned amounts', 'épargne':'saved', "Taux d'épargne":'Savings rate', 'Renseigne ton année de naissance':'Enter your year of birth', 'Année de naissance':'Year of birth', 'Elle reste chiffrée sur ton téléphone, comme le reste.':'It stays encrypted on your phone, like everything else.', 'Rechercher (Ledger, Binance…)':'Search (Ledger, Binance…)', 'Rechercher (BNP, Revolut…)':'Search (Revolut, HSBC…)', 'Rechercher…':'Search…', 'Mes wallets':'My wallets', 'Mes banques':'My banks', 'Tous les wallets':'All wallets', 'Toutes les banques':'All banks', 'Autre wallet…':'Other wallet…', 'Autre banque…':'Other bank…', 'Enregistré':'Saved', 'Calcul indisponible':'Calculation unavailable', 'Un relevé existe déjà aujourd’hui. Le remplacer ?':'A record already exists for today. Replace it?', 'Nisab':'Nisab', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
   'Taux':'Rate', 'atteint':'reached', 'non atteint':'not reached', 'cours saisi':'manual price', 'cours actuel':'current price', 'cours de l’or indisponible':'gold price unavailable',
   'Actifs pris en compte':'Assets included', 'Période':'Period', 'Année hégirienne':'Hijri year', '12 mois':'12 months', 'Or / g':'Gold / g',
   'Nisab non atteint : pas de zakat due sur cette période':'Nisab not reached: no zakat due for this period', '2,5 % de':'2.5% of', '2,5 %':'2.5%',
@@ -3650,7 +3653,8 @@ function realLines(k){
     const l = {key:g.key, label:g.label || (g.sec === 'inc' ? tl('Revenu', 'Income') : tl('Dépense', 'Expense')), extra:!g.bud.length,
       base:Object.fromEntries(P.map(n => [n, per(g.bud, g.sec, n)])), ext:g.ext.length ? Object.fromEntries(P.map(n => [n, per(g.ext, g.sec, n)])) : null};
     const ml = m.lines?.[l.key] || {}, tv = txSums(m, l.key, fp.share, P, g.sec === 'inc' ? 1 : -1);
-    l.cells = Object.fromEntries(P.map(n => [n, ml[n] != null ? {v:ml[n], est:false} : tv ? {v:tv[n], est:false} : l.ext ? {v:l.ext[n], est:false} : {v:l.base[n], est:true}]));
+    // Réel = somme des transactions de la ligne (rien à saisir à la main).
+    l.cells = Object.fromEntries(P.map(n => [n, tv ? {v:tv[n], est:false} : {v:0, est:true}]));
     l.tot = P.reduce((a, n) => a + l.cells[n].v, 0);
     out[g.sec].push(l);
   }
@@ -3670,7 +3674,7 @@ function realData(k, depth = 0){
   rows.start = Object.fromEntries(P.map(n => m.start?.[n] != null ? [n, {v:m.start[n], est:false}] : [n, {v:prevFinal(n), est:true}]));
   // Épargne : saisie manuelle (virements mis de côté), sinon épargne prévue au budget.
   const tsv = txSums(m, 'sav', base.share, P, -1);
-  rows.sav = Object.fromEntries(P.map(n => m.sav?.[n] != null ? [n, {v:m.sav[n], est:false}] : tsv ? [n, {v:tsv[n], est:false}] : [n, {v:has ? base.cap[n] : null, est:true}]));
+  rows.sav = Object.fromEntries(P.map(n => tsv ? [n, {v:tsv[n], est:false}] : [n, {v:has ? 0 : null, est:true}]));
   const sav = Object.fromEntries(P.map(n => [n, rows.sav[n].v]));
   // Solde final = solde initial + revenus − dépenses − épargne.
   rows.end = Object.fromEntries(P.map(n => { const parts = [rows.start[n].v, rows.inc[n].v, rows.com[n].v, rows.ind[n].v, sav[n]];
@@ -3709,7 +3713,7 @@ function drawReal(){
   const row = r => `<button type="button" class="ftsr frr" style="${gt}" data-rr="${r}"><span class="ftl ftst"><span class="ftsn">${tl(...REAL_ROWS[r])}${day(r) ? `<small>${day(r)}</small>` : ''}</span></span>${P.map(n => cell(d.rows[r][n])).join('')}${tot ? cell(sumC(r)) : ''}</button>`;
   const ro = !!(S.ui || {}).freal;
   // Résumé (U4) : épargne réelle face à l'épargne prévue, puis les deux soldes ; le détail complet s'ouvre au toucher.
-  const savIn = m0.sav && Object.keys(m0.sav).length ? Object.values(m0.sav).reduce((a, v) => a + (num(v) || 0), 0) : null;
+  const savIn = (m0.tx || []).some(t => t.line === 'sav') ? d.savT : null;
   const pct = savIn != null && d.capT > 0 ? Math.round(savIn / d.capT * 100) : null;
   const sumS = r => { const vs = P.map(n => d.rows[r][n].v); return vs.includes(null) ? null : vs.reduce((a, v) => a + v, 0); };
   const fmtS = v => v == null ? '—' : (v < 0 ? '−' : '') + nAmt(Math.abs(v));
@@ -3721,7 +3725,7 @@ function drawReal(){
   h += `<div class="fth" style="${gt}"><span class="ftbud"></span>${P.map(n => `<span class="ftn">${esc(n)}</span>`).join('')}${tot ? `<span class="ftn ftt">${tl('Total', 'Total')}</span>` : ''}</div>`;
   const CH = '<svg class="ftch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   const lsum = l => { const vs = P.map(n => l.cells[n]); return {v:vs.reduce((a, c) => a + c.v, 0), est:vs.every(c => c.est)}; };
-  const lrow = l => `<button type="button" class="ftr" style="${gt}" data-rl="${esc(l.key)}"><span class="ftl">${esc(l.label)}</span>${P.map(n => cell(l.cells[n])).join('')}${tot ? cell(lsum(l)) : ''}</button>`;
+  const lrow = l => `<div class="ftr frro" style="${gt}"><span class="ftl">${esc(l.label)}</span>${P.map(n => cell(l.cells[n])).join('')}${tot ? cell(lsum(l)) : ''}</div>`;
   const sec = r => { const o = !!(S.ui || {})['r' + r], ls = d.lines[r];
     return `<div class="ovb ftb${o ? ' open' : ''}"><button type="button" class="ftsr" style="${gt}" data-rs="${r}" aria-expanded="${o}"><span class="ftl ftst">${CH}<span class="ftsn">${tl(...REAL_ROWS[r])}</span></span>${P.map(n => cell(d.rows[r][n])).join('')}${tot ? cell(sumC(r)) : ''}</button><div class="drill"><div class="ovin">${ls.map(lrow).join('') || `<p class="freh" style="padding:8px 0">${tl('Aucune ligne au budget.', 'No budget line.')}</p>`}</div></div></div>`; };
   // Replié : seuls le solde initial et le solde final restent visibles.
@@ -3730,7 +3734,7 @@ function drawReal(){
   const capCell = (v, inc) => v == null ? '<span class="ftc num"><span class="ftz">—</span></span>' : `<span class="ftc num ${capCls(v, inc)}">${v < 0 ? '−' : ''}${nAmt(Math.abs(v))}</span>`;
   const savEst = P.every(n => d.rows.sav[n].est);
   const savCell = c => cell(c); // même style que les autres lignes : ni gras ni couleur
-  h += `<button type="button" class="ftf frsav" style="${gt}" data-rr="sav"><span class="ftl">${tl('Épargne', 'Savings')}</span>${P.map(n => savCell(d.rows.sav[n], d.rows.inc[n].v)).join('')}${tot ? savCell({v:d.savT, est:savEst}, d.incT) : ''}</button>`;
+  h += `<div class="ftf frsav frro" style="${gt}"><span class="ftl">${tl('Épargne', 'Savings')}</span>${P.map(n => savCell(d.rows.sav[n], d.rows.inc[n].v)).join('')}${tot ? savCell({v:d.savT, est:savEst}, d.incT) : ''}</div>`;
   h += `</div></div></div>`;
   h += row('end').replace('<button type="button"', '<div').replace(/ data-rr="end"/, '').replace('</button>', '</div>').replace('ftsr frr', 'ftsr frr frend');
   h += txHtml(k, d);
@@ -3741,8 +3745,8 @@ function lineIndex(k){ const L = realLines(k), idx = {}; for (const sec of REAL_
 function txHtml(k, d){
   const m = realMonth(k), tx = (m.tx || []).slice().sort((a, b) => b.d < a.d ? -1 : b.d > a.d ? 1 : 0), idx = lineIndex(k);
   const todo = tx.filter(t => !t.line || !idx[t.line]).length, multi = d.P.length > 1;
-  let h = `<div class="txh"><span>${tl('Transactions', 'Transactions')}${tx.length ? ` · ${tx.length}` : ''}${todo ? ` · <b class="txtodo">${tl(`${todo} à classer`, `${todo} to sort`)}</b>` : ''}</span><button type="button" class="txbtn" data-tximp>${tl('Importer un relevé', 'Import a statement')}</button></div>`;
-  if (!tx.length) return h + `<p class="txe">${tl('Importe le relevé CSV exporté depuis ta banque : les montants réels se calculent tout seuls.', 'Import the CSV statement exported from your bank: actual amounts are computed automatically.')}</p>`;
+  let h = `<div class="txh"><span>${tl('Transactions', 'Transactions')}${tx.length ? ` · ${tx.length}` : ''}${todo ? ` · <b class="txtodo">${tl(`${todo} à classer`, `${todo} to sort`)}</b>` : ''}</span><span class="txbtns"><button type="button" class="txbtn" data-txadd aria-label="${tl('Ajouter une opération', 'Add a transaction')}">+</button><button type="button" class="txbtn" data-tximp>${tl('Importer', 'Import')}</button></span></div>`;
+  if (!tx.length) return h + `<p class="txe">${tl('Importe le relevé CSV de ta banque ou ajoute une opération avec + : les montants réels sont la somme des opérations.', 'Import your bank CSV statement or add a transaction with +: actual amounts are the sum of transactions.')}</p>`;
   let day = '';
   for (const t of tx){
     if (t.d !== day){ day = t.d; const dt = new Date(t.d + 'T12:00:00'); const lab = dt.toLocaleDateString(LOC, {weekday:'long', day:'numeric', month:'long'}); h += `<div class="txday">${lab.charAt(0).toUpperCase() + lab.slice(1)}</div>`; }
@@ -3945,6 +3949,8 @@ function finSetKind(k){
   $('finLabel').placeholder = k === 'in' ? tl('Ex. Salaire', 'E.g. Salary') : tl('Ex. Loyer', 'E.g. Rent');
   if (!finGroup.length) $('finTitle').textContent = k === 'in' ? tl('Nouveau revenu', 'New income') : tl('Nouvelle dépense', 'New expense');
   $('finTgt').classList.toggle('hidden', !!finGroup.length);
+  $('finDateBox').classList.toggle('hidden', !!finGroup.length || finTarget === 'budget');
+  if (!$('finDate').value || $('finDate').value.slice(0, 7) !== realKey()){ const t0 = today(); $('finDate').value = t0.slice(0, 7) === realKey() ? t0 : realKey() + '-01'; }
   $('finTgt').querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === finTarget));
   $('finSave').textContent = finGroup.length ? tl('Enregistrer', 'Save') : finTarget === 'real' ? tl('Ajouter au réel', 'Add to actuals') : finTarget === 'both' ? tl('Ajouter au budget et au réel', 'Add to budget and actuals') : tl('Ajouter au budget', 'Add to budget');
   finTabHtml(); finLabsHtml();
@@ -3960,6 +3966,16 @@ function finLoad(group){
   $('finDel').classList.toggle('hidden', !f);
 }
 let finTarget = 'budget';
+// Opération saisie à la main : une transaction par personne (ou une seule si commune), rattachée à sa ligne.
+function addRealTx(items, label){
+  const d0 = $('finDate').value || today(), k = d0.slice(0, 7), m = realMonth(k, true), idx = lineIndex(k); m.tx ||= [];
+  for (const it of items){
+    const key = secOf(it) + '|' + finKey(it);
+    if (!idx[key]){ m.extra ||= []; if (!m.extra.some(x => secOf(x) + '|' + finKey(x) === key)) m.extra.push({...it, id:uid(), amount:0}); idx[key] = {sec:secOf(it), label}; }
+    const id = 't' + uid();
+    m.tx.push({id, h:'m' + id, d:d0, raw:label, label:label || tl('Opération', 'Transaction'), amt:(it.kind === 'in' ? 1 : -1) * Math.abs(num(it.amount) || 0), cat:'', who:it.shared ? '*' : it.who, line:key, manual:true});
+  }
+}
 function openFinReal(){ openFinGroup(null, 'out'); finTarget = 'real'; finSetKind(finKindV); }
 // Ajout depuis le + : une seule feuille, cible Budget / Réel / Les deux.
 function openFinAdd(){ openFinGroup(null, 'out'); finTarget = budget().items.length ? 'real' : 'budget'; finSetKind(finKindV); }
@@ -4033,19 +4049,7 @@ $('finSave').addEventListener('click', async () => {
     if (!keep.length && !add.length){ toast(b.people.length ? tl('Indique au moins un montant', 'Enter at least one amount') : tl('Ajoute une personne', 'Add a person')); return; }
   }
   // Ajout dans le réel du mois : ligne déjà prévue au budget → montants réels ; sinon ligne propre au réel.
-  if (finTarget === 'real'){
-    const k = realKey(), m = realMonth(k, true), it0 = add[0] || keep[0], key = secOf(it0) + '|' + finKey(it0);
-    const line = realLines(k)[secOf(it0)].find(l => l.key === key);
-    if (line && !line.extra){
-      const fp = finBase(itemsFor(k)), vals = {};
-      for (const n of fp.P){ const v = it0.shared ? r10(add.reduce((a, x) => a + x.amount, 0) * fp.share[n]) : add.filter(x => x.who === n).reduce((a, x) => a + x.amount, 0); if (v || !it0.shared && add.some(x => x.who === n)) vals[n] = v; }
-      m.lines ||= {}; m.lines[key] = Object.assign({}, m.lines[key], vals);
-    } else {
-      m.extra = (m.extra || []).filter(x => secOf(x) + '|' + finKey(x) !== key).concat(add); delete m.lines?.[key];
-    }
-    const lb = b.labels ||= {in:[], out:[]}; if (label && !lb[finKindV].some(x => x.toLowerCase() === label.toLowerCase())) lb[finKindV].push(label);
-    finTarget = 'budget'; hideSheet('finSheet'); await save(); renderFin(); return;
-  }
+  if (finTarget === 'real'){ addRealTx(add.length ? add : keep, label); finTarget = 'budget'; hideSheet('finSheet'); await save(); renderFin(); return; }
   // Même libellé déjà présent ailleurs (nouvelle saisie) : on le fusionne pour éviter les doublons.
   if (!finGroup.length){
     const key = finKey(keep[0] || add[0]);
@@ -4055,10 +4059,7 @@ $('finSave').addEventListener('click', async () => {
   b.items = b.items.filter(x => !finGroup.includes(x) || keep.includes(x)).concat(add);
   const lb = b.labels ||= {in:[], out:[]}; if (label && !lb[finKindV].some(x => x.toLowerCase() === label.toLowerCase())) lb[finKindV].push(label);
   finCommit();
-  if (finTarget === 'both'){ // prévue et déjà payée : le réel reprend les montants ajoutés
-    const k = realKey(), it0 = add[0] || keep[0], key = secOf(it0) + '|' + finKey(it0), line = realLines(k)[secOf(it0)].find(l => l.key === key);
-    if (line){ const m = realMonth(k, true); m.lines ||= {}; m.lines[key] = Object.assign({}, m.lines[key], Object.fromEntries(Object.entries(line.base).filter(([, v]) => v))); }
-  }
+  if (finTarget === 'both') addRealTx(add.length ? add : keep, label); // prévue et déjà payée : une opération réelle aussi
   finTarget = 'budget'; hideSheet('finSheet'); await save(); renderFin(); drawAlerts(); drawLife();
 });
 $('finDel').addEventListener('click', async () => {
@@ -4084,6 +4085,7 @@ $('vFin').addEventListener('click', async e => {
   if (rs){ const bx = rs.closest('.ftb'), o = !bx.classList.contains('open'); bx.classList.toggle('open', o); rs.setAttribute('aria-expanded', o); S.ui = Object.assign({}, S.ui, {['r' + rs.dataset.rs]: o}); save().catch(() => {}); return; }
   const rl = e.target.closest('[data-rl]'); if (rl){ openReal('L:' + rl.dataset.rl); return; }
   const txr = e.target.closest('[data-tx]'); if (txr){ openTx(txr.dataset.tx); return; }
+  if (e.target.closest('[data-txadd]')){ openFinReal(); return; }
   const fbb = e.target.closest('[data-fb]');
   if (fbb){ const bx = $('finPeople').querySelector('.fbb'), o = !bx.classList.contains('open'); bx.classList.toggle('open', o); fbb.setAttribute('aria-expanded', o); S.ui = Object.assign({}, S.ui, {fbud:o}); save().catch(() => {}); return; }
   const fpb = e.target.closest('[data-fp]');
