@@ -2030,10 +2030,9 @@ function drawList(){
   el.innerHTML = `<div class="group"><h3 class="mh"><span>Mes actifs</span></h3>` + order.map(([c, meta]) => {
     const items = S.assets.filter(a => a.cat === c);
     if (!items.length){ openCats.delete(c); return ''; }
-    const insts = new Set(items.map(a => a.inst).filter(Boolean)).size;
     const nCoins = new Set(items.map(a => a.coinId || a.name)).size, nCurs = new Set(items.map(a => (a.cur || S.base).toUpperCase())).size;
-    const sub = c === 'crypto' ? plural(nCoins, 'crypto') + (insts ? ' · ' + plural(insts, 'wallet') : '')
-      : c === 'compte' ? plural(nCurs, 'devise') + ' · ' + plural(items.length, 'compte')
+    const sub = c === 'crypto' ? plural(nCoins, 'crypto')
+      : c === 'compte' ? plural(nCurs, 'devise')
       : c === 'immo' ? plural(items.length, 'bien') : plural(items.length, 'société');
     const open = openCats.has(c);
     const ic = catBadge(c) ? `<span class="ico badge">${catBadge(c)}</span>` : `<span class="ico" style="background:color-mix(in srgb,${meta.hex} 16%,transparent);color:${meta.hex}">${meta.ini}</span>`;
