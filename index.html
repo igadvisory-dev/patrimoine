@@ -1097,7 +1097,7 @@ input,select,.pickbtn{border-radius:14px}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 3.3 · 6 Dec 2026</div>
+  <div class="ver">Version 3.4 · 6 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -2659,7 +2659,7 @@ $('assetForm').addEventListener('submit', async e => {
     if (a.added) h[0][0] = a.added < h[0][0] || h.length === 1 ? a.added : h[0][0];
     const last = h[h.length - 1];
     if (num(last[1]) !== num(a.qty)){ if (last[0] >= today()) last[1] = a.qty; else h.push([today(), a.qty]); }
-    a.qtyHist = h.sort((x, y) => x[0] < y[0] ? -1 : 1);
+    a.qtyHist = histDedupe(h.sort((x, y) => x[0] < y[0] ? -1 : 1), (x, y) => num(x[1]) === num(y[1]));
     delete a.valHist;
   } else {
     // Historique des montants (valeur / solde, crédit, part) : le nouveau montant s'applique à partir d'aujourd'hui.
@@ -2668,9 +2668,9 @@ $('assetForm').addEventListener('submit', async e => {
     let h = (a.valHist && a.valHist.length && editing && editing.cat === cat) ? a.valHist.map(x => x.slice()) : (oldVals ? [[oldAdded || a.added || LEGACY, ...oldVals]] : []);
     if (!h.length) h = [[a.added || today(), ...cur3]];
     if (a.added) h[0][0] = a.added < h[0][0] || h.length === 1 ? a.added : h[0][0];
-    const last = h[h.length - 1], same = (x, y) => [0, 1, 2].every(i => (num(x[i + 1]) ?? null) === (num(y[i]) ?? null));
-    if (!same(last, cur3)){ if (last[0] >= today()) last.splice(1, 3, ...cur3); else h.push([today(), ...cur3]); }
-    a.valHist = h.sort((x, y) => x[0] < y[0] ? -1 : 1);
+    const last = h[h.length - 1];
+    if (!histSame(last.slice(1), cur3)){ if (last[0] >= today()) last.splice(1, 3, ...cur3); else h.push([today(), ...cur3]); }
+    a.valHist = histDedupe(h.sort((x, y) => x[0] < y[0] ? -1 : 1), (x, y) => histSame(x.slice(1), y.slice(1)));
   }
   a.updated = new Date().toISOString();
   if (!editing) S.assets.push(a);
@@ -2885,6 +2885,11 @@ function ask(msg){
   });
 }
 const LEGACY = '2026-11-24';
+// Comparaison d'entrées d'historique (valeur, crédit, part) : crédit vide = 0, part vide = 100 %.
+const histNorm = (v, db, sh) => [num(v) ?? 0, num(db) ?? 0, num(sh) ?? 100];
+const histSame = (x, y) => { const a = histNorm(...x), b = histNorm(...y); return a.every((v, i) => v === b[i]); };
+// Retire les entrées qui ne changent rien par rapport à la précédente.
+const histDedupe = (h, eq) => h.filter((x, i) => !i || !eq(x, h[i - 1]));
 const fmtDay = d => new Date(d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'long', year:'numeric'});
 const addedTxt = a => a.added ? fmtDay(a.added) : 'Avant le ' + fmtDay(LEGACY);
 const updatedTxt = a => a.updated ? new Date(a.updated).toLocaleString(LOC, {day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'}) : 'Inconnue';
@@ -2893,6 +2898,7 @@ function histHtml(a){
   let rows;
   if (a.cat === 'crypto') rows = (a.qtyHist?.length ? a.qtyHist : [[a.added || '', a.qty]]).map(([d, q]) => [d, num(q) || 0]);
   else rows = (a.valHist?.length ? a.valHist : [[a.added || '', a.value, a.debt, a.share]]).map(([d, v, db]) => [d, (num(v) || 0) - (a.cat === 'immo' ? (num(db) || 0) : 0)]);
+  rows = histDedupe(rows, (x, y) => x[1] === y[1]); // pas de ligne sans changement
   const fmt = x => a.cat === 'crypto' ? qtyH(x) + (sym ? ' ' + esc(sym) : '') : money(x, cur);
   const fmtD = x => (x >= 0 ? '+' : '−') + (a.cat === 'crypto' ? qtyH(Math.abs(x)) + (sym ? ' ' + esc(sym) : '') : money(Math.abs(x), cur));
   const title = a.cat === 'crypto' ? 'Historique des quantités' : a.cat === 'compte' ? 'Historique du solde' : 'Historique de la valeur nette';
@@ -2932,15 +2938,14 @@ function pushQty(a, q){
   a.qty = q;
   const last = h[h.length - 1];
   if (num(last[1]) !== num(q)){ if (last[0] >= today()) last[1] = q; else h.push([today(), q]); }
-  a.qtyHist = h; a.updated = nowISO();
+  a.qtyHist = histDedupe(h, (x, y) => num(x[1]) === num(y[1])); a.updated = nowISO();
 }
 function pushVal(a, v, debt){
   const h = a.valHist?.length ? a.valHist.map(x => x.slice()) : [[a.added || LEGACY, a.value, a.debt || '', a.share || '']];
   a.value = v; if (a.cat === 'immo'){ if (num(debt)) a.debt = debt; else delete a.debt; }
   const cur3 = [a.value, a.debt || '', a.share || ''], last = h[h.length - 1];
-  const same = [0, 1, 2].every(i => (num(last[i + 1]) ?? null) === (num(cur3[i]) ?? null));
-  if (!same){ if (last[0] >= today()) last.splice(1, 3, ...cur3); else h.push([today(), ...cur3]); }
-  a.valHist = h; a.updated = nowISO();
+  if (!histSame(last.slice(1), cur3)){ if (last[0] >= today()) last.splice(1, 3, ...cur3); else h.push([today(), ...cur3]); }
+  a.valHist = histDedupe(h, (x, y) => histSame(x.slice(1), y.slice(1))); a.updated = nowISO();
 }
 function openUpdate(){
   const order = Object.entries(CATS).sort(([a], [b]) => sumOf(S.assets.filter(x => x.cat === b)) - sumOf(S.assets.filter(x => x.cat === a)));
