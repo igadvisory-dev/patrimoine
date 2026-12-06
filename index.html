@@ -1177,7 +1177,7 @@ button.frtile{cursor:pointer}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 4.5 · 6 Dec 2026</div>
+  <div class="ver">Version 4.6 · 6 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -3754,8 +3754,8 @@ function lineIndex(k){ const L = realLines(k), idx = {}; for (const sec of REAL_
 function txHtml(k, d){
   const m = realMonth(k), tx = (m.tx || []).slice().sort((a, b) => b.d < a.d ? -1 : b.d > a.d ? 1 : 0), idx = lineIndex(k);
   const todo = tx.filter(t => !t.line || !idx[t.line]).length, multi = d.P.length > 1;
-  let h = `<div class="txh"><span>${tl('Transactions', 'Transactions')}${tx.length ? ` · ${tx.length}` : ''}${todo ? ` · <b class="txtodo">${tl(`${todo} à classer`, `${todo} to sort`)}</b>` : ''}</span><span class="txbtns"><button type="button" class="txbtn" data-txadd aria-label="${tl('Ajouter une opération', 'Add a transaction')}">+</button><button type="button" class="txbtn" data-tximp>${tl('Importer', 'Import')}</button></span></div>`;
-  if (!tx.length) return h + `<p class="txe">${tl('Importe le relevé CSV de ta banque ou ajoute une opération avec + : les montants réels sont la somme des opérations.', 'Import your bank CSV statement or add a transaction with +: actual amounts are the sum of transactions.')}</p>`;
+  let h = `<div class="txh"><span>${tl('Transactions', 'Transactions')}${tx.length ? ` · ${tx.length}` : ''}${todo ? ` · <b class="txtodo">${tl(`${todo} à classer`, `${todo} to sort`)}</b>` : ''}</span><span class="txbtns"><button type="button" class="txbtn" data-tximp>${tl('Importer un CSV', 'Import a CSV')}</button></span></div>`;
+  if (!tx.length) return h + `<p class="txe">${tl('Importe le relevé CSV de ta banque : les montants réels sont la somme des opérations.', 'Import your bank CSV statement: actual amounts are the sum of transactions.')}</p>`;
   let day = '';
   for (const t of tx){
     if (t.d !== day){ day = t.d; const dt = new Date(t.d + 'T12:00:00'); const lab = dt.toLocaleDateString(LOC, {weekday:'long', day:'numeric', month:'long'}); h += `<div class="txday">${lab.charAt(0).toUpperCase() + lab.slice(1)}</div>`; }
