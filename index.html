@@ -1160,6 +1160,8 @@ button.frtile{cursor:pointer}
 .txh>span{line-height:1.35}
 .txbtns{display:flex;gap:6px}
 #finReal .frro{cursor:default}
+#finReal .frline{cursor:pointer}
+.txro{cursor:default}
 </style>
 </head>
 <body>
@@ -1175,7 +1177,7 @@ button.frtile{cursor:pointer}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 4.4 · 6 Dec 2026</div>
+  <div class="ver">Version 4.5 · 6 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1413,6 +1415,12 @@ button.frtile{cursor:pointer}
   <div id="txList" class="txlist"></div>
   <p class="hint" id="txHint" style="margin:10px 0 0"></p>
   <button class="btn" type="button" id="txGo">Importer</button>
+</div></div>
+<!-- Détail des opérations d'une ligne du réel (lecture seule) -->
+<div class="sheet hidden" id="txdSheet"><div class="fsheet">
+  <header><div><p class="hint" id="txdM" style="margin:0"></p><h2 id="txdT"></h2></div><button class="iconbtn" data-close aria-label="Fermer">✕</button></header>
+  <div class="txcamt num" id="txdA"></div>
+  <div id="txdL"></div>
 </div></div>
 <!-- Classer une transaction -->
 <div class="sheet hidden" id="txcSheet"><div class="fsheet">
@@ -3726,7 +3734,7 @@ function drawReal(){
   h += `<div class="fth" style="${gt}"><span class="ftbud"></span>${P.map(n => `<span class="ftn">${esc(n)}</span>`).join('')}${tot ? `<span class="ftn ftt">${tl('Total', 'Total')}</span>` : ''}</div>`;
   const CH = '<svg class="ftch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   const lsum = l => { const vs = P.map(n => l.cells[n]); return {v:vs.reduce((a, c) => a + c.v, 0), est:vs.every(c => c.est)}; };
-  const lrow = l => `<div class="ftr frro" style="${gt}"><span class="ftl">${esc(l.label)}</span>${P.map(n => cell(l.cells[n])).join('')}${tot ? cell(lsum(l)) : ''}</div>`;
+  const lrow = l => `<button type="button" class="ftr frline" style="${gt}" data-rld="${esc(l.key)}"><span class="ftl">${esc(l.label)}</span>${P.map(n => cell(l.cells[n])).join('')}${tot ? cell(lsum(l)) : ''}</button>`;
   const sec = r => { const o = !!(S.ui || {})['r' + r], ls = d.lines[r];
     return `<div class="ovb ftb${o ? ' open' : ''}"><button type="button" class="ftsr" style="${gt}" data-rs="${r}" aria-expanded="${o}"><span class="ftl ftst">${CH}<span class="ftsn">${tl(...REAL_ROWS[r])}</span></span>${P.map(n => cell(d.rows[r][n])).join('')}${tot ? cell(sumC(r)) : ''}</button><div class="drill"><div class="ovin">${ls.map(lrow).join('') || `<p class="freh" style="padding:8px 0">${tl('Aucune ligne au budget.', 'No budget line.')}</p>`}</div></div></div>`; };
   // Replié : seuls le solde initial et le solde final restent visibles.
@@ -3735,7 +3743,7 @@ function drawReal(){
   const capCell = (v, inc) => v == null ? '<span class="ftc num"><span class="ftz">—</span></span>' : `<span class="ftc num ${capCls(v, inc)}">${v < 0 ? '−' : ''}${nAmt(Math.abs(v))}</span>`;
   const savEst = P.every(n => d.rows.sav[n].est);
   const savCell = c => cell(c); // même style que les autres lignes : ni gras ni couleur
-  h += `<div class="ftf frsav frro" style="${gt}"><span class="ftl">${tl('Épargne', 'Savings')}</span>${P.map(n => savCell(d.rows.sav[n], d.rows.inc[n].v)).join('')}${tot ? savCell({v:d.savT, est:savEst}, d.incT) : ''}</div>`;
+  h += `<div class="ftf frsav frline" style="${gt}" data-rld="sav" role="button" tabindex="0"><span class="ftl">${tl('Épargne', 'Savings')}</span>${P.map(n => savCell(d.rows.sav[n], d.rows.inc[n].v)).join('')}${tot ? savCell({v:d.savT, est:savEst}, d.incT) : ''}</div>`;
   h += `</div></div></div>`;
   h += row('end').replace('<button type="button"', '<div').replace(/ data-rr="end"/, '').replace('</button>', '</div>').replace('ftsr frr', 'ftsr frr frend');
   h += txHtml(k, d);
@@ -3870,6 +3878,17 @@ $('txcDel').addEventListener('click', async () => {
   const m = realMonth(realKey(), true); m.tx = (m.tx || []).filter(t => t !== txCur);
   hideSheet('txcSheet'); await save(); renderFin();
 });
+function openLineTx(key){
+  const k = realKey(), m = realMonth(k), idx = lineIndex(k), li = idx[key]; if (!li) return;
+  const tx = (m.tx || []).filter(t => t.line === key).sort((a, b) => b.d < a.d ? -1 : b.d > a.d ? 1 : 0), multi = budget().people.length > 1;
+  const tot = tx.reduce((a, t) => a + t.amt, 0);
+  $('txdM').textContent = ymLabel(k); $('txdT').textContent = li.label;
+  $('txdA').innerHTML = tx.length ? (tot < 0 ? '−' : '+') + money(Math.abs(tot), S.base, 2) : '';
+  $('txdL').innerHTML = tx.length ? tx.map(t => { const dt = new Date(t.d + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short'}), who = t.who === '*' ? tl('Commune', 'Shared') : esc(t.who || '');
+    return `<div class="txrow txro"><span class="txl"><span class="txn">${esc(t.label)}</span><span class="txs">${dt}${multi && who ? ' · ' + who : ''}</span></span><b class="txa num${t.amt > 0 ? ' pos' : ''}">${t.amt < 0 ? '−' : '+'}${money(Math.abs(t.amt), S.base, 2)}</b></div>`; }).join('')
+    : `<p class="txe">${tl('Aucune opération sur cette ligne ce mois-ci.', 'No transaction on this line this month.')}</p>`;
+  show('txdSheet');
+}
 let realRow = null;
 function openReal(r){
   realRow = r; const k = realKey(), d = realData(k), m = realMonth(k);
@@ -4108,6 +4127,7 @@ $('vFin').addEventListener('click', async e => {
   const rs = e.target.closest('[data-rs]');
   if (rs){ const bx = rs.closest('.ftb'), o = !bx.classList.contains('open'); bx.classList.toggle('open', o); rs.setAttribute('aria-expanded', o); S.ui = Object.assign({}, S.ui, {['r' + rs.dataset.rs]: o}); save().catch(() => {}); return; }
   const rl = e.target.closest('[data-rl]'); if (rl){ openReal('L:' + rl.dataset.rl); return; }
+  const rld = e.target.closest('[data-rld]'); if (rld){ openLineTx(rld.dataset.rld); return; }
   const txr = e.target.closest('[data-tx]'); if (txr){ openTx(txr.dataset.tx); return; }
   if (e.target.closest('[data-txadd]')){ openFinReal(); return; }
   const fbb = e.target.closest('[data-fb]');
