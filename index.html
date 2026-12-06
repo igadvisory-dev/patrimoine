@@ -1121,6 +1121,43 @@ button.frtile{cursor:pointer}
 .frtile span{display:inline!important}
 #finKeys .fptg{min-height:48px!important}
 #finKeys .ffoot{padding-top:8px!important;padding-bottom:8px!important}
+/* Transactions */
+.txh{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:14px 0 6px;font-size:13.5px;font-weight:600;color:var(--mute)}
+.txtodo{color:light-dark(#9A6B00,#FFD54A);font-weight:700}
+.txbtn{border:0;background:var(--panel2);color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:8px 12px;border-radius:11px 11px 11px 4px;cursor:pointer;white-space:nowrap}
+.txe{font-size:12.5px;color:var(--mute);margin:4px 0 12px;line-height:1.4}
+.txday{font-size:12.5px;font-weight:600;color:var(--mute);padding:12px 0 2px}
+.txrow,.txi{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;border:0;border-top:1px solid var(--line);background:none;padding:0;font:inherit;color:var(--ink);text-align:left}
+.txrow{cursor:pointer}
+.txl{flex:1;min-width:0}
+.txn{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txs{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12px;color:var(--mute)}
+.txchip{display:inline-block;padding:3px 9px;border-radius:8px;font-size:12px;font-weight:700;color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,transparent);border:0}
+.txchip.sav{color:var(--up);background:color-mix(in srgb,var(--up) 16%,transparent)}
+.txchip.todo{color:light-dark(#9A6B00,#FFD54A);background:rgba(255,213,74,.14);border:1px dashed currentColor}
+.txa{font-size:15px;font-weight:700;white-space:nowrap}
+.txa.pos{color:var(--up)}
+.txsrc{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:14px 14px 14px 4px;padding:10px 12px;margin:6px 0 4px}
+.txsrc-i{width:34px;height:34px;border-radius:10px;background:var(--gold);color:var(--bg);display:grid;place-items:center;font-size:10px;font-weight:900;flex:none}
+.txsrc-t{flex:1;min-width:0}.txsrc-t b{display:block;font-size:14px}.txsrc-t span{font-size:12px;color:var(--mute)}
+.txwho{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:11.5px;color:var(--mute);margin:0}
+.txwho select,.txsel{appearance:none;-webkit-appearance:none;border:0;border-radius:8px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:700;color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,transparent);max-width:190px}
+.txsel.todo{color:light-dark(#9A6B00,#FFD54A);background:rgba(255,213,74,.14);outline:1px dashed currentColor}
+.txlist{max-height:52vh;overflow-y:auto}
+.txi.off{opacity:.5}
+.txck{width:24px;height:24px;flex:none;border-radius:7px;border:1.6px solid var(--mute);background:none;color:var(--bg);font-weight:900;font-size:13px;display:grid;place-items:center;cursor:pointer}
+.txck.on{background:var(--gold);border-color:var(--gold)}
+.txnote{font-size:11.5px;color:var(--mute)}
+.txcamt{font-family:var(--disp);font-weight:800;font-size:26px;margin:2px 0 14px}
+.txchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.txchip.big{font-size:13.5px;padding:8px 12px;border-radius:11px 11px 11px 4px;color:var(--ink);background:var(--panel2);cursor:pointer}
+.txchip.big.on{background:var(--gold);color:var(--bg)}
+.txnew input{width:100%}
+.txrule{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13.5px;color:var(--ink);background:var(--panel2);border-radius:14px 14px 14px 4px;padding:12px 14px}
+.txrule input{width:20px;height:20px;flex:none;accent-color:var(--up)}
+#txSheet select.txsel,#txSheet .txwho select{width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:4px 10px!important;border:0!important;border-radius:8px!important;font-size:12.5px!important;line-height:1.3!important;box-shadow:none!important}
+#txSheet .txi{min-height:60px}
+.txh>span{line-height:1.35}
 </style>
 </head>
 <body>
@@ -1136,7 +1173,7 @@ button.frtile{cursor:pointer}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 4.0 · 6 Dec 2026</div>
+  <div class="ver">Version 4.1 · 6 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1364,6 +1401,27 @@ button.frtile{cursor:pointer}
   <button class="btn danger hidden" type="button" id="realDel" style="margin-top:8px">Supprimer la ligne</button>
 </div></div>
 
+<!-- Import d'un relevé bancaire (CSV) -->
+<input type="file" id="txFile" accept=".csv,text/csv,text/plain" class="hidden">
+<div class="sheet hidden" id="txSheet"><div class="fsheet">
+  <header><div><h2>Importer un relevé</h2></div><button class="iconbtn" data-close aria-label="Fermer">✕</button></header>
+  <div class="txsrc"><span class="txsrc-i" aria-hidden="true">CSV</span><span class="txsrc-t"><b id="txSrcT"></b><span id="txSrcS"></span></span><label class="txwho"><span>Compte de</span><select id="txWho"></select></label></div>
+  <div id="txList" class="txlist"></div>
+  <p class="hint" id="txHint" style="margin:10px 0 0"></p>
+  <button class="btn" type="button" id="txGo">Importer</button>
+</div></div>
+<!-- Classer une transaction -->
+<div class="sheet hidden" id="txcSheet"><div class="fsheet">
+  <header><div><p class="hint" id="txcD" style="margin:0"></p><h2 id="txcT"></h2></div><button class="iconbtn" data-close aria-label="Fermer">✕</button></header>
+  <div class="txcamt num" id="txcA"></div>
+  <label>Rattacher à une ligne</label><div class="txchips" id="txcLines"></div>
+  <div class="txnew"><input id="txcNew" autocomplete="off" placeholder="Nouvelle ligne (ex. Pajemploi)"></div>
+  <label>Personne</label><div class="seg4 gseg" id="txcWho"></div>
+  <label class="txrule"><input type="checkbox" id="txcRule" checked><span id="txcRuleT"></span></label>
+  <button class="btn" type="button" id="txcSave">Classer</button>
+  <button class="btn danger" type="button" id="txcDel" style="margin-top:8px">Supprimer l’opération</button>
+</div></div>
+
 <!-- Choix de l'application de cartes -->
 <div class="sheet hidden" id="mapSheet"><div>
   <p id="mapAddr" style="font-size:17px;margin:6px 0 4px"></p>
@@ -1480,7 +1538,7 @@ const EN = {
   'Impossible de joindre les services de prix':'Couldn’t reach the price services', 'Prix crypto indisponibles pour le moment':'Crypto prices unavailable right now',
   'Taux de change indisponibles pour le moment':'Exchange rates unavailable right now',
   // Zakat
-  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'Zakat arrondie':'Rounded zakat', 'Historique':'History', 'Enregistrer':'Save', 'Supprimer ce relevé':'Delete this record', 'Enregistre le calcul pour en garder une trace datée.':'Save the calculation to keep a dated record.', 'Relevé supprimé':'Record deleted', 'Calcul enregistré':'Calculation saved', 'Finances':'Finances', "Capacité d'épargne":'Savings capacity', 'Revenus':'Income', 'Dépenses':'Expenses', '+ Ajouter un revenu':'+ Add income', '+ Ajouter une dépense':'+ Add an expense', 'Montants mensuels. Information générale, pas un conseil personnalisé.':'Monthly amounts. General information, not personal advice.', 'Nouvelle dépense':'New expense', 'Nouveau revenu':'New income', 'Modifier le revenu':'Edit income', 'Modifier la dépense':'Edit expense', 'Dépense':'Expense', 'Revenu':'Income', 'Libellé':'Label', 'Montant':'Amount', 'Montant par mois':'Monthly amount', 'Montant par mois et par personne':'Monthly amount per person', 'Répartition au prorata des revenus':'Split in proportion to income', 'Partage':'Split', 'Commune':'Shared', 'Individuelle':'Individual', 'Personne concernée':'Person', 'Prénom':'First name', 'Par mois':'Monthly', 'Par an':'Yearly', 'Catégorie':'Category', 'Logement':'Housing', 'Courses':'Groceries', 'Transport':'Transport', 'Abonnements':'Subscriptions', 'Loisirs':'Leisure', 'Santé':'Health', 'Impôts':'Taxes', 'Salaire':'Salary', 'Loyers perçus':'Rental income', 'Aides':'Benefits', 'Ex. Loyer':'E.g. Rent', "Points d'attention":'Points of attention', 'Étapes de vie':'Life stages', 'Défis':'Challenges', 'Défis relevés':'Challenges completed', 'Réel':'Actual', 'Les deux':'Both', 'Partir de zéro':'Start from scratch', 'Aucune ligne au budget.':'No budget line.', 'Supprimer la ligne':'Delete line', 'Reprendre les montants prévus':'Use planned amounts', 'épargne':'saved', "Taux d'épargne":'Savings rate', 'Renseigne ton année de naissance':'Enter your year of birth', 'Année de naissance':'Year of birth', 'Elle reste chiffrée sur ton téléphone, comme le reste.':'It stays encrypted on your phone, like everything else.', 'Rechercher (Ledger, Binance…)':'Search (Ledger, Binance…)', 'Rechercher (BNP, Revolut…)':'Search (Revolut, HSBC…)', 'Rechercher…':'Search…', 'Mes wallets':'My wallets', 'Mes banques':'My banks', 'Tous les wallets':'All wallets', 'Toutes les banques':'All banks', 'Autre wallet…':'Other wallet…', 'Autre banque…':'Other bank…', 'Enregistré':'Saved', 'Calcul indisponible':'Calculation unavailable', 'Un relevé existe déjà aujourd’hui. Le remplacer ?':'A record already exists for today. Replace it?', 'Nisab':'Nisab', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
+  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'Zakat arrondie':'Rounded zakat', 'Historique':'History', 'Enregistrer':'Save', 'Supprimer ce relevé':'Delete this record', 'Enregistre le calcul pour en garder une trace datée.':'Save the calculation to keep a dated record.', 'Relevé supprimé':'Record deleted', 'Calcul enregistré':'Calculation saved', 'Finances':'Finances', "Capacité d'épargne":'Savings capacity', 'Revenus':'Income', 'Dépenses':'Expenses', '+ Ajouter un revenu':'+ Add income', '+ Ajouter une dépense':'+ Add an expense', 'Montants mensuels. Information générale, pas un conseil personnalisé.':'Monthly amounts. General information, not personal advice.', 'Nouvelle dépense':'New expense', 'Nouveau revenu':'New income', 'Modifier le revenu':'Edit income', 'Modifier la dépense':'Edit expense', 'Dépense':'Expense', 'Revenu':'Income', 'Libellé':'Label', 'Montant':'Amount', 'Montant par mois':'Monthly amount', 'Montant par mois et par personne':'Monthly amount per person', 'Répartition au prorata des revenus':'Split in proportion to income', 'Partage':'Split', 'Commune':'Shared', 'Individuelle':'Individual', 'Personne concernée':'Person', 'Prénom':'First name', 'Par mois':'Monthly', 'Par an':'Yearly', 'Catégorie':'Category', 'Logement':'Housing', 'Courses':'Groceries', 'Transport':'Transport', 'Abonnements':'Subscriptions', 'Loisirs':'Leisure', 'Santé':'Health', 'Impôts':'Taxes', 'Salaire':'Salary', 'Loyers perçus':'Rental income', 'Aides':'Benefits', 'Ex. Loyer':'E.g. Rent', "Points d'attention":'Points of attention', 'Étapes de vie':'Life stages', 'Défis':'Challenges', 'Défis relevés':'Challenges completed', 'Réel':'Actual', 'Importer un relevé':'Import a statement', 'Rattacher à une ligne':'File under a line', 'Personne':'Person', 'Classer':'File', 'Supprimer l’opération':'Delete transaction', 'Compte de':'Account of', 'Les deux':'Both', 'Partir de zéro':'Start from scratch', 'Aucune ligne au budget.':'No budget line.', 'Supprimer la ligne':'Delete line', 'Reprendre les montants prévus':'Use planned amounts', 'épargne':'saved', "Taux d'épargne":'Savings rate', 'Renseigne ton année de naissance':'Enter your year of birth', 'Année de naissance':'Year of birth', 'Elle reste chiffrée sur ton téléphone, comme le reste.':'It stays encrypted on your phone, like everything else.', 'Rechercher (Ledger, Binance…)':'Search (Ledger, Binance…)', 'Rechercher (BNP, Revolut…)':'Search (Revolut, HSBC…)', 'Rechercher…':'Search…', 'Mes wallets':'My wallets', 'Mes banques':'My banks', 'Tous les wallets':'All wallets', 'Toutes les banques':'All banks', 'Autre wallet…':'Other wallet…', 'Autre banque…':'Other bank…', 'Enregistré':'Saved', 'Calcul indisponible':'Calculation unavailable', 'Un relevé existe déjà aujourd’hui. Le remplacer ?':'A record already exists for today. Replace it?', 'Nisab':'Nisab', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
   'Taux':'Rate', 'atteint':'reached', 'non atteint':'not reached', 'cours saisi':'manual price', 'cours actuel':'current price', 'cours de l’or indisponible':'gold price unavailable',
   'Actifs pris en compte':'Assets included', 'Période':'Period', 'Année hégirienne':'Hijri year', '12 mois':'12 months', 'Or / g':'Gold / g',
   'Nisab non atteint : pas de zakat due sur cette période':'Nisab not reached: no zakat due for this period', '2,5 % de':'2.5% of', '2,5 %':'2.5%',
@@ -3572,6 +3630,16 @@ function finBase(items = budget().items){
 // Réel du mois : lignes du budget + lignes ajoutées seulement dans le réel (m.extra) ; montant saisi, sinon montant prévu (« est »).
 const REAL_SECS = ['inc', 'com', 'ind'];
 const secOf = it => it.kind === 'in' ? 'inc' : isShared(it) ? 'com' : 'ind';
+// ===== Transactions réelles (import du relevé bancaire) =====
+// m.tx : [{id, d, raw, label, amt, cat, who ('*' = commune), line (clé de ligne, 'sav' ou null = à classer)}]
+function txSums(m, key, share, P, sign){
+  const list = (m.tx || []).filter(t => t.line === key); if (!list.length) return null;
+  const out = Object.fromEntries(P.map(n => [n, 0]));
+  for (const t of list){ const v = t.amt * sign; if (t.who === '*') for (const n of P) out[n] += v * (share[n] ?? 0); else if (t.who in out) out[t.who] += v; }
+  for (const n of P) out[n] = Math.round(out[n] * 100) / 100;
+  return out;
+}
+const txNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b(prlv|sepa|vir|inst|cb|carte|paiement|facture|virement|prelevement|recu|emis)\b/g, ' ').replace(/[0-9/.*#:-]+/g, ' ').replace(/\s+/g, ' ').trim();
 function realLines(k){
   const items = itemsFor(k), m = realMonth(k), fp = finBase(items), P = fp.P;
   const all = items.map(it => ({it, rx:false})).concat((m.extra || []).map(it => ({it, rx:true})));
@@ -3581,8 +3649,8 @@ function realLines(k){
   for (const g of groups.values()){
     const l = {key:g.key, label:g.label || (g.sec === 'inc' ? tl('Revenu', 'Income') : tl('Dépense', 'Expense')), extra:!g.bud.length,
       base:Object.fromEntries(P.map(n => [n, per(g.bud, g.sec, n)])), ext:g.ext.length ? Object.fromEntries(P.map(n => [n, per(g.ext, g.sec, n)])) : null};
-    const ml = m.lines?.[l.key] || {};
-    l.cells = Object.fromEntries(P.map(n => [n, ml[n] != null ? {v:ml[n], est:false} : l.ext ? {v:l.ext[n], est:false} : {v:l.base[n], est:true}]));
+    const ml = m.lines?.[l.key] || {}, tv = txSums(m, l.key, fp.share, P, g.sec === 'inc' ? 1 : -1);
+    l.cells = Object.fromEntries(P.map(n => [n, ml[n] != null ? {v:ml[n], est:false} : tv ? {v:tv[n], est:false} : l.ext ? {v:l.ext[n], est:false} : {v:l.base[n], est:true}]));
     l.tot = P.reduce((a, n) => a + l.cells[n].v, 0);
     out[g.sec].push(l);
   }
@@ -3601,7 +3669,8 @@ function realData(k, depth = 0){
     prevD ||= realData(pk, depth + 1); return prevD.rows.end[n].v; };
   rows.start = Object.fromEntries(P.map(n => m.start?.[n] != null ? [n, {v:m.start[n], est:false}] : [n, {v:prevFinal(n), est:true}]));
   // Épargne : saisie manuelle (virements mis de côté), sinon épargne prévue au budget.
-  rows.sav = Object.fromEntries(P.map(n => m.sav?.[n] != null ? [n, {v:m.sav[n], est:false}] : [n, {v:has ? base.cap[n] : null, est:true}]));
+  const tsv = txSums(m, 'sav', base.share, P, -1);
+  rows.sav = Object.fromEntries(P.map(n => m.sav?.[n] != null ? [n, {v:m.sav[n], est:false}] : tsv ? [n, {v:tsv[n], est:false}] : [n, {v:has ? base.cap[n] : null, est:true}]));
   const sav = Object.fromEntries(P.map(n => [n, rows.sav[n].v]));
   // Solde final = solde initial + revenus − dépenses − épargne.
   rows.end = Object.fromEntries(P.map(n => { const parts = [rows.start[n].v, rows.inc[n].v, rows.com[n].v, rows.ind[n].v, sav[n]];
@@ -3664,9 +3733,138 @@ function drawReal(){
   h += `<button type="button" class="ftf frsav" style="${gt}" data-rr="sav"><span class="ftl">${tl('Épargne', 'Savings')}</span>${P.map(n => savCell(d.rows.sav[n], d.rows.inc[n].v)).join('')}${tot ? savCell({v:d.savT, est:savEst}, d.incT) : ''}</button>`;
   h += `</div></div></div>`;
   h += row('end').replace('<button type="button"', '<div').replace(/ data-rr="end"/, '').replace('</button>', '</div>').replace('ftsr frr', 'ftsr frr frend');
+  h += txHtml(k, d);
   h += `</div></div></div>`;
   $('finReal').innerHTML = h;
 }
+function lineIndex(k){ const L = realLines(k), idx = {}; for (const sec of REAL_SECS) for (const l of L[sec]) idx[l.key] = {label:l.label, sec}; idx.sav = {label:tl('Épargne', 'Savings'), sec:'sav'}; return idx; }
+function txHtml(k, d){
+  const m = realMonth(k), tx = (m.tx || []).slice().sort((a, b) => b.d < a.d ? -1 : b.d > a.d ? 1 : 0), idx = lineIndex(k);
+  const todo = tx.filter(t => !t.line || !idx[t.line]).length, multi = d.P.length > 1;
+  let h = `<div class="txh"><span>${tl('Transactions', 'Transactions')}${tx.length ? ` · ${tx.length}` : ''}${todo ? ` · <b class="txtodo">${tl(`${todo} à classer`, `${todo} to sort`)}</b>` : ''}</span><button type="button" class="txbtn" data-tximp>${tl('Importer un relevé', 'Import a statement')}</button></div>`;
+  if (!tx.length) return h + `<p class="txe">${tl('Importe le relevé CSV exporté depuis ta banque : les montants réels se calculent tout seuls.', 'Import the CSV statement exported from your bank: actual amounts are computed automatically.')}</p>`;
+  let day = '';
+  for (const t of tx){
+    if (t.d !== day){ day = t.d; const dt = new Date(t.d + 'T12:00:00'); const lab = dt.toLocaleDateString(LOC, {weekday:'long', day:'numeric', month:'long'}); h += `<div class="txday">${lab.charAt(0).toUpperCase() + lab.slice(1)}</div>`; }
+    const li = t.line && idx[t.line], who = t.who === '*' ? tl('Commune', 'Shared') : esc(t.who || '');
+    h += `<button type="button" class="txrow" data-tx="${esc(t.id)}"><span class="txl"><span class="txn">${esc(t.label)}</span><span class="txs">${multi && who ? who + ' · ' : ''}${li ? `<span class="txchip${t.line === 'sav' ? ' sav' : ''}">${esc(li.label)}</span>` : `<span class="txchip todo">${tl('À classer', 'To sort')}</span>`}</span></span><b class="txa num${t.amt > 0 ? ' pos' : ''}">${t.amt < 0 ? '−' : '+'}${money(Math.abs(t.amt), S.base, 2)}</b></button>`;
+  }
+  return h;
+}
+
+// --- Lecture du CSV (BoursoBank et formats proches : « ; » ou « , », montants « -1 290,93 ») ---
+function csvRows(text){
+  const sep = (text.split('\n')[0].match(/;/g) || []).length >= (text.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++){ const c = text[i];
+    if (q){ if (c === '"'){ if (text[i + 1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === sep){ row.push(f); f = ''; } else if (c === '\n' || c === '\r'){ if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); if (row.some(x => x.trim())) rows.push(row); row = []; f = ''; } else f += c; }
+  row.push(f); if (row.some(x => x.trim())) rows.push(row);
+  return rows;
+}
+const csvNum = v => { const t = String(v || '').replace(/[\s  €]/g, '').replace(/−/g, '-'); if (!t) return null; const n = /,\d{1,2}$/.test(t) ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, ''); const x = parseFloat(n); return isFinite(x) ? x : null; };
+const csvDate = v => { const t = String(v || '').trim(); let m = t.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`; m = t.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/); if (m) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; return null; };
+function parseStatement(text){
+  const rows = csvRows(text.replace(/^﻿/, '')); if (rows.length < 2) return [];
+  const H = rows[0].map(h => h.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''));
+  const col = (...re) => H.findIndex(h => re.some(r => r.test(h)));
+  const iD = col(/^date op/, /^date$/, /date/), iL = col(/^libelle$/, /libelle/, /description|label/), iS = col(/suggere/), iC = col(/^categorie$/), iA = col(/montant|amount/) >= 0 ? col(/montant|amount/) : col(/^solde$/);
+  if (iD < 0 || iL < 0 || iA < 0) return [];
+  const seen = {};
+  return rows.slice(1).map(r => {
+    const d = csvDate(r[iD]), amt = csvNum(r[iA]); if (!d || amt == null || !amt) return null;
+    const raw = (r[iL] || '').trim(), label = ((iS >= 0 && r[iS]) || raw).trim(), base = `${d}|${raw}|${amt}`;
+    seen[base] = (seen[base] || 0) + 1;
+    return {id:'t' + uid(), h:base + '|' + seen[base], d, raw, label, amt, cat:iC >= 0 ? (r[iC] || '').trim() : ''};
+  }).filter(Boolean);
+}
+// Ligne proposée : règle apprise, sinon libellé d'une ligne du budget, sinon catégorie de la banque.
+function txGuess(t, k){
+  const rules = budget().txRules || {}, n = txNorm(t.raw), idx = lineIndex(k);
+  const r = rules[n] || rules[txNorm(t.label)]; if (r && (r.line === 'sav' || idx[r.line])) return {line:r.line, who:r.who};
+  const want = t.amt > 0 ? ['inc'] : ['com', 'ind'], lab = (t.label + ' ' + t.raw).toLowerCase();
+  for (const [key, v] of Object.entries(idx)) if (want.includes(v.sec) && v.label && v.label.length > 2 && lab.includes(v.label.toLowerCase())) return {line:key};
+  return {line:null};
+}
+let txPending = [];
+$('finReal').addEventListener('click', e => { if (e.target.closest('[data-tximp]')){ e.stopPropagation(); $('txFile').value = ''; $('txFile').click(); } }, true);
+$('txFile').addEventListener('change', async () => {
+  const f = $('txFile').files[0]; if (!f) return;
+  const buf = await f.arrayBuffer(); let text = new TextDecoder('utf-8').decode(buf); if (text.includes('�')) text = new TextDecoder('windows-1252').decode(buf);
+  const list = parseStatement(text);
+  if (!list.length){ toast(tl('Fichier non reconnu : exporte le relevé en CSV depuis ta banque', 'File not recognised: export the statement as CSV from your bank')); return; }
+  const known = new Set(Object.values(budget().real || {}).flatMap(m => (m.tx || []).map(t => t.h)));
+  txPending = list.map(t => ({...t, dup:known.has(t.h), on:!known.has(t.h), ...txGuess(t, t.d.slice(0, 7))}));
+  const P = budget().people, ds = list.map(t => t.d).sort();
+  $('txSrcT').textContent = /bourso/i.test(text) ? 'BoursoBank · CSV' : tl('Relevé CSV', 'CSV statement');
+  $('txSrcS').textContent = tl(`${list.length} opération${list.length > 1 ? 's' : ''} · du ${new Date(ds[0] + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short'})} au ${new Date(ds[ds.length - 1] + 'T12:00:00').toLocaleDateString(LOC, {day:'numeric', month:'short'})}`, `${list.length} transactions`);
+  $('txWho').innerHTML = P.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') + (P.length > 1 ? `<option value="*">${tl('Commun', 'Joint')}</option>` : '');
+  txDraw(); show('txSheet');
+});
+function txOptions(k, sel, amt){
+  const idx = lineIndex(k), want = amt > 0 ? ['inc'] : ['com', 'ind', 'sav'];
+  return `<option value="">${tl('À classer', 'To sort')}</option>` + Object.entries(idx).filter(([, v]) => want.includes(v.sec)).map(([key, v]) => `<option value="${esc(key)}"${key === sel ? ' selected' : ''}>${esc(v.label)}</option>`).join('');
+}
+function txDraw(){
+  $('txList').innerHTML = txPending.map((t, i) => `<div class="txi${t.on ? '' : ' off'}" data-i="${i}"><button type="button" class="txck${t.on ? ' on' : ''}" data-ck="${i}" aria-label="${tl('Inclure', 'Include')}">${t.on ? '✓' : ''}</button>
+    <span class="txl"><span class="txn">${esc(t.label)}</span><span class="txs"><select class="txsel${t.line ? '' : ' todo'}" data-sel="${i}">${txOptions(t.d.slice(0, 7), t.line, t.amt)}</select>${t.dup ? `<span class="txnote">${tl('déjà importée', 'already imported')}</span>` : ''}</span></span>
+    <b class="txa num${t.amt > 0 ? ' pos' : ''}">${t.amt < 0 ? '−' : '+'}${money(Math.abs(t.amt), S.base, 2)}</b></div>`).join('');
+  const n = txPending.filter(t => t.on).length, dup = txPending.filter(t => t.dup).length;
+  $('txHint').textContent = dup ? tl(`${dup} opération${dup > 1 ? 's' : ''} déjà importée${dup > 1 ? 's' : ''} : décochée${dup > 1 ? 's' : ''}.`, `${dup} already imported: unchecked.`) : tl('Les opérations déjà importées seront ignorées.', 'Already imported transactions will be skipped.');
+  $('txGo').textContent = n ? tl(`Importer ${n} opération${n > 1 ? 's' : ''}`, `Import ${n} transaction${n > 1 ? 's' : ''}`) : tl('Rien à importer', 'Nothing to import');
+  $('txGo').disabled = !n;
+}
+$('txList').addEventListener('click', e => { const c = e.target.closest('[data-ck]'); if (c){ const t = txPending[+c.dataset.ck]; t.on = !t.on; txDraw(); } });
+$('txList').addEventListener('change', e => { const s2 = e.target.closest('[data-sel]'); if (s2){ txPending[+s2.dataset.sel].line = s2.value || null; txDraw(); } });
+$('txGo').addEventListener('click', async () => {
+  const who = $('txWho').value, b = budget(); b.real ||= {};
+  for (const t of txPending.filter(x => x.on)){
+    const k = t.d.slice(0, 7), m = realMonth(k, true), idx = lineIndex(k); m.tx ||= [];
+    const w = t.who || (t.line && idx[t.line]?.sec === 'com' ? '*' : who);
+    m.tx.push({id:t.id, h:t.h, d:t.d, raw:t.raw, label:t.label, amt:t.amt, cat:t.cat, who:w, line:t.line || null});
+  }
+  const n = txPending.filter(x => x.on).length; txPending = [];
+  hideSheet('txSheet'); await save(); renderFin(); toast(tl(`${n} opération${n > 1 ? 's' : ''} importée${n > 1 ? 's' : ''}`, `${n} imported`));
+});
+// --- Classer une opération ---
+let txCur = null, txcLine = null, txcWhoV = null;
+function openTx(id){
+  const k = realKey(), m = realMonth(k), t = (m.tx || []).find(x => x.id === id); if (!t) return;
+  txCur = t; txcLine = t.line; txcWhoV = t.who;
+  const dt = new Date(t.d + 'T12:00:00').toLocaleDateString(LOC, {weekday:'long', day:'numeric', month:'long'});
+  $('txcD').textContent = dt.charAt(0).toUpperCase() + dt.slice(1); $('txcT').textContent = t.label;
+  $('txcA').innerHTML = (t.amt < 0 ? '−' : '+') + money(Math.abs(t.amt), S.base, 2);
+  $('txcNew').value = ''; $('txcRule').checked = true; $('txcRuleT').innerHTML = tl(`Toujours classer <b>« ${esc(t.label)} »</b> ici`, `Always file <b>“${esc(t.label)}”</b> here`);
+  txcDraw(); show('txcSheet');
+}
+function txcDraw(){
+  const k = realKey(), idx = lineIndex(k), want = txCur.amt > 0 ? ['inc'] : ['com', 'ind', 'sav'];
+  $('txcLines').innerHTML = Object.entries(idx).filter(([, v]) => want.includes(v.sec)).map(([key, v]) => `<button type="button" class="txchip big${key === txcLine ? ' on' : ''}" data-l="${esc(key)}">${esc(v.label)}</button>`).join('');
+  const P = budget().people, opts = P.map(n => [n, n]).concat(P.length > 1 ? [['*', tl('Commune', 'Shared')]] : []);
+  $('txcWho').innerHTML = opts.map(([v, l]) => `<button type="button" data-w="${esc(v)}" class="${v === txcWhoV ? 'on' : ''}">${esc(l)}</button>`).join('');
+}
+$('txcLines').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; txcLine = b.dataset.l; $('txcNew').value = ''; if (lineIndex(realKey())[txcLine]?.sec === 'com') txcWhoV = '*'; txcDraw(); });
+$('txcWho').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; txcWhoV = b.dataset.w; txcDraw(); });
+$('txcSave').addEventListener('click', async () => {
+  const k = realKey(), m = realMonth(k, true), nl = $('txcNew').value.trim();
+  let line = txcLine;
+  if (nl){ // nouvelle ligne propre au réel du mois
+    const kind = txCur.amt > 0 ? 'in' : 'out', shared = kind === 'out' && txcWhoV === '*';
+    const it = {id:uid(), kind, shared, label:nl, amount:0, per:'m'}; if (!shared) it.who = txcWhoV && txcWhoV !== '*' ? txcWhoV : budget().people[0];
+    const key = secOf(it) + '|' + finKey(it), idx = lineIndex(k);
+    if (!idx[key]){ m.extra ||= []; m.extra.push(it); }
+    line = key; const lb = budget().labels ||= {in:[], out:[]}; if (!lb[kind].some(x => x.toLowerCase() === nl.toLowerCase())) lb[kind].push(nl);
+  }
+  if (!line){ toast(tl('Choisis une ligne', 'Pick a line')); return; }
+  txCur.line = line; txCur.who = txcWhoV || budget().people[0];
+  if ($('txcRule').checked){ const b = budget(); b.txRules ||= {}; b.txRules[txNorm(txCur.raw)] = {line, who:txCur.who}; }
+  hideSheet('txcSheet'); await save(); renderFin();
+});
+$('txcDel').addEventListener('click', async () => {
+  if (!(await ask(tl('Supprimer cette opération ?', 'Delete this transaction?')))) return;
+  const m = realMonth(realKey(), true); m.tx = (m.tx || []).filter(t => t !== txCur);
+  hideSheet('txcSheet'); await save(); renderFin();
+});
 let realRow = null;
 function openReal(r){
   realRow = r; const k = realKey(), d = realData(k), m = realMonth(k);
@@ -3885,6 +4083,7 @@ $('vFin').addEventListener('click', async e => {
   const rs = e.target.closest('[data-rs]');
   if (rs){ const bx = rs.closest('.ftb'), o = !bx.classList.contains('open'); bx.classList.toggle('open', o); rs.setAttribute('aria-expanded', o); S.ui = Object.assign({}, S.ui, {['r' + rs.dataset.rs]: o}); save().catch(() => {}); return; }
   const rl = e.target.closest('[data-rl]'); if (rl){ openReal('L:' + rl.dataset.rl); return; }
+  const txr = e.target.closest('[data-tx]'); if (txr){ openTx(txr.dataset.tx); return; }
   const fbb = e.target.closest('[data-fb]');
   if (fbb){ const bx = $('finPeople').querySelector('.fbb'), o = !bx.classList.contains('open'); bx.classList.toggle('open', o); fbb.setAttribute('aria-expanded', o); S.ui = Object.assign({}, S.ui, {fbud:o}); save().catch(() => {}); return; }
   const fpb = e.target.closest('[data-fp]');
