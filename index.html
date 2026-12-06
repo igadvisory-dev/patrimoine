@@ -1169,6 +1169,12 @@ button.frtile{cursor:pointer}
 .txli.on{color:var(--gold);font-weight:700}
 #txcSheet .txrule input[type=checkbox]{-webkit-appearance:checkbox!important;appearance:auto!important;width:22px!important;height:22px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;flex:none;accent-color:var(--up)}
 #txcSheet .txrule{font-weight:500}
+.txcfield{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;padding:0 14px;border-radius:14px 14px 14px 4px;border:1px solid var(--line);background:var(--panel2);font:inherit;font-size:15px;color:var(--ink);cursor:pointer;text-align:left}
+.txcfield svg{color:var(--mute);transition:transform .2s}
+.txcbox.open .txcfield svg{transform:rotate(180deg);color:var(--gold)}
+.txcfield.empty span{color:var(--mute)}
+#txcBox #txcLines{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;margin:0;background:var(--panel);box-shadow:0 12px 32px rgba(0,0,0,.35),0 0 0 1px var(--line);max-height:44vh}
+#txcBox{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -1184,7 +1190,7 @@ button.frtile{cursor:pointer}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 4.7 · 6 Dec 2026</div>
+  <div class="ver">Version 4.8 · 6 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1433,7 +1439,7 @@ button.frtile{cursor:pointer}
 <div class="sheet hidden" id="txcSheet"><div class="fsheet">
   <header><div><p class="hint" id="txcD" style="margin:0"></p><h2 id="txcT"></h2></div><button class="iconbtn" data-close aria-label="Fermer">✕</button></header>
   <div class="txcamt num" id="txcA"></div>
-  <label>Rattacher à une ligne</label><div class="txchips" id="txcLines"></div>
+  <label>Rattacher à une ligne</label><div class="flbox txcbox" id="txcBox"><button type="button" class="txcfield" id="txcBtn" aria-expanded="false"><span id="txcBtnT"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="txchips hidden" id="txcLines"></div></div>
   <div class="txnew"><input id="txcNew" autocomplete="off" placeholder="Nouvelle ligne (ex. Pajemploi)"></div>
   <label>Personne</label><div class="seg4 gseg" id="txcWho"></div>
   <label class="txrule"><input type="checkbox" id="txcRule" checked><span id="txcRuleT"></span></label>
@@ -3855,10 +3861,12 @@ function openTx(id){
   $('txcD').textContent = dt.charAt(0).toUpperCase() + dt.slice(1); $('txcT').textContent = t.label;
   $('txcA').innerHTML = (t.amt < 0 ? '−' : '+') + money(Math.abs(t.amt), S.base, 2);
   $('txcNew').value = ''; $('txcRule').checked = true; $('txcRuleT').innerHTML = tl(`Toujours classer <b>« ${esc(t.label)} »</b> ici`, `Always file <b>“${esc(t.label)}”</b> here`);
-  txcDraw(); show('txcSheet');
+  txcDraw(); txcOpen(false); show('txcSheet');
 }
 function txcDraw(){
   const k = realKey(), idx = lineIndex(k), want = txCur.amt > 0 ? ['inc'] : ['com', 'ind', 'sav'];
+  $('txcBtnT').textContent = txcLine && idx[txcLine] ? idx[txcLine].label : tl('Choisir une ligne', 'Choose a line');
+  $('txcBtn').classList.toggle('empty', !(txcLine && idx[txcLine]));
   // Liste des lignes, groupées par section, la ligne choisie cochée.
   const SECN = {inc:tl('Revenus', 'Income'), com:tl('Dépenses communes', 'Shared expenses'), ind:tl('Dépenses individuelles', 'Individual expenses'), sav:tl('Épargne', 'Savings')};
   $('txcLines').innerHTML = want.map(sec => { const ls = Object.entries(idx).filter(([, v]) => v.sec === sec); if (!ls.length) return '';
@@ -3866,7 +3874,10 @@ function txcDraw(){
   const P = budget().people, opts = P.map(n => [n, n]).concat(P.length > 1 ? [['*', tl('Commune', 'Shared')]] : []);
   $('txcWho').innerHTML = opts.map(([v, l]) => `<button type="button" data-w="${esc(v)}" class="${v === txcWhoV ? 'on' : ''}">${esc(l)}</button>`).join('');
 }
-$('txcLines').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; txcLine = b.dataset.l; $('txcNew').value = ''; if (lineIndex(realKey())[txcLine]?.sec === 'com') txcWhoV = '*'; txcDraw(); });
+function txcOpen(o){ $('txcLines').classList.toggle('hidden', !o); $('txcBox').classList.toggle('open', o); $('txcBtn').setAttribute('aria-expanded', o); }
+$('txcBtn').addEventListener('click', () => txcOpen($('txcLines').classList.contains('hidden')));
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#txcBox')) txcOpen(false); });
+$('txcLines').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; txcLine = b.dataset.l; txcOpen(false); $('txcNew').value = ''; if (lineIndex(realKey())[txcLine]?.sec === 'com') txcWhoV = '*'; txcDraw(); });
 $('txcWho').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; txcWhoV = b.dataset.w; txcDraw(); });
 $('txcSave').addEventListener('click', async () => {
   const k = realKey(), m = realMonth(k, true), nl = $('txcNew').value.trim();
