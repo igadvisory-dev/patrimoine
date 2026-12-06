@@ -1042,7 +1042,7 @@ input,select,.pickbtn{border-radius:14px}
 /* Suivi du réel */
 .fmode{margin:14px 0 12px}
 .fmode button.on{background:var(--ink)!important;color:var(--bg)!important;font-weight:700}
-.fmonth{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;font-weight:700;font-size:15px}
+.fmonth{margin-top:16px!important;display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;font-weight:700;font-size:15px}
 .fmonth button{width:36px;height:36px;border-radius:12px 12px 12px 4px;background:var(--panel);border:0;color:var(--mute);display:grid;place-items:center;cursor:pointer}
 #finReal .frr{cursor:pointer}
 #finReal .frr .ftc{font-weight:700}
@@ -1082,6 +1082,9 @@ input,select,.pickbtn{border-radius:14px}
 .fe-s{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.4}
 .fempty .fe-copy{margin-top:18px;width:100%;background:var(--sun)!important;color:#0B1233!important;font-weight:800}
 .fempty .fe-new{margin-top:8px;width:100%}
+#finReal{margin-top:12px}
+.fhadd{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:10px;border-radius:10px;background:var(--panel2);color:var(--ink);flex:none}
+.fhadd-r{background:var(--sun);color:#0B1233}
 </style>
 </head>
 <body>
@@ -1097,7 +1100,7 @@ input,select,.pickbtn{border-radius:14px}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 3.5 · 6 Dec 2026</div>
+  <div class="ver">Version 3.6 · 6 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1165,8 +1168,8 @@ input,select,.pickbtn{border-radius:14px}
     <div class="fmonth hidden" id="finMonth"><button type="button" data-mo="-1" aria-label="Mois précédent"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span id="finMonthL"></span><button type="button" data-mo="1" aria-label="Mois suivant"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
     <p class="fmonths hidden" id="finMonthS"></p>
     <section class="card fcard fempty hidden" id="finEmpty"></section>
-    <section class="card fcard hidden" id="finReal"></section>
     <section class="card fcard hidden" id="finPeople"></section>
+    <section class="card fcard hidden" id="finReal"></section>
     <section class="card fcard" id="finInCard">
       <div class="fhead"><span>Revenus</span><span class="num fsum" id="finInSum"></span></div>
       <div id="finIn"></div>
@@ -2617,7 +2620,7 @@ function openAsset(a){
   setCat(a?.cat || cat); show('assetSheet'); requestAnimationFrame(() => moveSind(false));
 }
 $('btnAdd').addEventListener('click', () => openAsset(null));
-$('tabAdd').addEventListener('click', () => curView === 'vFin' ? (finIsReal() ? openFinReal() : openFin(null, 'out')) : curView === 'vZak' ? zSaveNow() : openAsset(null));
+$('tabAdd').addEventListener('click', () => curView === 'vFin' ? (budget().items.length ? openFinReal() : openFin(null, 'out')) : curView === 'vZak' ? zSaveNow() : openAsset(null));
 $('list').addEventListener('click', e => {
   const c = e.target.closest('.catrow'); if (c) return toggleCat(c.dataset.cat);
   const ir = e.target.closest('.instrow'); if (ir) return toggleInst(ir.closest('.instb'));
@@ -3441,7 +3444,7 @@ function drawPeople(){
     return `<div class="ovb ftb${o ? ' open' : ''}"><button type="button" class="ftsr" style="${gt}" data-fs="${key}" aria-expanded="${o}"><span class="ftl ftst"><svg class="ftch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="ftsn">${t}${sub ? `<small>${sub}</small>` : ''}</span></span>${vals.map((v, i) => `<span class="ftc num">${v ? nAmt(v) : '<span class="ftz">—</span>'}${pcts ? `<small class="ftp">${pcts[i]}</small>` : ''}</span>`).join('')}${tot ? `<span class="ftc ftt num">${nAmt(total)}</span>` : ''}</button><div class="drill"><div class="ovin">${rows}</div></div></div>`; };
   const ins = b.items.filter(i => i.kind === 'in'), com = b.items.filter(isShared).sort((a, c) => monthly(c) - monthly(a)), ind = b.items.filter(i => i.kind === 'out' && !isShared(i)).sort((a, c) => monthly(c) - monthly(a));
   const bo = !!ui.fbud;
-  let h = `<div class="fth" style="${gt}"><button type="button" class="ftbud" data-fb aria-expanded="${bo}"><svg class="ftch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>${tl('Budget', 'Budget')}</button>${P.map(n => `<button type="button" class="ftn" data-pn="${esc(n)}">${esc(n)}</button>`).join('')}${tot ? `<span class="ftn ftt">${tl('Total', 'Total')}</span>` : ''}</div>`;
+  let h = `<div class="fth" style="${gt}"><button type="button" class="ftbud" data-fb aria-expanded="${bo}"><svg class="ftch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>${tl('Budget', 'Budget')}<span class="fhadd" role="button" tabindex="0" data-fadd2="budget" aria-label="Ajouter"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>${P.map(n => `<button type="button" class="ftn" data-pn="${esc(n)}">${esc(n)}</button>`).join('')}${tot ? `<span class="ftn ftt">${tl('Total', 'Total')}</span>` : ''}</div>`;
   const byTot = (a, c) => sumG(c) - sumG(a);
   const sumL = l => l.reduce((a, it) => a + monthly(it), 0);
   h += `<div class="ovb fbb${bo ? ' open' : ''}"><div class="drill"><div class="ovin">`;
@@ -3510,7 +3513,7 @@ function syncBudgetMonth(){
   b.items = b.byMonth[k] || (src ? JSON.parse(JSON.stringify(b.byMonth[src])) : []); b.bm = k;
 }
 // ===== Suivi du réel, mois par mois (soldes initial et final, montants réels par personne) =====
-const finIsReal = () => (S.ui || {}).fmode === 'r';
+const finIsReal = () => false; // plus d'onglets : budget et réel sont sur la même page
 const ymKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 const realKey = () => (S.ui || {}).fmonth || ymKey(new Date());
 const ymShift = (k, d) => { const [y, m] = k.split('-').map(Number); return ymKey(new Date(y, m - 1 + d, 1)); };
@@ -3570,13 +3573,12 @@ function realData(k, depth = 0){
 }
 const REAL_ROWS = {sav:['Épargne', 'Savings'], start:['Solde initial', 'Opening balance'], inc:['Revenus', 'Income'], com:['Dépenses communes', 'Shared expenses'], ind:['Dépenses individuelles', 'Individual expenses'], end:['Solde final', 'Closing balance']};
 function drawReal(){
-  const on = finIsReal() && budget().people.length > 0;
-  $('finMode').querySelectorAll('[data-fm]').forEach(b => b.classList.toggle('on', (b.dataset.fm === 'r') === finIsReal()));
-  $('finMode').classList.toggle('hidden', !budget().people.length);
-  const hasP = budget().people.length > 0, k0 = realKey(), src = budget().byMonth?.[k0] ? null : budgetSource(k0);
-  $('finMonth').classList.toggle('hidden', !hasP); $('finMonthL').textContent = ymLabel(k0); $('finReal').classList.toggle('hidden', !on);
-  $('finMonthS').textContent = !finIsReal() && src ? tl(`Budget repris de ${ymLabel(src).toLowerCase()} : il deviendra propre à ce mois dès la première modification.`, `Budget carried over from ${ymLabel(src)}: it becomes specific to this month as soon as you change it.`) : '';
-  $('finMonthS').classList.toggle('hidden', !$('finMonthS').textContent);
+  const hasP = budget().people.length > 0, k0 = realKey();
+  $('finMode').classList.add('hidden');
+  $('finMonth').classList.toggle('hidden', !hasP); $('finMonthL').textContent = ymLabel(k0);
+  $('finMonthS').classList.add('hidden');
+  const m0 = realMonth(k0), on = hasP && (budget().items.length > 0 || (m0.extra || []).length > 0 || m0.start != null);
+  $('finReal').classList.toggle('hidden', !on);
   const emptyM = hasP && !finIsReal() && !budget().items.length;
   $('finEmpty').classList.toggle('hidden', !emptyM);
   if (emptyM){
@@ -3590,23 +3592,18 @@ function drawReal(){
       ${pk ? `<button type="button" class="btn fe-copy" data-fcopy="${pk}">${tl(`Reprendre le budget de ${mo(pk)}`, `Copy the ${ymLabel(pk, {month:'long'})} budget`)}</button>` : ''}
       <button type="button" class="btn sec fe-new" data-fnew>${tl('Partir de zéro', 'Start from scratch')}</button>`;
   }
-  if (finIsReal()){ $('finPeople').classList.add('hidden'); $('finKeys').classList.add('hidden'); $('finInCard').classList.add('hidden'); $('finOutCard').classList.add('hidden'); }
-  if (!on){ $('finLbl').textContent = tl("Capacité d'épargne", 'Savings capacity'); $('finRateT').querySelector('small').textContent = tl('épargne', 'saved'); return; }
-  const k = realKey(), d = realData(k), P = d.P, tot = P.length > 1, cols = P.length + (tot ? 1 : 0);
-  $('finMonthL').textContent = ymLabel(k);
-  // Héros : épargne réelle du mois et écart avec le budget.
-  $('finLbl').textContent = tl('Épargne réelle', 'Actual savings');
-  $('finCap').innerHTML = d.savT == null ? '—' : (d.savT < 0 ? '−' : '') + money(Math.abs(d.savT)); fitEl($('finCap')); $('finCap').classList.toggle('neg', d.savT < 0);
-  const gap = (d.savT || 0) - d.capT;
-  $('finRateT').classList.toggle('hidden', d.savT == null || !budget().items.length); $('finRate').classList.add('hidden');
-  $('finRateV').innerHTML = (gap > 0 ? '+' : gap < 0 ? '−' : '') + nAmt(Math.abs(gap)); $('finRateT').querySelector('small').textContent = tl('vs budget', 'vs budget');
+  $('finLbl').textContent = tl("Capacité d'épargne", 'Savings capacity'); $('finRateT').querySelector('small').textContent = tl('épargne', 'saved');
+  if (!on) return;
+  const k = k0, d = realData(k), P = d.P, tot = P.length > 1, cols = P.length + (tot ? 1 : 0);
+  // Tuile du haut : épargne réelle dès qu'elle est saisie, sinon taux d'épargne prévu.
+  if (m0.sav && Object.keys(m0.sav).length){ const sr = Object.values(m0.sav).reduce((a, v) => a + (num(v) || 0), 0); $('finRateT').classList.remove('hidden'); $('finRate').classList.add('hidden'); $('finRateV').innerHTML = (sr < 0 ? '−' : '') + nAmt(Math.abs(sr)); $('finRateT').querySelector('small').textContent = tl('épargne réelle', 'actual savings'); }
   const gt = `grid-template-columns:minmax(0,1.75fr) repeat(${cols},minmax(0,1fr))`;
   const cell = c => `<span class="ftc num${c.est ? ' fest' : ''}">${c.v == null || (c.v === 0 && c.est) ? '<span class="ftz">—</span>' : (c.v < 0 ? '−' : '') + nAmt(Math.abs(c.v))}</span>`;
   const sumC = r => { const vs = P.map(n => d.rows[r][n]); return {v:vs.some(c => c.v == null) ? null : vs.reduce((a, c) => a + c.v, 0), est:vs.every(c => c.est)}; };
   const day = (r) => r === 'start' ? tl(`1er ${ymLabel(k, {month:'short'}).toLowerCase().replace('.', '')}`, `${ymLabel(k, {month:'short'})} 1`) : r === 'end' ? `${ymLast(k)} ${ymLabel(k, {month:'short'}).toLowerCase().replace('.', '')}` : '';
   const row = r => `<button type="button" class="ftsr frr" style="${gt}" data-rr="${r}"><span class="ftl ftst"><span class="ftsn">${tl(...REAL_ROWS[r])}${day(r) ? `<small>${day(r)}</small>` : ''}</span></span>${P.map(n => cell(d.rows[r][n])).join('')}${tot ? cell(sumC(r)) : ''}</button>`;
-  const ro = (S.ui || {}).freal !== false;
-  let h = `<div class="fth" style="${gt}"><button type="button" class="ftbud" data-frb aria-expanded="${ro}"><svg class="ftch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>${tl('Réel', 'Actual')}</button>${P.map(n => `<span class="ftn">${esc(n)}</span>`).join('')}${tot ? `<span class="ftn ftt">${tl('Total', 'Total')}</span>` : ''}</div>`;
+  const ro = !!(S.ui || {}).freal;
+  let h = `<div class="fth" style="${gt}"><button type="button" class="ftbud" data-frb aria-expanded="${ro}"><svg class="ftch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>${tl('Réel', 'Actual')}<span class="fhadd fhadd-r" role="button" tabindex="0" data-fadd2="real" aria-label="Ajouter"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>${P.map(n => `<span class="ftn">${esc(n)}</span>`).join('')}${tot ? `<span class="ftn ftt">${tl('Total', 'Total')}</span>` : ''}</div>`;
   const CH = '<svg class="ftch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   const lsum = l => { const vs = P.map(n => l.cells[n]); return {v:vs.reduce((a, c) => a + c.v, 0), est:vs.every(c => c.est)}; };
   const lrow = l => `<button type="button" class="ftr" style="${gt}" data-rl="${esc(l.key)}"><span class="ftl">${esc(l.label)}</span>${P.map(n => cell(l.cells[n])).join('')}${tot ? cell(lsum(l)) : ''}</button>`;
@@ -3815,6 +3812,8 @@ $('finDel').addEventListener('click', async () => {
 $('vFin').addEventListener('input', e => { if (e.target.id === 'precR'){ const v = +e.target.value; budget().prec = v; precLive(v); } });
 $('vFin').addEventListener('change', async e => { if (e.target.id === 'precR'){ await save(); drawAlerts(); drawLife(); } });
 $('vFin').addEventListener('click', async e => {
+  const fa = e.target.closest('[data-fadd2]');
+  if (fa){ e.stopPropagation(); fa.dataset.fadd2 === 'real' ? openFinReal() : openFin(null, 'out'); return; }
   const fc = e.target.closest('[data-fcopy]');
   if (fc){ const b = budget(), src = b.byMonth?.[fc.dataset.fcopy] || []; b.items = JSON.parse(JSON.stringify(src)).map(it => ({...it, id:uid()})); finCommit(); await save(); renderFin(); drawAlerts(); drawLife(); toast(tl('Budget repris', 'Budget copied')); return; }
   if (e.target.closest('[data-fnew]')){ openFin(null, 'in'); return; }
