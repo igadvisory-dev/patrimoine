@@ -1175,6 +1175,10 @@ button.frtile{cursor:pointer}
 .txcfield.empty span{color:var(--mute)}
 #txcBox #txcLines{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;margin:0;background:var(--panel);box-shadow:0 12px 32px rgba(0,0,0,.35),0 0 0 1px var(--line);max-height:44vh}
 #txcBox{margin-bottom:10px}
+.txladd{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
+#txcSheet .txladd input{flex:1;min-width:0;height:40px!important;min-height:0!important;margin:0!important;font-size:15px}
+.txladd button{border:0;border-radius:10px;background:var(--gold);color:var(--bg);font:inherit;font-weight:700;font-size:13.5px;padding:0 14px;height:40px;cursor:pointer}
+.txli:first-child{border-top:0}
 </style>
 </head>
 <body>
@@ -1190,7 +1194,7 @@ button.frtile{cursor:pointer}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 4.9 · 6 Dec 2026</div>
+  <div class="ver">Version 5.0 · 6 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1440,7 +1444,6 @@ button.frtile{cursor:pointer}
   <header><div><p class="hint" id="txcD" style="margin:0"></p><h2 id="txcT"></h2></div><button class="iconbtn" data-close aria-label="Fermer">✕</button></header>
   <div class="txcamt num" id="txcA"></div>
   <label>Rattacher à une ligne</label><div class="flbox txcbox" id="txcBox"><button type="button" class="txcfield" id="txcBtn" aria-expanded="false"><span id="txcBtnT"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="txchips hidden" id="txcLines"></div></div>
-  <div class="txnew"><input id="txcNew" autocomplete="off" placeholder="Nouvelle ligne (ex. Pajemploi)"></div>
   <label>Personne</label><div class="seg4 gseg" id="txcWho"></div>
   <label class="txrule"><input type="checkbox" id="txcRule" checked><span id="txcRuleT"></span></label>
   <button class="btn" type="button" id="txcSave">Classer</button>
@@ -3853,34 +3856,39 @@ $('txGo').addEventListener('click', async () => {
   hideSheet('txSheet'); await save(); renderFin(); toast(tl(`${n} opération${n > 1 ? 's' : ''} importée${n > 1 ? 's' : ''}`, `${n} imported`));
 });
 // --- Classer une opération ---
-let txCur = null, txcLine = null, txcWhoV = null;
+let txCur = null, txcLine = null, txcWhoV = null, txcNewL = '';
 function openTx(id){
   const k = realKey(), m = realMonth(k), t = (m.tx || []).find(x => x.id === id); if (!t) return;
   txCur = t; txcLine = t.line; txcWhoV = budget().people.includes(t.who) ? t.who : budget().people[0];
   const dt = new Date(t.d + 'T12:00:00').toLocaleDateString(LOC, {weekday:'long', day:'numeric', month:'long'});
   $('txcD').textContent = dt.charAt(0).toUpperCase() + dt.slice(1); $('txcT').textContent = t.label;
   $('txcA').innerHTML = (t.amt < 0 ? '−' : '+') + money(Math.abs(t.amt), S.base, 2);
-  $('txcNew').value = ''; $('txcRule').checked = true; $('txcRuleT').innerHTML = tl(`Toujours classer <b>« ${esc(t.label)} »</b> ici`, `Always file <b>“${esc(t.label)}”</b> here`);
+  txcNewL = ''; $('txcRule').checked = true; $('txcRuleT').innerHTML = tl(`Toujours classer <b>« ${esc(t.label)} »</b> ici`, `Always file <b>“${esc(t.label)}”</b> here`);
   txcDraw(); txcOpen(false); show('txcSheet');
 }
 function txcDraw(){
   const k = realKey(), idx = lineIndex(k), want = txCur.amt > 0 ? ['inc'] : ['com', 'ind', 'sav'];
-  $('txcBtnT').textContent = txcLine && idx[txcLine] ? idx[txcLine].label : tl('Choisir une ligne', 'Choose a line');
-  $('txcBtn').classList.toggle('empty', !(txcLine && idx[txcLine]));
-  // Liste des lignes, groupées par section, la ligne choisie cochée.
-  const SECN = {inc:tl('Revenus', 'Income'), com:tl('Dépenses communes', 'Shared expenses'), ind:tl('Dépenses individuelles', 'Individual expenses'), sav:tl('Épargne', 'Savings')};
-  $('txcLines').innerHTML = want.map(sec => { const ls = Object.entries(idx).filter(([, v]) => v.sec === sec); if (!ls.length) return '';
-    return (sec === 'sav' ? '' : `<div class="txlh">${SECN[sec]}</div>`) + ls.map(([key, v]) => `<button type="button" class="txli${key === txcLine ? ' on' : ''}" data-l="${esc(key)}"><span>${esc(v.label)}</span>${key === txcLine ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>' : ''}</button>`).join(''); }).join('');
+  $('txcBtnT').textContent = txcNewL ? txcNewL + tl(' · nouvelle ligne', ' · new line') : txcLine && idx[txcLine] ? idx[txcLine].label : tl('Choisir une ligne', 'Choose a line');
+  $('txcBtn').classList.toggle('empty', !txcNewL && !(txcLine && idx[txcLine]));
+  // Une seule liste, par ordre alphabétique, avec l'ajout d'une nouvelle ligne à la fin.
+  const CK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
+  const items = Object.entries(idx).filter(([, v]) => want.includes(v.sec)).sort((x, y) => x[1].label.localeCompare(y[1].label, LOC, {sensitivity:'base'}));
+  $('txcLines').innerHTML = items.map(([key, v]) => `<button type="button" class="txli${key === txcLine && !txcNewL ? ' on' : ''}" data-l="${esc(key)}"><span>${esc(v.label)}</span>${key === txcLine && !txcNewL ? CK : ''}</button>`).join('')
+    + `<div class="txladd"><input id="txcAddIn" autocomplete="off" placeholder="${tl('+ Nouvelle ligne', '+ New line')}" value="${esc(txcNewL)}"><button type="button" id="txcAddOk">${tl('Ajouter', 'Add')}</button></div>`;
   const P = budget().people, opts = P.map(n => [n, n]); // une opération appartient toujours à une personne
   $('txcWho').innerHTML = opts.map(([v, l]) => `<button type="button" data-w="${esc(v)}" class="${v === txcWhoV ? 'on' : ''}">${esc(l)}</button>`).join('');
 }
 function txcOpen(o){ $('txcLines').classList.toggle('hidden', !o); $('txcBox').classList.toggle('open', o); $('txcBtn').setAttribute('aria-expanded', o); }
 $('txcBtn').addEventListener('click', () => txcOpen($('txcLines').classList.contains('hidden')));
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#txcBox')) txcOpen(false); });
-$('txcLines').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; txcLine = b.dataset.l; txcOpen(false); $('txcNew').value = ''; txcDraw(); });
+$('txcLines').addEventListener('click', e => {
+  if (e.target.closest('#txcAddOk')){ const v = $('txcAddIn').value.trim(); if (!v) return; txcNewL = v; txcLine = null; txcOpen(false); txcDraw(); return; }
+  if (e.target.closest('#txcAddIn')) return;
+  const b = e.target.closest('[data-l]'); if (!b) return; txcLine = b.dataset.l; txcNewL = ''; txcOpen(false); txcDraw(); });
+$('txcLines').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'txcAddIn'){ e.preventDefault(); $('txcAddOk').click(); } });
 $('txcWho').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; txcWhoV = b.dataset.w; txcDraw(); });
 $('txcSave').addEventListener('click', async () => {
-  const k = realKey(), m = realMonth(k, true), nl = $('txcNew').value.trim();
+  const k = realKey(), m = realMonth(k, true), nl = txcNewL.trim();
   let line = txcLine;
   if (nl){ // nouvelle ligne propre au réel du mois
     const kind = txCur.amt > 0 ? 'in' : 'out', shared = kind === 'out' && txcWhoV === '*';
