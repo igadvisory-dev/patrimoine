@@ -1203,7 +1203,7 @@ button.frtile{cursor:pointer}
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 5.4 · 6 Dec 2026</div>
+  <div class="ver">Version 5.5 · 6 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -4174,7 +4174,11 @@ $('vFin').addEventListener('click', async e => {
   const mo = e.target.closest('[data-mo]');
   if (mo){ S.ui = Object.assign({}, S.ui, {fmonth:ymShift(realKey(), +mo.dataset.mo)}); renderFin(); drawAlerts(); drawLife(); save().catch(() => {}); return; }
   const frb = e.target.closest('[data-frb]');
-  if (frb){ const bx = $('finReal').querySelector('.frdet'), o = !bx.classList.contains('open'); bx.classList.toggle('open', o); frb.setAttribute('aria-expanded', o); S.ui = Object.assign({}, S.ui, {freal:o}); save().catch(() => {}); return; }
+  if (frb){ const bx = $('finReal').querySelector('.frdet'), o = !bx.classList.contains('open'); bx.classList.toggle('open', o); frb.setAttribute('aria-expanded', o);
+    // Refermer le niveau supérieur referme aussi tout ce qui est dessous (sections, transactions).
+    const sub = o ? {} : {rinc:false, rcom:false, rind:false, rtx:false};
+    if (!o) setTimeout(() => bx.querySelectorAll('.ovb.open:not(.frb)').forEach(x => { x.classList.remove('open'); x.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', false); }), 420);
+    S.ui = Object.assign({}, S.ui, {freal:o}, sub); save().catch(() => {}); return; }
   const rr = e.target.closest('[data-rr]'); if (rr){ openReal(rr.dataset.rr); return; }
   const txt = e.target.closest('[data-txt]');
   if (txt){ const bx = $('finReal').querySelector('.txb'); if (!bx) return; const o = !bx.classList.contains('open'); bx.classList.toggle('open', o); txt.setAttribute('aria-expanded', o); S.ui = Object.assign({}, S.ui, {rtx:o}); save().catch(() => {}); return; }
@@ -4185,7 +4189,10 @@ $('vFin').addEventListener('click', async e => {
   const txr = e.target.closest('[data-tx]'); if (txr){ openTx(txr.dataset.tx); return; }
   if (e.target.closest('[data-txadd]')){ openFinReal(); return; }
   const fbb = e.target.closest('[data-fb]');
-  if (fbb){ const bx = $('finPeople').querySelector('.fbb'), o = !bx.classList.contains('open'); bx.classList.toggle('open', o); fbb.setAttribute('aria-expanded', o); S.ui = Object.assign({}, S.ui, {fbud:o}); save().catch(() => {}); return; }
+  if (fbb){ const bx = $('finPeople').querySelector('.fbb'), o = !bx.classList.contains('open'); bx.classList.toggle('open', o); fbb.setAttribute('aria-expanded', o);
+    const sub = o ? {} : {fin:false, fcom:false, find:false};
+    if (!o) setTimeout(() => bx.querySelectorAll('.ovb.open').forEach(x => { x.classList.remove('open'); x.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', false); }), 420);
+    S.ui = Object.assign({}, S.ui, {fbud:o}, sub); save().catch(() => {}); return; }
   const fpb = e.target.closest('[data-fp]');
   if (fpb){ const bx = fpb.closest('.fpb'), o = !bx.classList.contains('open'); bx.classList.toggle('open', o); fpb.setAttribute('aria-expanded', o); S.ui = Object.assign({}, S.ui, {fprec:o}); save().catch(() => {}); return; }
   const pmb = e.target.closest('[data-pm]');
