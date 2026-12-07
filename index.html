@@ -1289,7 +1289,7 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 7.0 · 7 Dec 2026</div>
+  <div class="ver">Version 7.1 · 7 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -4313,13 +4313,10 @@ const BANDS = [[0, 29, 'moins de 30 ans', 'under 30'], [30, 39, '30-39 ans', '30
 // Défis dans l'ordre où ils se présentent en général au fil de la vie.
 const LIFE_STEPS = [
   {k:'prec', t:'Épargne de précaution', te:'Emergency savings', from:0},
-  {k:'av', t:'Assurance-vie', te:'Life insurance', from:0},
   {k:'div', t:'Patrimoine diversifié', te:'Diversified wealth', from:0},
   {k:'home', t:'Résidence principale', te:'Main residence', from:25, to:64},
   {k:'prot', t:'Protection de la famille', te:'Protecting your family', from:30},
-  {k:'ret', t:'Retraite', te:'Retirement', from:0, to:64},
-  {k:'trans', t:'Transmission', te:'Estate planning', from:50},
-  {k:'inc', t:'Revenus à la retraite', te:'Retirement income', from:60}
+  {k:'trans', t:'Transmission', te:'Estate planning', from:50}
 ];
 function lifeSteps(age){
   const t = totals(), f = finTotals(), names = S.assets.map(a => (a.name || '') + ' ' + (a.inst || '')).join(' | ');
@@ -4338,7 +4335,7 @@ function lifeSteps(age){
       case 'trans': d = tl('Préparer en amont', 'Plan ahead'); l = tl('Donations, démembrement, assurance-vie : la transmission se prépare en amont.', 'Gifts, split ownership, life insurance: estate planning is done ahead of time.'); break;
       case 'inc': d = tl('Estimer et planifier', 'Estimate and plan'); l = tl('Estimer ses revenus à la retraite et le rythme de retrait de son épargne.', 'Estimate your retirement income and how fast to draw on your savings.'); break;
     }
-    const autoOnly = s.k === 'prec', mark = autoOnly ? null : mk[s.k]; // l'épargne de précaution dépend uniquement du calcul
+    const autoOnly = s.k === 'prec', mark = autoOnly || mk[s.k] !== 'done' ? null : mk[s.k]; // plus de « non concerné » : tous les défis comptent // l'épargne de précaution dépend uniquement du calcul
     return {...s, st:mark === 'done' ? 'done' : mark === 'na' ? 'na' : st, auto:st, mark, d, l, autoOnly};
   });
 }
@@ -4379,7 +4376,7 @@ function drawPrecPage(){
   const s = lifeSteps(null).find(x => x.k === defPage) || lifeSteps(null)[0];
   $('precTitle').textContent = tl(s.t, s.te); fitPTitle();
   $('precPSub').innerHTML = `${lstIco(s.st)} ${s.l}`;
-  $('precPage').innerHTML = s.k === 'prec' ? lifePrecHtml() : `<div class="ldacts">${s.st !== 'done' ? `<button type="button" class="ldbtn ok" data-lm="done">${tl('Marquer comme fait', 'Mark as done')}</button>` : ''}${s.st !== 'na' ? `<button type="button" class="ldbtn" data-lm="na">${tl('Ne me concerne pas', 'Not relevant')}</button>` : ''}${s.mark ? `<button type="button" class="ldbtn" data-lm="">${tl('Rétablir', 'Reset')}</button>` : ''}</div>`;
+  $('precPage').innerHTML = s.k === 'prec' ? lifePrecHtml() : `<div class="ldacts">${s.st !== 'done' ? `<button type="button" class="ldbtn ok" data-lm="done">${tl('Marquer comme fait', 'Mark as done')}</button>` : ''}${s.mark ? `<button type="button" class="ldbtn" data-lm="">${tl('Rétablir', 'Reset')}</button>` : ''}</div>`;
   $('precPage').classList.toggle('ldpage', s.k !== 'prec');
 }
 $('precPage').addEventListener('click', async e => { const m = e.target.closest('[data-lm]'); if (!m) return; if (m.dataset.lm) life().marks[defPage] = m.dataset.lm; else delete life().marks[defPage]; await save(); drawPrecPage(); drawLife(); });
