@@ -1266,6 +1266,8 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
 #lifeList .lstep.ldrag .lhead{transform:scale(1.02)}
 #lifeList.ldragging{touch-action:none}
 .lhint{font-size:12.5px;color:var(--mute);text-align:center;margin:10px 16px 0}
+
+#precTitle{white-space:nowrap;overflow:hidden;margin-top:6px}
 </style>
 </head>
 <body>
@@ -1281,7 +1283,7 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 6.8 · 7 Dec 2026</div>
+  <div class="ver">Version 6.9 · 7 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1340,7 +1342,7 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
    </div>
    <div class="view hidden" id="vPrec">
     <button type="button" class="pback" id="precBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Défis</button>
-    <section class="hero"><div class="tlabel">Défi</div><div class="ptitle" id="precTitle">Épargne de précaution</div><div class="fsub" id="precPSub"></div></section>
+    <section class="hero"><div class="ptitle" id="precTitle">Épargne de précaution</div><div class="fsub" id="precPSub"></div></section>
     <section class="card fcard" id="precPage"></section>
    </div>
    <div class="view hidden" id="vFin">
@@ -4368,13 +4370,15 @@ $('precPage').addEventListener('change', async e => { if (e.target.id === 'lifeP
 let defPage = 'prec';
 function drawPrecPage(){
   const s = lifeSteps(null).find(x => x.k === defPage) || lifeSteps(null)[0];
-  $('precTitle').textContent = tl(s.t, s.te);
+  $('precTitle').textContent = tl(s.t, s.te); fitPTitle();
   $('precPSub').innerHTML = `${lstIco(s.st)} ${s.l}`;
   $('precPage').innerHTML = s.k === 'prec' ? lifePrecHtml() : `<div class="ldacts">${s.st !== 'done' ? `<button type="button" class="ldbtn ok" data-lm="done">${tl('Marquer comme fait', 'Mark as done')}</button>` : ''}${s.st !== 'na' ? `<button type="button" class="ldbtn" data-lm="na">${tl('Ne me concerne pas', 'Not relevant')}</button>` : ''}${s.mark ? `<button type="button" class="ldbtn" data-lm="">${tl('Rétablir', 'Reset')}</button>` : ''}</div>`;
   $('precPage').classList.toggle('ldpage', s.k !== 'prec');
 }
 $('precPage').addEventListener('click', async e => { const m = e.target.closest('[data-lm]'); if (!m) return; if (m.dataset.lm) life().marks[defPage] = m.dataset.lm; else delete life().marks[defPage]; await save(); drawPrecPage(); drawLife(); });
-function openPrecPage(k = 'prec'){ defPage = k; drawPrecPage(); $('vDef').classList.add('hidden'); const v = $('vPrec'); v.classList.remove('hidden'); v.style.setProperty('--vx', '16px'); v.classList.remove('vin'); void v.offsetWidth; v.classList.add('vin'); $('app').scrollTo(0, 0); }
+// Titre de la page défi : toujours sur une ligne, réduit si besoin.
+function fitPTitle(){ const t = $('precTitle'); if (!t || !t.clientWidth) return; let f = 26; t.style.fontSize = f + 'px'; while (t.scrollWidth > t.clientWidth && f > 15){ f -= 0.5; t.style.fontSize = f + 'px'; } }
+function openPrecPage(k = 'prec'){ defPage = k; drawPrecPage(); $('vDef').classList.add('hidden'); const v = $('vPrec'); v.classList.remove('hidden'); v.style.setProperty('--vx', '16px'); v.classList.remove('vin'); void v.offsetWidth; v.classList.add('vin'); $('app').scrollTo(0, 0); fitPTitle(); }
 function closePrecPage(){ if ($('vPrec').classList.contains('hidden')) return; $('vPrec').classList.add('hidden'); const v = $('vDef'); v.classList.remove('hidden'); v.style.setProperty('--vx', '-16px'); v.classList.remove('vin'); void v.offsetWidth; v.classList.add('vin'); drawLife(); }
 $('precBack').addEventListener('click', closePrecPage);
 // Statut d'un défi : coche verte (fait), croix jaune (à vérifier), tiret gris (non concerné).
