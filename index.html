@@ -1241,6 +1241,15 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
 .lsti.na,.lsti.later{color:var(--mute);background:var(--panel2)}
 #precPSub .lsti{display:inline-grid;width:24px;height:24px;vertical-align:-6px;margin-right:6px}
 #precPSub .lsti svg{width:13px;height:13px}
+
+/* Défis L1 : statut à gauche, flèche à droite sur chaque défi */
+#lifeList .lhead{align-items:center;gap:12px;min-height:62px;padding:10px 0}
+#lifeList .lchev{flex:none;color:var(--mute)}
+.ldacts{display:flex;flex-direction:column;gap:10px}
+.ldbtn{width:100%;min-height:48px;border-radius:14px;background:var(--panel2);color:var(--ink);font:600 15px var(--sans)}
+.ldbtn.ok{background:var(--up);color:#06281A}
+#precPSub{line-height:1.45;display:flex;gap:10px;align-items:flex-start}
+#precPSub .lsti{margin:0!important;vertical-align:0!important}
 </style>
 </head>
 <body>
@@ -1256,7 +1265,7 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 6.5 · 7 Dec 2026</div>
+  <div class="ver">Version 6.6 · 7 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1315,7 +1324,7 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
    </div>
    <div class="view hidden" id="vPrec">
     <button type="button" class="pback" id="precBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Défis</button>
-    <section class="hero"><div class="tlabel">Défi</div><div class="ptitle">Épargne de précaution</div><div class="fsub" id="precPSub"></div></section>
+    <section class="hero"><div class="tlabel">Défi</div><div class="ptitle" id="precTitle">Épargne de précaution</div><div class="fsub" id="precPSub"></div></section>
     <section class="card fcard" id="precPage"></section>
    </div>
    <div class="view hidden" id="vFin">
@@ -4292,20 +4301,20 @@ function lifeSteps(age){
   const ncat = Object.values(t.by).filter(v => v > 0).length, cash = t.by.compte, hasImmo = S.assets.some(a => a.cat === 'immo');
   const m = f.ess > 0 ? cash / f.ess : null, mk = life().marks;
   return LIFE_STEPS.filter(s => age == null || (age >= s.from && age <= (s.to ?? 200))).map(s => {
-    let st = 'check', d = '';
+    let st = 'check', d = '', l = '';
     switch (s.k){
       case 'prec': st = m != null && m >= precMonths() ? 'done' : 'check';
-        d = tl('Faire face aux imprévus', 'Handle the unexpected'); break;
-      case 'div': st = ncat >= 3 ? 'done' : 'check'; d = tl(`Patrimoine réparti sur ${ncat} catégorie${ncat > 1 ? 's' : ''}.`, `Wealth spread over ${ncat} categor${ncat > 1 ? 'ies' : 'y'}.`); break;
-      case 'av': st = /assurance[\s-]?vie|\bAV\b/i.test(names) ? 'done' : 'check'; d = tl('La fiscalité s’allège après 8 ans de détention : la date d’ouverture compte.', 'Taxation eases after 8 years: the opening date matters.'); break;
-      case 'home': st = hasImmo ? 'done' : 'check'; d = hasImmo ? tl('Un bien immobilier est enregistré.', 'A property is recorded.') : tl('Acheter ou rester locataire : un choix qui dépend de ta situation.', 'Buying or renting: a choice that depends on your situation.'); break;
-      case 'prot': d = tl('Prévoyance, clause bénéficiaire, testament : utile dès qu’on a des proches à charge.', 'Income protection, beneficiary clause, will: useful as soon as others depend on you.'); break;
-      case 'ret': st = /\bPER\b|retraite/i.test(names) ? 'done' : 'check'; d = tl('Plus on commence tôt, plus l’effort mensuel est faible.', 'The earlier you start, the smaller the monthly effort.'); break;
-      case 'trans': d = tl('Donations, démembrement, assurance-vie : la transmission se prépare en amont.', 'Gifts, split ownership, life insurance: estate planning is done ahead of time.'); break;
-      case 'inc': d = tl('Estimer ses revenus à la retraite et le rythme de retrait de son épargne.', 'Estimate your retirement income and how fast to draw on your savings.'); break;
+        d = tl('Faire face aux imprévus', 'Handle the unexpected'); l = tl('De quoi tenir plusieurs mois sans revenu. Calculé à partir de ton cash et de tes dépenses.', 'Enough to live several months without income. Computed from your cash and expenses.'); break;
+      case 'div': st = ncat >= 3 ? 'done' : 'check'; d = tl(`Réparti sur ${ncat} catégorie${ncat > 1 ? 's' : ''}`, `Spread over ${ncat} categor${ncat > 1 ? 'ies' : 'y'}`); l = tl(`Ton patrimoine est réparti sur ${ncat} catégorie${ncat > 1 ? 's' : ''}. À partir de 3, le risque est mieux réparti.`, `Your wealth is spread over ${ncat} categor${ncat > 1 ? 'ies' : 'y'}. From 3 on, risk is better spread.`); break;
+      case 'av': st = /assurance[\s-]?vie|\bAV\b/i.test(names) ? 'done' : 'check'; d = tl('Prendre date pour la fiscalité', 'Start the tax clock'); l = tl('La fiscalité s’allège après 8 ans de détention : la date d’ouverture compte.', 'Taxation eases after 8 years: the opening date matters.'); break;
+      case 'home': st = hasImmo ? 'done' : 'check'; d = hasImmo ? tl('Un bien est enregistré', 'A property is recorded') : tl('Acheter ou louer', 'Buy or rent'); l = hasImmo ? tl('Un bien immobilier est enregistré dans ton patrimoine.', 'A property is recorded in your wealth.') : tl('Acheter ou rester locataire : un choix qui dépend de ta situation.', 'Buying or renting: a choice that depends on your situation.'); break;
+      case 'prot': d = tl('Prévoyance, testament', 'Income protection, will'); l = tl('Prévoyance, clause bénéficiaire, testament : utile dès qu’on a des proches à charge.', 'Income protection, beneficiary clause, will: useful as soon as others depend on you.'); break;
+      case 'ret': st = /\bPER\b|retraite/i.test(names) ? 'done' : 'check'; d = tl('Commencer tôt', 'Start early'); l = tl('Plus on commence tôt, plus l’effort mensuel est faible.', 'The earlier you start, the smaller the monthly effort.'); break;
+      case 'trans': d = tl('Préparer en amont', 'Plan ahead'); l = tl('Donations, démembrement, assurance-vie : la transmission se prépare en amont.', 'Gifts, split ownership, life insurance: estate planning is done ahead of time.'); break;
+      case 'inc': d = tl('Estimer et planifier', 'Estimate and plan'); l = tl('Estimer ses revenus à la retraite et le rythme de retrait de son épargne.', 'Estimate your retirement income and how fast to draw on your savings.'); break;
     }
     const autoOnly = s.k === 'prec', mark = autoOnly ? null : mk[s.k]; // l'épargne de précaution dépend uniquement du calcul
-    return {...s, st:mark === 'done' ? 'done' : mark === 'na' ? 'na' : st, auto:st, mark, d, autoOnly};
+    return {...s, st:mark === 'done' ? 'done' : mark === 'na' ? 'na' : st, auto:st, mark, d, l, autoOnly};
   });
 }
 // Épargne de précaution (défi) : anneau des mois couverts, chiffres clés et curseur du nombre de mois.
@@ -4339,12 +4348,17 @@ function lifePrecLive(pm){
 $('precPage').addEventListener('input', e => { if (e.target.id === 'lifePrecR'){ const v = +e.target.value; budget().prec = v; lifePrecLive(v); } });
 $('precPage').addEventListener('change', async e => { if (e.target.id === 'lifePrecR'){ await save(); drawLife(); drawPrecPage(); } });
 // Page dédiée de l'épargne de précaution (ouverte depuis le défi).
+// Page d'un défi (L1) : chaque défi ouvre sa page ; l'épargne de précaution y montre son calcul.
+let defPage = 'prec';
 function drawPrecPage(){
-  const d = lifePrecData(), st = d.base && d.cash >= d.goal ? 'done' : 'check';
-  $('precPSub').innerHTML = `${lstIco(st)} ${tl('De quoi tenir plusieurs mois sans revenu. Calculé à partir de ton cash et de tes dépenses.', 'Enough to live several months without income. Computed from your cash and expenses.')}`;
-  $('precPage').innerHTML = lifePrecHtml();
+  const s = lifeSteps(null).find(x => x.k === defPage) || lifeSteps(null)[0];
+  $('precTitle').textContent = tl(s.t, s.te);
+  $('precPSub').innerHTML = `${lstIco(s.st)} ${s.l}`;
+  $('precPage').innerHTML = s.k === 'prec' ? lifePrecHtml() : `<div class="ldacts">${s.st !== 'done' ? `<button type="button" class="ldbtn ok" data-lm="done">${tl('Marquer comme fait', 'Mark as done')}</button>` : ''}${s.st !== 'na' ? `<button type="button" class="ldbtn" data-lm="na">${tl('Ne me concerne pas', 'Not relevant')}</button>` : ''}${s.mark ? `<button type="button" class="ldbtn" data-lm="">${tl('Rétablir', 'Reset')}</button>` : ''}</div>`;
+  $('precPage').classList.toggle('ldpage', s.k !== 'prec');
 }
-function openPrecPage(){ drawPrecPage(); $('vDef').classList.add('hidden'); const v = $('vPrec'); v.classList.remove('hidden'); v.style.setProperty('--vx', '16px'); v.classList.remove('vin'); void v.offsetWidth; v.classList.add('vin'); $('app').scrollTo(0, 0); }
+$('precPage').addEventListener('click', async e => { const m = e.target.closest('[data-lm]'); if (!m) return; if (m.dataset.lm) life().marks[defPage] = m.dataset.lm; else delete life().marks[defPage]; await save(); drawPrecPage(); drawLife(); });
+function openPrecPage(k = 'prec'){ defPage = k; drawPrecPage(); $('vDef').classList.add('hidden'); const v = $('vPrec'); v.classList.remove('hidden'); v.style.setProperty('--vx', '16px'); v.classList.remove('vin'); void v.offsetWidth; v.classList.add('vin'); $('app').scrollTo(0, 0); }
 function closePrecPage(){ if ($('vPrec').classList.contains('hidden')) return; $('vPrec').classList.add('hidden'); const v = $('vDef'); v.classList.remove('hidden'); v.style.setProperty('--vx', '-16px'); v.classList.remove('vin'); void v.offsetWidth; v.classList.add('vin'); drawLife(); }
 $('precBack').addEventListener('click', closePrecPage);
 // Statut d'un défi : coche verte (fait), croix jaune (à vérifier), tiret gris (non concerné).
@@ -4360,8 +4374,7 @@ function drawLife(){
   const bo = {done:0, check:1, later:2};
   $('lifeBar').innerHTML = [...act].sort((a, b) => bo[a.st] - bo[b.st]).map(s => `<i class="${s.st}"></i>`).join('');
   $('lifeList').innerHTML = st.map(s => `<div class="lstep ${s.st}${lifeOpen === s.k ? ' open' : ''}" data-lk="${s.k}">
-      <button type="button" class="lhead" aria-expanded="${lifeOpen === s.k}"><span class="ltx"><b>${tl(s.t, s.te)}</b><span>${s.d}</span></span>${lstIco(s.st)}</button>
-      <div class="lacts">${s.autoOnly ? '' : s.st !== 'done' ? `<button type="button" data-lm="done">${tl('Marquer comme fait', 'Mark as done')}</button>` : ''}${!s.autoOnly && s.st !== 'na' ? `<button type="button" data-lm="na">${tl('Ne me concerne pas', 'Not relevant')}</button>` : ''}${s.mark ? `<button type="button" data-lm="">${tl('Rétablir', 'Reset')}</button>` : ''}</div></div>`).join('');
+      <button type="button" class="lhead">${lstIco(s.st)}<span class="ltx"><b>${tl(s.t, s.te)}</b><span>${s.d}</span></span><svg class="lchev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>`).join('');
 }
 $('lifeList').addEventListener('click', async e => {
   if (e.target.closest('#lifeOk')){
@@ -4373,7 +4386,7 @@ $('lifeList').addEventListener('click', async e => {
   const m = e.target.closest('[data-lm]');
   if (m){ const k = m.closest('.lstep').dataset.lk; if (m.dataset.lm) life().marks[k] = m.dataset.lm; else delete life().marks[k]; lifeOpen = null; await save(); drawLife(); return; }
   const h = e.target.closest('.lhead');
-  if (h && h.closest('.lstep').dataset.lk === 'prec'){ openPrecPage(); return; }
+  if (h){ openPrecPage(h.closest('.lstep').dataset.lk); return; }
   if (h){ const k = h.closest('.lstep').dataset.lk; lifeOpen = lifeOpen === k ? null : k;
     $('lifeList').querySelectorAll('.lstep').forEach(x => { const o = x.dataset.lk === lifeOpen; x.classList.toggle('open', o); x.querySelector('.lhead').setAttribute('aria-expanded', o); }); }
 });
