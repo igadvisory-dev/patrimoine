@@ -1285,6 +1285,22 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
 .dsrow{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;padding:0 14px;font-size:16px;color:var(--ink);text-align:left}
 .dsrow+.dsrow{border-top:1px solid var(--line)}
 .dsrow b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:light-dark(#fff,#0B1233);font-size:18px;font-weight:700}
+
+/* Épargne de précaution F3 : calcul en 3 étapes */
+.lpr-c{justify-content:center}
+.lpsteps{background:var(--panel2);border-radius:18px 18px 18px 5px;padding:0 14px;margin-top:14px}
+.lps{display:flex;gap:12px;align-items:flex-start;padding:13px 0}
+.lps+.lps{border-top:1px solid var(--line)}
+.lpsn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--panel);color:var(--gold);font-size:12px;font-weight:800;display:grid;place-items:center}
+.lpst{flex:1;font-size:14px;color:var(--mute);line-height:1.55}
+.lpst small{display:block;font-size:12px;margin-top:2px}
+.lps>b{font-size:15px;font-weight:700;white-space:nowrap;padding-top:1px}
+.lps>b.miss{color:light-dark(#9A6B00,#FFD54A)}.lps>b.ok{color:var(--up)}
+.lpstep{display:inline-flex;align-items:center;gap:4px;background:var(--panel);border-radius:10px;padding:2px;margin:0 2px;vertical-align:middle}
+.lpst .nw{white-space:nowrap}
+.lpstep b{color:var(--ink);font-weight:700;padding:0 2px;text-align:center}
+.lpstep button{width:24px;height:26px;border-radius:8px;color:var(--gold);font-size:18px;font-weight:700;line-height:1}
+.lpstep button:disabled{opacity:.3}
 </style>
 </head>
 <body>
@@ -1300,7 +1316,7 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 1.0 · 7 Dec 2026</div>
+  <div class="ver">Version 1.1 · 7 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -4398,27 +4414,24 @@ function lifePrecData(pm = precMonths()){
 function lifePrecHtml(){
   const d = lifePrecData();
   if (!d.base) return `<p class="lauto">${tl('Renseigne tes dépenses dans Finances pour calculer ton épargne de précaution.', 'Add your expenses in Finances to compute your emergency savings.')}</p>`;
-  const C = 2 * Math.PI * 46, ticks = Array.from({length:12}, (_, k) => `<span style="left:calc(13px + (100% - 26px) * ${k} / 11)" class="${k + 1 === d.pm ? 'on' : ''}">${k + 1}</span>`).join('');
+  const C = 2 * Math.PI * 46, ok = d.miss <= 0, left = lifePrecLeft(d);
+  // F3 : le calcul en 3 étapes, l'objectif en mois se règle dans l'étape 2.
+  const st = (n, t, v, cls = '', sub = '') => `<div class="lps"><span class="lpsn">${n}</span><div class="lpst">${t}${sub ? `<small>${sub}</small>` : ''}</div><b class="num ${cls}">${v}</b></div>`;
+  const stepper = `<span class="lpstep"><button type="button" data-pm="-1" aria-label="${tl('Un mois de moins', 'One month less')}"${d.pm <= 1 ? ' disabled' : ''}>−</button><b>${d.pm} ${tl('mois', d.pm > 1 ? 'months' : 'month')}</b><button type="button" data-pm="1" aria-label="${tl('Un mois de plus', 'One month more')}"${d.pm >= 12 ? ' disabled' : ''}>+</button></span>`;
   return `<div class="lprec">
-    <div class="lpr-top"><svg class="lpring" viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="46" class="lpr-bg"/><circle cx="55" cy="55" r="46" class="lpr-fg${d.r >= 1 ? ' ok' : ''}" id="lpArc" stroke-dasharray="${(d.r * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 55 55)"/><text x="55" y="54" text-anchor="middle" class="lpr-n" id="lpRing">${Math.min(d.pm, Math.floor(d.cov))}/${d.pm}</text><text x="55" y="71" text-anchor="middle" class="lpr-s">${tl('mois couverts', 'months covered')}</text></svg>
-      <div class="lpr-kv"><div><span>${tl('Cash', 'Cash')}</span><b class="num">${nAmt(d.cash)}</b></div><div><span>${tl('Objectif', 'Target')}</span><b class="num" id="lpGoal">${nAmt(d.goal)}</b></div><div><span>${tl('Reste', 'Left')}</span><b class="num${d.miss > 0 ? ' miss' : ' ok'}" id="lpMiss">${nAmt(d.miss)}</b></div><small id="lpMissS">${lifePrecLeft(d)}</small></div></div>
-    <div class="lpr-obj"><span>${tl('Objectif', 'Target')}</span><b id="lpN">${d.pm} ${tl('mois', d.pm > 1 ? 'months' : 'month')}</b></div>
-    <div class="frange"><input type="range" id="lifePrecR" min="1" max="12" step="1" value="${d.pm}" style="--p:${(d.pm - 1) / 11 * 100}%" aria-label="${tl('Mois de précaution', 'Emergency months')}"></div>
-    <div class="fticks" aria-hidden="true"><i class="frz"></i>${ticks}</div>
-    <p class="lauto">${tl(`Dépenses mensuelles ≈ ${nAmt(d.base)} (communes et individuelles). En pratique : 3 à 6 mois.`, `Monthly expenses ≈ ${nAmt(d.base)} (shared and individual). Common guideline: 3 to 6 months.`)}</p></div>`;
+    <div class="lpr-top lpr-c"><svg class="lpring" viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="46" class="lpr-bg"/><circle cx="55" cy="55" r="46" class="lpr-fg${d.r >= 1 ? ' ok' : ''}" stroke-dasharray="${(d.r * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 55 55)"/><text x="55" y="54" text-anchor="middle" class="lpr-n">${Math.min(d.pm, Math.floor(d.cov))}/${d.pm}</text><text x="55" y="71" text-anchor="middle" class="lpr-s">${tl('mois couverts', 'months covered')}</text></svg></div>
+    <div class="lpsteps">
+      ${st(1, tl('Tu dépenses chaque mois', 'You spend each month'), nAmt(d.base))}
+      ${st(2, `<span class="nw">${tl('Pour tenir', 'To last')} ${stepper}</span><br>${tl('il te faut', 'you need')}`, nAmt(d.goal))}
+      ${st(3, ok ? tl(`Tu as ${nAmt(d.cash)}, c’est couvert`, `You have ${nAmt(d.cash)}, you’re covered`) : tl(`Tu as ${nAmt(d.cash)}, il te manque`, `You have ${nAmt(d.cash)}, you’re missing`), ok ? '✓' : nAmt(d.miss), ok ? 'ok' : 'miss', ok ? '' : left)}
+    </div>
+    <p class="lauto">${tl('En pratique : 3 à 6 mois.', 'Common guideline: 3 to 6 months.')}</p></div>`;
 }
 const lifePrecLeft = d => d.miss <= 0 ? tl('Objectif couvert', 'Target covered') : d.cap > 0 ? tl(`≈ ${Math.ceil(d.miss / d.cap)} mois d’épargne`, `≈ ${Math.ceil(d.miss / d.cap)} months of savings`) : '';
-function lifePrecLive(pm){
-  const d = lifePrecData(pm), C = 2 * Math.PI * 46;
-  $('lpN').textContent = `${pm} ${tl('mois', pm > 1 ? 'months' : 'month')}`; $('lpGoal').innerHTML = nAmt(d.goal);
-  $('lpMiss').innerHTML = nAmt(d.miss); $('lpMiss').classList.toggle('miss', d.miss > 0); $('lpMiss').classList.toggle('ok', d.miss <= 0);
-  $('lpMissS').textContent = lifePrecLeft(d); $('lpRing').textContent = `${Math.min(pm, Math.floor(d.cov))}/${pm}`;
-  $('lpArc').setAttribute('stroke-dasharray', `${(d.r * C).toFixed(1)} ${C.toFixed(1)}`); $('lpArc').classList.toggle('ok', d.r >= 1);
-  $('lifePrecR').style.setProperty('--p', (pm - 1) / 11 * 100 + '%');
-  document.querySelectorAll('.lprec .fticks span').forEach((t, k) => t.classList.toggle('on', k + 1 === pm));
-}
-$('precPage').addEventListener('input', e => { if (e.target.id === 'lifePrecR'){ const v = +e.target.value; budget().prec = v; lifePrecLive(v); } });
-$('precPage').addEventListener('change', async e => { if (e.target.id === 'lifePrecR'){ await save(); drawLife(); drawPrecPage(); } });
+$('precPage').addEventListener('click', async e => {
+  const b = e.target.closest('[data-pm]'); if (!b) return;
+  budget().prec = Math.max(1, Math.min(12, precMonths() + +b.dataset.pm)); drawPrecPage(); drawLife(); await save();
+});
 // Page dédiée de l'épargne de précaution (ouverte depuis le défi).
 // Page d'un défi (L1) : chaque défi ouvre sa page ; l'épargne de précaution y montre son calcul.
 let defPage = 'prec';
