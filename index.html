@@ -1274,6 +1274,9 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
 #defSheet #precTitle{white-space:nowrap;overflow:hidden;margin:0}
 #defSheet #precPSub{margin:4px 0 16px}
 #defSheet .ldacts{padding-bottom:8px}
+
+#useSeg{grid-template-columns:1.6fr 1fr}
+#useSeg button{font-size:13px;padding:8px 4px}
 </style>
 </head>
 <body>
@@ -1289,7 +1292,7 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 7.2 · 7 Dec 2026</div>
+  <div class="ver">Version 7.3 · 7 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1429,6 +1432,7 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
       <label for="fName">Nom</label>
       <input id="fName" placeholder="Ex. Livret A">
     </div>
+    <div class="frow hidden" id="useRow"><label>Usage</label><div class="seg4 gseg" id="useSeg"><button type="button" data-u="rp" class="on">Résidence principale</button><button type="button" data-u="loc">Locatif</button></div></div>
 
     <div class="frow">
       <label id="lblInst">Banque</label>
@@ -1667,7 +1671,7 @@ const EN = {
   'Impossible de joindre les services de prix':'Couldn’t reach the price services', 'Prix crypto indisponibles pour le moment':'Crypto prices unavailable right now',
   'Taux de change indisponibles pour le moment':'Exchange rates unavailable right now',
   // Zakat
-  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'Zakat arrondie':'Rounded zakat', 'Historique':'History', 'Enregistrer':'Save', 'Supprimer ce relevé':'Delete this record', 'Enregistre le calcul pour en garder une trace datée.':'Save the calculation to keep a dated record.', 'Relevé supprimé':'Record deleted', 'Calcul enregistré':'Calculation saved', 'Finances':'Finances', "Capacité d'épargne":'Savings capacity', 'Revenus':'Income', 'Dépenses':'Expenses', '+ Ajouter un revenu':'+ Add income', '+ Ajouter une dépense':'+ Add an expense', 'Montants mensuels. Information générale, pas un conseil personnalisé.':'Monthly amounts. General information, not personal advice.', 'Nouvelle dépense':'New expense', 'Nouveau revenu':'New income', 'Modifier le revenu':'Edit income', 'Modifier la dépense':'Edit expense', 'Dépense':'Expense', 'Revenu':'Income', 'Libellé':'Label', 'Montant':'Amount', 'Montant par mois':'Monthly amount', 'Montant par mois et par personne':'Monthly amount per person', 'Répartition au prorata des revenus':'Split in proportion to income', 'Partage':'Split', 'Commune':'Shared', 'Individuelle':'Individual', 'Personne concernée':'Person', 'Prénom':'First name', 'Par mois':'Monthly', 'Par an':'Yearly', 'Catégorie':'Category', 'Logement':'Housing', 'Courses':'Groceries', 'Transport':'Transport', 'Abonnements':'Subscriptions', 'Loisirs':'Leisure', 'Santé':'Health', 'Impôts':'Taxes', 'Salaire':'Salary', 'Loyers perçus':'Rental income', 'Aides':'Benefits', 'Ex. Loyer':'E.g. Rent', "Points d'attention":'Points of attention', 'Étapes de vie':'Life stages', 'Défis':'Challenges', 'Défis complétés':'Challenges completed', 'Défi':'Challenge', 'Maintiens un défi puis fais-le glisser pour changer l’ordre.':'Press and hold a challenge, then drag it to reorder.', 'Réel':'Actual', 'Tous':'All', 'Compté dans le mois':'Counted in month', 'Date de l’opération':'Transaction date', 'Importer un relevé':'Import a statement', 'Rattacher à une ligne':'File under a line', 'Personne':'Person', 'Classer':'File', 'Supprimer l’opération':'Delete transaction', 'Compte de':'Account of', 'Les deux':'Both', 'Partir de zéro':'Start from scratch', 'Aucune ligne au budget.':'No budget line.', 'Supprimer la ligne':'Delete line', 'Reprendre les montants prévus':'Use planned amounts', 'épargne':'saved', "Taux d'épargne":'Savings rate', 'Renseigne ton année de naissance':'Enter your year of birth', 'Année de naissance':'Year of birth', 'Elle reste chiffrée sur ton téléphone, comme le reste.':'It stays encrypted on your phone, like everything else.', 'Rechercher (Ledger, Binance…)':'Search (Ledger, Binance…)', 'Rechercher (BNP, Revolut…)':'Search (Revolut, HSBC…)', 'Rechercher…':'Search…', 'Mes wallets':'My wallets', 'Mes banques':'My banks', 'Tous les wallets':'All wallets', 'Toutes les banques':'All banks', 'Autre wallet…':'Other wallet…', 'Autre banque…':'Other bank…', 'Enregistré':'Saved', 'Calcul indisponible':'Calculation unavailable', 'Un relevé existe déjà aujourd’hui. Le remplacer ?':'A record already exists for today. Replace it?', 'Nisab':'Nisab', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
+  '30 j':'30D', '1 an':'1Y', 'période':'period', 'Évolution du patrimoine retenu':'Counted net worth over time', 'Zakat':'Zakat', 'Zakat estimée':'Estimated zakat', 'Zakat à verser':'Zakat to pay', 'Zakat calculée':'Calculated zakat', 'Zakat arrondie':'Rounded zakat', 'Historique':'History', 'Enregistrer':'Save', 'Supprimer ce relevé':'Delete this record', 'Enregistre le calcul pour en garder une trace datée.':'Save the calculation to keep a dated record.', 'Relevé supprimé':'Record deleted', 'Calcul enregistré':'Calculation saved', 'Finances':'Finances', "Capacité d'épargne":'Savings capacity', 'Revenus':'Income', 'Dépenses':'Expenses', '+ Ajouter un revenu':'+ Add income', '+ Ajouter une dépense':'+ Add an expense', 'Montants mensuels. Information générale, pas un conseil personnalisé.':'Monthly amounts. General information, not personal advice.', 'Nouvelle dépense':'New expense', 'Nouveau revenu':'New income', 'Modifier le revenu':'Edit income', 'Modifier la dépense':'Edit expense', 'Dépense':'Expense', 'Revenu':'Income', 'Libellé':'Label', 'Montant':'Amount', 'Montant par mois':'Monthly amount', 'Montant par mois et par personne':'Monthly amount per person', 'Répartition au prorata des revenus':'Split in proportion to income', 'Partage':'Split', 'Commune':'Shared', 'Individuelle':'Individual', 'Personne concernée':'Person', 'Prénom':'First name', 'Par mois':'Monthly', 'Par an':'Yearly', 'Catégorie':'Category', 'Logement':'Housing', 'Courses':'Groceries', 'Transport':'Transport', 'Abonnements':'Subscriptions', 'Loisirs':'Leisure', 'Santé':'Health', 'Impôts':'Taxes', 'Salaire':'Salary', 'Loyers perçus':'Rental income', 'Aides':'Benefits', 'Ex. Loyer':'E.g. Rent', "Points d'attention":'Points of attention', 'Étapes de vie':'Life stages', 'Défis':'Challenges', 'Défis complétés':'Challenges completed', 'Défi':'Challenge', 'Usage':'Usage', 'Résidence principale':'Main residence', 'Locatif':'Rental', 'Maintiens un défi puis fais-le glisser pour changer l’ordre.':'Press and hold a challenge, then drag it to reorder.', 'Réel':'Actual', 'Tous':'All', 'Compté dans le mois':'Counted in month', 'Date de l’opération':'Transaction date', 'Importer un relevé':'Import a statement', 'Rattacher à une ligne':'File under a line', 'Personne':'Person', 'Classer':'File', 'Supprimer l’opération':'Delete transaction', 'Compte de':'Account of', 'Les deux':'Both', 'Partir de zéro':'Start from scratch', 'Aucune ligne au budget.':'No budget line.', 'Supprimer la ligne':'Delete line', 'Reprendre les montants prévus':'Use planned amounts', 'épargne':'saved', "Taux d'épargne":'Savings rate', 'Renseigne ton année de naissance':'Enter your year of birth', 'Année de naissance':'Year of birth', 'Elle reste chiffrée sur ton téléphone, comme le reste.':'It stays encrypted on your phone, like everything else.', 'Rechercher (Ledger, Binance…)':'Search (Ledger, Binance…)', 'Rechercher (BNP, Revolut…)':'Search (Revolut, HSBC…)', 'Rechercher…':'Search…', 'Mes wallets':'My wallets', 'Mes banques':'My banks', 'Tous les wallets':'All wallets', 'Toutes les banques':'All banks', 'Autre wallet…':'Other wallet…', 'Autre banque…':'Other bank…', 'Enregistré':'Saved', 'Calcul indisponible':'Calculation unavailable', 'Un relevé existe déjà aujourd’hui. Le remplacer ?':'A record already exists for today. Replace it?', 'Nisab':'Nisab', 'arrondi de sécurité au 500 supérieur':'safety rounding up to the next 500', ', arrondi au 500 supérieur':', rounded up to the next 500', 'Calcul':'Calculation', 'Patrimoine le plus bas':'Lowest net worth', 'Nisab (85 g d\'or)':'Nisab (85 g of gold)',
   'Taux':'Rate', 'atteint':'reached', 'non atteint':'not reached', 'cours saisi':'manual price', 'cours actuel':'current price', 'cours de l’or indisponible':'gold price unavailable',
   'Actifs pris en compte':'Assets included', 'Période':'Period', 'Année hégirienne':'Hijri year', '12 mois':'12 months', 'Or / g':'Gold / g',
   'Nisab non atteint : pas de zakat due sur cette période':'Nisab not reached: no zakat due for this period', '2,5 % de':'2.5% of', '2,5 %':'2.5%',
@@ -2768,6 +2772,7 @@ function setCat(c){
   $('shareRow').classList.toggle('hidden', c === 'compte');
   $('shareWrap').classList.toggle('hidden', c === 'compte');
   $('debtWrap').classList.toggle('hidden', c !== 'immo');
+  $('useRow').classList.toggle('hidden', c !== 'immo');
   $('lblNote').textContent = c === 'immo' ? 'Adresse du bien' : 'Note (facultatif)';
   $('fNote').placeholder = c === 'immo' ? '12 rue de la Paix, 75002 Paris' : 'Remarque…';
   showCoin();
@@ -2823,7 +2828,12 @@ $('coinResults').addEventListener('click', e => {
   if (!$('fName').value) $('fName').value = coin.name;
   $('coinList').classList.add('hidden'); $('fCoinQ').value = ''; showCoin();
 });
+// Usage d'un bien immobilier : résidence principale ou locatif (sert aux défis).
+let assetUse = 'rp';
+const setUse = u => { assetUse = u; $('useSeg').querySelectorAll('[data-u]').forEach(b => b.classList.toggle('on', b.dataset.u === u)); };
+$('useSeg').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (b) setUse(b.dataset.u); });
 function openAsset(a){
+  setUse(a?.use === 'loc' ? 'loc' : 'rp');
   { const h = a && a.cat !== 'crypto' && a.valHist?.length > 1 ? a.valHist : null;
     $('valHist').classList.toggle('hidden', !h);
     if (h) $('valHist').innerHTML = 'Historique : ' + h.slice(-4).map(([d, v, db]) => `${money((num(v) || 0) - (a.cat === 'immo' ? (num(db) || 0) : 0), (a.cur || S.base).toUpperCase())} depuis le ${new Date(d + 'T12:00:00').toLocaleDateString(LOC)}`).join(' → ') + (a.cat === 'immo' ? ' (valeur nette du bien)' : ''); }
@@ -2876,6 +2886,7 @@ $('assetForm').addEventListener('submit', async e => {
     if (!/^[A-Z]{3}$/.test(cur)){ toast('Devise sur 3 lettres (EUR, USD…)'); return; }
     a.value = numStr($('fValue').value); a.cur = cur; a.share = cat === 'compte' ? '' : numStr($('fShare').value);
     if (cat === 'immo' && num($('fDebt').value)) a.debt = numStr($('fDebt').value); else delete a.debt;
+    if (cat === 'immo') a.use = assetUse; else delete a.use;
     delete a.qty; delete a.price; delete a.coinId; delete a.symbol; delete a.coinName;
   }
   { const d = $('fAdded').value; if (d) a.added = d; else if (!editing) a.added = today(); }
@@ -3146,7 +3157,7 @@ function openInfo(id){
   $('infoTitle').textContent = a.name;
   const kv = (k, x) => `<div class="kv"><span>${k}</span><b>${x}</b></div>`;
   const instLbl = {crypto:'Wallet', compte:'Banque', immo:'Mode de détention', societe:'Mode de détention'}[a.cat];
-  $('infoBody').innerHTML = detailLines(a) + '<div style="height:12px"></div>' + (a.inst ? kv(instLbl, esc(a.inst)) : '') +
+  $('infoBody').innerHTML = detailLines(a) + '<div style="height:12px"></div>' + (a.cat === 'immo' ? kv('Usage', a.use === 'loc' ? 'Locatif' : 'Résidence principale') : '') + (a.inst ? kv(instLbl, esc(a.inst)) : '') +
     (a.note ? (a.cat === 'immo' ? `<div class="kv"><span>Adresse</span><button class="addr" type="button" data-addr="${esc(a.note)}">${esc(a.note)}</button></div>` : kv('Note', esc(a.note))) : '') +
     kv('Ajouté le', addedTxt(a)) + kv('Dernière modification', updatedTxt(a)) +
     histHtml(a) +
@@ -4315,12 +4326,13 @@ const LIFE_STEPS = [
   {k:'prec', t:'Épargne de précaution', te:'Emergency savings', from:0},
   {k:'div', t:'Patrimoine diversifié', te:'Diversified wealth', from:0},
   {k:'home', t:'Résidence principale', te:'Main residence', from:25, to:64},
+  {k:'rent', t:'Investissement locatif', te:'Rental investment', from:0},
   {k:'prot', t:'Protection de la famille', te:'Protecting your family', from:30},
   {k:'trans', t:'Transmission', te:'Estate planning', from:50}
 ];
 function lifeSteps(age){
   const t = totals(), f = finTotals(), names = S.assets.map(a => (a.name || '') + ' ' + (a.inst || '')).join(' | ');
-  const ncat = Object.values(t.by).filter(v => v > 0).length, cash = t.by.compte, hasImmo = S.assets.some(a => a.cat === 'immo');
+  const ncat = Object.values(t.by).filter(v => v > 0).length, cash = t.by.compte, hasImmo = S.assets.some(a => a.cat === 'immo' && a.use !== 'loc'), hasRent = S.assets.some(a => a.cat === 'immo' && a.use === 'loc');
   const m = f.ess > 0 ? cash / f.ess : null, mk = life().marks;
   return LIFE_STEPS.filter(s => age == null || (age >= s.from && age <= (s.to ?? 200))).map(s => {
     let st = 'check', d = '', l = '';
@@ -4329,7 +4341,8 @@ function lifeSteps(age){
         d = tl('Faire face aux imprévus', 'Handle the unexpected'); l = tl('De quoi tenir plusieurs mois sans revenu. Calculé à partir de ton cash et de tes dépenses.', 'Enough to live several months without income. Computed from your cash and expenses.'); break;
       case 'div': st = ncat >= 3 ? 'done' : 'check'; d = tl(`Réparti sur ${ncat} catégorie${ncat > 1 ? 's' : ''}`, `Spread over ${ncat} categor${ncat > 1 ? 'ies' : 'y'}`); l = tl(`Ton patrimoine est réparti sur ${ncat} catégorie${ncat > 1 ? 's' : ''}. À partir de 3, le risque est mieux réparti.`, `Your wealth is spread over ${ncat} categor${ncat > 1 ? 'ies' : 'y'}. From 3 on, risk is better spread.`); break;
       case 'av': st = /assurance[\s-]?vie|\bAV\b/i.test(names) ? 'done' : 'check'; d = tl('Prendre date pour la fiscalité', 'Start the tax clock'); l = tl('La fiscalité s’allège après 8 ans de détention : la date d’ouverture compte.', 'Taxation eases after 8 years: the opening date matters.'); break;
-      case 'home': st = hasImmo ? 'done' : 'check'; d = hasImmo ? tl('Un bien est enregistré', 'A property is recorded') : tl('Acheter ou louer', 'Buy or rent'); l = hasImmo ? tl('Un bien immobilier est enregistré dans ton patrimoine.', 'A property is recorded in your wealth.') : tl('Acheter ou rester locataire : un choix qui dépend de ta situation.', 'Buying or renting: a choice that depends on your situation.'); break;
+      case 'home': st = hasImmo ? 'done' : 'check'; d = hasImmo ? tl('Un bien est enregistré', 'A property is recorded') : tl('Acheter ou louer', 'Buy or rent'); l = hasImmo ? tl('Ta résidence principale est enregistrée dans ton patrimoine.', 'Your main residence is recorded in your wealth.') : tl('Acheter ou rester locataire : un choix qui dépend de ta situation. Indique « Résidence principale » comme usage dans l’actif immobilier.', 'Buying or renting: a choice that depends on your situation. Set the usage to “Main residence” on the property asset.'); break;
+      case 'rent': st = hasRent ? 'done' : 'check'; d = hasRent ? tl('Un bien locatif est enregistré', 'A rental property is recorded') : tl('Faire travailler son épargne', 'Put your savings to work'); l = hasRent ? tl('Un bien loué est enregistré dans ton patrimoine.', 'A rented property is recorded in your wealth.') : tl('Un bien loué génère des revenus et se finance en partie grâce au crédit. Indique « Locatif » comme usage dans l’actif immobilier.', 'A rented property brings income and is partly financed by credit. Set the usage to “Rental” on the property asset.'); break;
       case 'prot': d = tl('Prévoyance, testament', 'Income protection, will'); l = tl('Prévoyance, clause bénéficiaire, testament : utile dès qu’on a des proches à charge.', 'Income protection, beneficiary clause, will: useful as soon as others depend on you.'); break;
       case 'ret': st = /\bPER\b|retraite/i.test(names) ? 'done' : 'check'; d = tl('Commencer tôt', 'Start early'); l = tl('Plus on commence tôt, plus l’effort mensuel est faible.', 'The earlier you start, the smaller the monthly effort.'); break;
       case 'trans': d = tl('Préparer en amont', 'Plan ahead'); l = tl('Donations, démembrement, assurance-vie : la transmission se prépare en amont.', 'Gifts, split ownership, life insurance: estate planning is done ahead of time.'); break;
