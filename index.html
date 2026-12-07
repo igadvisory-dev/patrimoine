@@ -1268,6 +1268,12 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
 .lhint{font-size:12.5px;color:var(--mute);text-align:center;margin:10px 16px 0}
 
 #precTitle{white-space:nowrap;overflow:hidden;margin-top:6px}
+
+/* Défi : feuille flottante */
+#defSheet .defh{flex:1;min-width:0}
+#defSheet #precTitle{white-space:nowrap;overflow:hidden;margin:0}
+#defSheet #precPSub{margin:4px 0 16px}
+#defSheet .ldacts{padding-bottom:8px}
 </style>
 </head>
 <body>
@@ -1283,7 +1289,7 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
     <button class="ghost bio off" id="btnBio" type="button" aria-label="Déverrouiller avec Face ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button><button data-k="0">0</button><button class="ghost gone" data-k="del" aria-label="Effacer" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><defs><mask id="delMask"><rect width="24" height="24" fill="#fff"/><path d="m11 9.5 5 5M16 9.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path d="M8.6 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.6a2 2 0 0 1-1.5-.7L2.6 13a1.6 1.6 0 0 1 0-2l4.5-5.3A2 2 0 0 1 8.6 5z" fill="currentColor" mask="url(#delMask)"/></svg></button>
   </div>
-  <div class="ver">Version 6.9 · 7 Dec 2026</div>
+  <div class="ver">Version 7.0 · 7 Dec 2026</div>
 </div>
 
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
@@ -1339,11 +1345,6 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
       <div id="lifeList"></div>
     </section>
     <p class="lhint" id="lifeHint">Maintiens un défi puis fais-le glisser pour changer l’ordre.</p>
-   </div>
-   <div class="view hidden" id="vPrec">
-    <button type="button" class="pback" id="precBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Défis</button>
-    <section class="hero"><div class="ptitle" id="precTitle">Épargne de précaution</div><div class="fsub" id="precPSub"></div></section>
-    <section class="card fcard" id="precPage"></section>
    </div>
    <div class="view hidden" id="vFin">
     <section class="hero">
@@ -1531,6 +1532,12 @@ button.ftn{padding:0!important;margin:0!important;background:none;border:0;text-
   <header><div><p class="hint" id="txdM" style="margin:0"></p><h2 id="txdT"></h2></div><button class="iconbtn" data-close aria-label="Fermer">✕</button></header>
   <div class="txcamt num" id="txdA"></div>
   <div id="txdL"></div>
+</div></div>
+<!-- Détail d'un défi -->
+<div class="sheet hidden" id="defSheet"><div class="fsheet">
+  <header><div class="defh"><h2 id="precTitle"></h2></div><button class="iconbtn" data-close aria-label="Fermer">✕</button></header>
+  <div class="fsub" id="precPSub"></div>
+  <div id="precPage"></div>
 </div></div>
 <!-- Classer une transaction -->
 <div class="sheet hidden" id="txcSheet"><div class="fsheet">
@@ -4377,10 +4384,9 @@ function drawPrecPage(){
 }
 $('precPage').addEventListener('click', async e => { const m = e.target.closest('[data-lm]'); if (!m) return; if (m.dataset.lm) life().marks[defPage] = m.dataset.lm; else delete life().marks[defPage]; await save(); drawPrecPage(); drawLife(); });
 // Titre de la page défi : toujours sur une ligne, réduit si besoin.
-function fitPTitle(){ const t = $('precTitle'); if (!t || !t.clientWidth) return; let f = 26; t.style.fontSize = f + 'px'; while (t.scrollWidth > t.clientWidth && f > 15){ f -= 0.5; t.style.fontSize = f + 'px'; } }
-function openPrecPage(k = 'prec'){ defPage = k; drawPrecPage(); $('vDef').classList.add('hidden'); const v = $('vPrec'); v.classList.remove('hidden'); v.style.setProperty('--vx', '16px'); v.classList.remove('vin'); void v.offsetWidth; v.classList.add('vin'); $('app').scrollTo(0, 0); fitPTitle(); }
-function closePrecPage(){ if ($('vPrec').classList.contains('hidden')) return; $('vPrec').classList.add('hidden'); const v = $('vDef'); v.classList.remove('hidden'); v.style.setProperty('--vx', '-16px'); v.classList.remove('vin'); void v.offsetWidth; v.classList.add('vin'); drawLife(); }
-$('precBack').addEventListener('click', closePrecPage);
+function fitPTitle(){ const t = $('precTitle'); if (!t || !t.clientWidth) return; let f = 22; t.style.fontSize = f + 'px'; while (t.scrollWidth > t.clientWidth && f > 15){ f -= 0.5; t.style.fontSize = f + 'px'; } }
+function openPrecPage(k = 'prec'){ defPage = k; drawPrecPage(); show('defSheet'); requestAnimationFrame(fitPTitle); }
+function closePrecPage(){ hideSheet('defSheet'); }
 // Statut d'un défi : coche verte (fait), croix jaune (à vérifier), tiret gris (non concerné).
 const lstIco = st => `<span class="lsti ${st}" role="img" aria-label="${tl(...LST[st])}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${st === 'done' ? '<path d="m5 12.5 4.5 4.5L19 7.5"/>' : st === 'na' || st === 'later' ? '<path d="M6 12h12"/>' : '<path d="M7 7l10 10M17 7 7 17"/>'}</svg></span>`;
 const LST = {done:['Fait', 'Done'], check:['À vérifier', 'To check'], later:['Plus tard', 'Later'], na:['Non concerné', 'Not relevant']};
@@ -4450,7 +4456,6 @@ $('lifeList').addEventListener('keydown', e => { if (e.key === 'Enter' && e.targ
 
 /* Onglets Patrimoine / Finances / Zakat */
 function showView(v, anim = true){
-  if (!$('vPrec').classList.contains('hidden')){ if (v === 'vDef' || v === curView){ closePrecPage(); return; } $('vPrec').classList.add('hidden'); $(curView).classList.remove('hidden'); }
   if (v === curView) return;
   const tabs = [...document.querySelectorAll('#tabbar .tab')], idx = tabs.findIndex(t => t.dataset.v === v), old = $(curView), nw = $(v);
   const dir = idx > tabs.findIndex(t => t.dataset.v === curView) ? 1 : -1;
